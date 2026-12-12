@@ -125,9 +125,33 @@ haotian_panel_te_probe(const char *phase)
     }
 }
 
+/* dcs_start() runs before flip_start() discovers the flip CTL.
+ * Resolve INTF1's current route from the same CTL register used by flip_start().
+ * A missing or ambiguous route cannot provide CTL evidence for INTF1.
+ */
+static bool
+haotian_panel_find_ctl(unsigned *ctl)
+{
+    const unsigned ctl_count = 6;
+    unsigned match = ctl_count;
+    for (unsigned candidate = 0; candidate < ctl_count; candidate++) {
+        if (!(flip_rd(FLIP_CTL(candidate) + FLIP_CTL_INTF_ACTIVE) & (1u << 1))) {
+            continue;
+        }
+        if (match != ctl_count) {
+            return false;
+        }
+        match = candidate;
+    }
+    if (match == ctl_count) {
+        return false;
+    }
+    *ctl = match;
+    return true;
+}
+
 /* Read-only host correlation; polling observations are not atomic edge times.
  * DSI_STATUS bit2 is official cmd-mode MDP busy (dsi_ctrl_hw_cmn.c:1914).
- * CTL addresses come only from the existing validated flip path and ctl index.
  */
 static TUNABLE(uint32_t, gPanelTransferTrace, "fb_transfer_trace", 0);
 
@@ -142,16 +166,17 @@ haotian_panel_transfer_probe(const char *phase)
     uint64_t min_busy_ns = ~0ULL, max_busy_ns = 0;
     if (gPanelTransferTrace != 1 || gPanelTeTrace != 1 ||
         gPanelHaotianConfirmed != 1 || gPanelMode != 120) { return; }
-    if (flip.ctl >= 6 || !(flip_rd(FLIP_INTF(1) + 0x210) & 1) ||
+    unsigned ctl;
+    if (!haotian_panel_find_ctl(&ctl) || !(flip_rd(FLIP_INTF(1) + 0x210) & 1) ||
         !haotian_panel_timestamp(&prev.ts)) {
-        IOLog("MiniIOMobileFramebuffer: haotian transfer %s skipped invalid CTL or timestamp source\n", phase);
+        IOLog("MiniIOMobileFramebuffer: haotian transfer %s skipped: no unique INTF1 CTL or usable timestamp\n", phase);
         return;
     }
     prev.a4 = flip_rd(FLIP_INTF(1) + 0x0a4);
     prev.ac = dcs_frames();
     prev.status = dcs_rd(DSI_STATUS);
-    prev.flush = flip_rd(FLIP_CTL(flip.ctl) + FLIP_CTL_FLUSH);
-    prev.start = flip_rd(FLIP_CTL(flip.ctl) + FLIP_CTL_START);
+    prev.flush = flip_rd(FLIP_CTL(ctl) + FLIP_CTL_FLUSH);
+    prev.start = flip_rd(FLIP_CTL(ctl) + FLIP_CTL_START);
     bool busy = (prev.status & 4) != 0;
     bool span_censored = busy;
     left_censored = busy ? 1 : 0;
@@ -163,8 +188,8 @@ haotian_panel_transfer_probe(const char *phase)
         now.a4 = flip_rd(FLIP_INTF(1) + 0x0a4);
         now.ac = dcs_frames();
         now.status = dcs_rd(DSI_STATUS);
-        now.flush = flip_rd(FLIP_CTL(flip.ctl) + FLIP_CTL_FLUSH);
-        now.start = flip_rd(FLIP_CTL(flip.ctl) + FLIP_CTL_START);
+        now.flush = flip_rd(FLIP_CTL(ctl) + FLIP_CTL_FLUSH);
+        now.start = flip_rd(FLIP_CTL(ctl) + FLIP_CTL_START);
         absolutetime_to_nanoseconds(mach_absolute_time() - began, &now.at_ns);
         uint64_t gap = now.at_ns - last_ns;
         if (gap > max_gap_ns) { max_gap_ns = gap; }
@@ -201,7 +226,7 @@ haotian_panel_transfer_probe(const char *phase)
         ns / NSEC_PER_USEC, te_edges, busy_changes, complete_spans,
         complete_spans ? min_busy_ns / NSEC_PER_USEC : 0,
         max_busy_ns / NSEC_PER_USEC, max_gap_ns / NSEC_PER_USEC,
-        left_censored, busy ? 1 : 0, flip.ctl);
+        left_censored, busy ? 1 : 0, ctl);
     for (unsigned i = 0; i < count; i++) {
         const struct sample &s = events[i];
         IOLog("MiniIOMobileFramebuffer: haotian transfer %s record=%u at_us=%llu ts=%llu "
@@ -223,7 +248,7 @@ struct haotian_rearm_sample {
 };
 
 static bool
-haotian_panel_rearm_read(uint64_t began, struct haotian_rearm_sample *s)
+haotian_panel_rearm_read(unsigned ctl, uint64_t began, struct haotian_rearm_sample *s)
 {
     absolutetime_to_nanoseconds(mach_absolute_time() - began, &s->begin_ns);
     bool first_ok = haotian_panel_timestamp(&s->ts_first);
@@ -232,8 +257,8 @@ haotian_panel_rearm_read(uint64_t began, struct haotian_rearm_sample *s)
     s->ac = dcs_frames();
     s->autorefresh = flip_rd(FLIP_INTF(1) + 0x2c0);
     s->line = flip_rd(FLIP_INTF(1) + 0x2b0);
-    s->flush = flip_rd(FLIP_CTL(flip.ctl) + FLIP_CTL_FLUSH);
-    s->start = flip_rd(FLIP_CTL(flip.ctl) + FLIP_CTL_START);
+    s->flush = flip_rd(FLIP_CTL(ctl) + FLIP_CTL_FLUSH);
+    s->start = flip_rd(FLIP_CTL(ctl) + FLIP_CTL_START);
     s->status_last = dcs_rd(DSI_STATUS);
     bool last_ok = haotian_panel_timestamp(&s->ts_last);
     absolutetime_to_nanoseconds(mach_absolute_time() - began, &s->end_ns);
@@ -249,8 +274,9 @@ haotian_panel_rearm_probe(const char *phase)
     uint64_t began, elapsed_ns, max_gap_ns = 0, max_read_ns = 0;
     if (gPanelRearmTrace != 1 || gPanelTransferTrace != 1 || gPanelTeTrace != 1 ||
         gPanelHaotianConfirmed != 1 || gPanelMode != 120) { return; }
-    if (flip.ctl >= 6 || !(flip_rd(FLIP_INTF(1) + 0x210) & 1)) {
-        IOLog("MiniIOMobileFramebuffer: haotian rearm %s skipped invalid CTL or timestamp source\n", phase);
+    unsigned ctl;
+    if (!haotian_panel_find_ctl(&ctl) || !(flip_rd(FLIP_INTF(1) + 0x210) & 1)) {
+        IOLog("MiniIOMobileFramebuffer: haotian rearm %s skipped: no unique INTF1 CTL or usable timestamp\n", phase);
         return;
     }
     /* Exactly one raw snapshot per window. Documented same INTF mapping only. */
@@ -264,7 +290,7 @@ haotian_panel_rearm_probe(const char *phase)
     began = mach_absolute_time();
     for (unsigned poll = 0; poll <= 200; poll++) {
         if (poll) { IOSleep(1); }
-        if (!haotian_panel_rearm_read(began, &now)) {
+        if (!haotian_panel_rearm_read(ctl, began, &now)) {
             unstable++;
             uint64_t read_ns = now.end_ns - now.begin_ns;
             if (read_ns > max_read_ns) { max_read_ns = read_ns; }
@@ -302,7 +328,7 @@ haotian_panel_rearm_probe(const char *phase)
     IOLog("MiniIOMobileFramebuffer: haotian rearm %s summary records=%u dropped=%u unstable=%u "
         "valid_samples=%u clean_samples=%u mixed_te=%u mixed_status=%u elapsed_ns=%llu "
         "max_poll_gap_ns=%llu max_read_span_ns=%llu ctl=%u\n", phase, count, dropped,
-        unstable, valid, clean, mixed_te, mixed_status, elapsed_ns, max_gap_ns, max_read_ns, flip.ctl);
+        unstable, valid, clean, mixed_te, mixed_status, elapsed_ns, max_gap_ns, max_read_ns, ctl);
     for (unsigned i = 0; i < sizeof(offsets)/sizeof(offsets[0]); i++) {
         IOLog("MiniIOMobileFramebuffer: haotian rearm %s INTF1[%03x]=%08x\n", phase, offsets[i], snapshot[i]);
     }

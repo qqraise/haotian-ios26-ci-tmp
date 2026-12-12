@@ -10,6 +10,42 @@ def once(text,old,new):
 
 def buttons(text):
     assert 'haotian_buttons_trace' not in text
+    # Retry only a completed transaction that the arbiter explicitly dropped.
+    anchor = 'static const char *\nspmi_read('
+    text = once(text, anchor, 'static const char spmi_dropped[] = "the transfer was dropped";\n\n' + anchor)
+    text = once(text, 'problem = "the transfer was dropped";', 'problem = spmi_dropped;')
+    text = once(text, 'uint64_t start = mach_absolute_time(), now, interval, taken;',
+                'uint64_t start, now, interval, taken;')
+    text = once(text, '\tannibale_spmi_lock();\n\twr(channel + CH_CMD,',
+                '\tannibale_spmi_lock();\n\tstart = mach_absolute_time();\n\twr(channel + CH_CMD,')
+    anchor = '/* One look at both peripherals. */'
+    wrapper = '''static const char *
+button_read_status(const struct peripheral *p, uint8_t *status)
+{
+    const char *problem = spmi_read(p, REG_RT_STATUS, status, 1);
+    if (problem == spmi_dropped) {
+        problem = spmi_read(p, REG_RT_STATUS, status, 1);
+    }
+    return problem;
+}
+
+'''
+    text = once(text, anchor, wrapper + anchor)
+    for peripheral in ('pon', 'pin'):
+        text = once(text, f'\t\tproblem = spmi_read(&{peripheral}, REG_RT_STATUS, &status, 1);\n\t\tif (problem == NULL) {{',
+                    f'\t\tproblem = button_read_status(&{peripheral}, &status);\n\t\tif (problem == NULL) {{')
+    text = once(text, 'bool            last;','bool            sampled;        /* previous poll read succeeded */\n\tbool            last;')
+    text = once(text, 'bool steady = pressed == b->last;', 'bool steady = b->sampled && pressed == b->last;')
+    text = once(text, '\tb->last = pressed;', '\tb->sampled = true;\n\tb->last = pressed;')
+    for peripheral, reset in [('pon', 'power.sampled = volume_down.sampled = false;'),
+                              ('pin', 'volume_up.sampled = false;')]:
+        anchor = ('\t\t} else if (said < 8) {\n\t\t\tsaid++;\n'
+                  f'\t\t\tprintf("buttons: reading %s: %s\\n", {peripheral}.name, problem);\n')
+        replacement = ('\t\t} else {\n' + f'\t\t\t{reset}\n'
+                       '\t\t\tif (said < 8) {\n\t\t\t\tsaid++;\n'
+                       f'\t\t\t\tprintf("buttons: reading %s: %s\\n", {peripheral}.name, problem);\n'
+                       '\t\t\t}\n')
+        text = once(text, anchor, replacement)
     anchor='static bool leaving;'
     text=once(text,anchor,anchor+'\nstatic uint32_t haotian_buttons_trace;\nextern void annibale_tl(const char *, ...) __printflike(1, 2);')
     anchor='/* "12.345 s (08:13:05.918 UTC)": since boot as in the log\'s own stamps, and as the daemons\' lines have it */'

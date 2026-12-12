@@ -1,8 +1,8 @@
 /* Haotian CS35L43 bring-up: identity reads only. No output path is enabled.
  * Protocol: MiCode audio-kernel d2ddef03, cs35l43-i2c.c (BE32/BE32).
  * Hardware: Android target FDT cs35l43@40 (B) and cs35l43@42 (T).
- * Included after annibale_i2c_xfer is defined. That transport changes GPIO64/65
- * to open-drain GPIO; this is NOT a passive probe of an Android-owned bus.
+ * The opt-in probe temporarily switches GPIO64/65 to open-drain GPIO.
+ * Use it only with XNU in control of the pins.
  */
 #ifndef HAOTIAN_CS35L43_INC
 #define HAOTIAN_CS35L43_INC
@@ -18,6 +18,34 @@ static const struct haotian_amp_target haotian_amp_targets[2] = {
 	{ 0x40, 107, 84, 'B' },
 	{ 0x42, 108, 66, 'T' },
 };
+
+/* Keep the serial transaction and GPIO restoration under the same lock. */
+static bool
+haotian_amp_identity_xfer(uint8_t address, const uint8_t *write_buf, size_t write_len,
+    uint8_t *read_buf, size_t read_len)
+{
+    lck_mtx_lock(amp_lock);
+    if (!gpio_map_locked()) {
+        lck_mtx_unlock(amp_lock);
+        return false;
+    }
+    const uint32_t sda_cfg = tlmm_rd(GPIO_CFG(PIN_SDA));
+    const uint32_t scl_cfg = tlmm_rd(GPIO_CFG(PIN_SCL));
+    const uint32_t sda_latch = tlmm_rd(GPIO_IO(PIN_SDA)) & 2u;
+    const uint32_t scl_latch = tlmm_rd(GPIO_IO(PIN_SCL)) & 2u;
+
+    bool ok = i2c_xfer_locked(address, write_buf, write_len, read_buf, read_len);
+
+    /* Release both outputs before restoring their latches and mux. */
+    tlmm_wr(GPIO_CFG(PIN_SDA), od_input_cfg(PIN_SDA));
+    tlmm_wr(GPIO_CFG(PIN_SCL), od_input_cfg(PIN_SCL));
+    tlmm_wr(GPIO_IO(PIN_SDA), sda_latch);
+    tlmm_wr(GPIO_IO(PIN_SCL), scl_latch);
+    tlmm_wr(GPIO_CFG(PIN_SDA), sda_cfg);
+    tlmm_wr(GPIO_CFG(PIN_SCL), scl_cfg);
+    lck_mtx_unlock(amp_lock);
+    return ok;
+}
 
 typedef bool (*haotian_amp_xfer_fn)(uint8_t, const uint8_t *, size_t,
     uint8_t *, size_t);
@@ -61,9 +89,9 @@ annibale_audio_haotian_init(void)
 		for (unsigned i = 0; i < 2; i++) {
 			const struct haotian_amp_target *target = &haotian_amp_targets[i];
 			uint32_t devid = 0, revid = 0;
-			bool id_ok = haotian_cs35l43_identity_read(annibale_i2c_xfer,
+			bool id_ok = haotian_cs35l43_identity_read(haotian_amp_identity_xfer,
 			    target->address, 0, &devid);
-			bool rev_ok = id_ok && haotian_cs35l43_identity_read(annibale_i2c_xfer,
+			bool rev_ok = id_ok && haotian_cs35l43_identity_read(haotian_amp_identity_xfer,
 			    target->address, 4, &revid);
 			printf("haudio: %c CS35L43 @%#x identity-read=%d/%d observed=%#x/%#x; reset GPIO%u untouched, IRQ GPIO%u untouched\n",
 			    target->prefix, target->address, id_ok, rev_ok, devid, revid,

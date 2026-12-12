@@ -22,6 +22,91 @@ def transform_amp(text):
     text = text.replace(marker, marker +
         '\n/* Haotian must never use the K90 amp initialization fallback. */\n'
         'static bool haotian_legacy_audio_blocked = true;\n', 1)
+    # Separate mapping and mutex setup from legacy GPIO configuration.
+    old = '''static void
+gpio_init_once(void)
+{
+\tif (tlmm_base == 0) {
+\t\ttlmm_base = ml_io_map(TLMM_PHYS, TLMM_SIZE);
+\t\tif (amp_lock_grp == NULL) {
+\t\t\tamp_lock_grp = lck_grp_alloc_init("annibale-amp", LCK_GRP_ATTR_NULL);
+\t\t\tamp_lock = lck_mtx_alloc_init(amp_lock_grp, LCK_ATTR_NULL);
+\t\t}
+'''
+    lock_start = 'static lck_grp_t *amp_lock_grp;\nstatic lck_mtx_t *amp_lock;'
+    assert text.count(lock_start) == 1, 'unexpected amplifier lock declarations'
+    text = text.replace(lock_start,
+        'static LCK_GRP_DECLARE(amp_lock_group, "annibale-amp");\n'
+        'static LCK_MTX_DECLARE(amp_mutex, &amp_lock_group);\n'
+        'static lck_mtx_t *const amp_lock = &amp_mutex;', 1)
+    new = '''/* Caller holds amp_lock. */
+static bool
+gpio_map_locked(void)
+{
+\tif (tlmm_base == 0) {
+\t\ttlmm_base = ml_io_map(TLMM_PHYS, TLMM_SIZE);
+\t}
+\treturn tlmm_base != 0;
+}
+
+static bool
+gpio_init_once(void)
+{
+\tstatic bool initialized;
+\tlck_mtx_lock(amp_lock);
+\tif (!gpio_map_locked()) {
+\t\tlck_mtx_unlock(amp_lock);
+\t\treturn false;
+\t}
+\tif (!initialized) {
+\t\tinitialized = true;
+'''
+    assert text.count(old) == 1, 'unexpected GPIO initialization'
+    text = text.replace(old, new, 1)
+    old = '\t\ttlmm_wr(GPIO_CFG(PIN_SCL), od_input_cfg(PIN_SCL));\n\t}\n}'
+    new = old[:-1] + '\tlck_mtx_unlock(amp_lock);\n\treturn true;\n}'
+    assert text.count(old) == 1, 'unexpected GPIO initialization tail'
+    text = text.replace(old, new, 1)
+    old = '''bool
+annibale_i2c_xfer(uint8_t addr, const uint8_t *wbuf, size_t wlen, uint8_t *rbuf, size_t rlen)
+{
+\tbool ok = false;
+
+\tgpio_init_once();
+\tlck_mtx_lock(amp_lock);
+'''
+    new = '''/* Caller holds amp_lock. */
+static bool
+i2c_xfer_locked(uint8_t addr, const uint8_t *wbuf, size_t wlen, uint8_t *rbuf, size_t rlen)
+{
+\tbool ok = false;
+
+'''
+    assert text.count(old) == 1, 'unexpected I2C entry point'
+    text = text.replace(old, new, 1)
+    old = '''out:
+\tlck_mtx_unlock(amp_lock);
+\treturn ok;
+}
+'''
+    new = '''out:
+\treturn ok;
+}
+
+bool
+annibale_i2c_xfer(uint8_t addr, const uint8_t *wbuf, size_t wlen, uint8_t *rbuf, size_t rlen)
+{
+\tif (!gpio_init_once()) {
+\t\treturn false;
+\t}
+\tlck_mtx_lock(amp_lock);
+\tbool ok = i2c_xfer_locked(addr, wbuf, wlen, rbuf, rlen);
+\tlck_mtx_unlock(amp_lock);
+\treturn ok;
+}
+'''
+    assert text.count(old) == 1, 'unexpected I2C exit'
+    text = text.replace(old, new, 1)
     guards = [
         ('annibale_audio_amp_set_volume(uint32_t below_eighths_db, bool muted)\n{\n', '\tif (haotian_legacy_audio_blocked) { return; }\n'),
         ('annibale_audio_amp_probe(void)\n{\n', '\tif (haotian_legacy_audio_blocked) { return false; }\n'),
@@ -31,6 +116,9 @@ def transform_amp(text):
     for entry, guard in guards:
         assert text.count(entry) == 1, 'unexpected legacy amplifier entry point'
         text = text.replace(entry, entry + guard, 1)
+    for result in ('', ' false', ' false', ''):
+        text = text.replace('\tgpio_init_once();', '\tif (!gpio_init_once()) { return' + result + '; }', 1)
+    assert '\tgpio_init_once();' not in text, 'unexpected GPIO callers'
     return text.rstrip() + '\n\n#include "' + INCLUDE + '"\n'
 
 
