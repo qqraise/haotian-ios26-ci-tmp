@@ -105,6 +105,9 @@ jobs:
       - name: Collect bracketed TE and raw autorefresh rearm evidence
         run: python3 haotian-port/display-rearm/apply_kernel.py work/kernel
 
+      - name: Collect optional haotian display clock snapshots
+        run: python3 haotian-port/display-clocks/apply_kernel.py work/kernel
+
       - name: Validate SSC samples and guard WCN7850 endpoint setup
         run: python3 haotian-port/sensor-wifi/apply_kernel.py work/kernel
 
