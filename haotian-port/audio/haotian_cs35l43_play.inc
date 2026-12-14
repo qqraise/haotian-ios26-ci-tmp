@@ -120,6 +120,36 @@ static bool haotian_halo_mailbox(struct hh_device *d) {
     if (index!=end) return false;
     return hh_write32(d,d->ctl[HH_QUEUE_RD].address,wp) && hh_write32(d,0x10010,0x80000000);
 }
+/* Check actual PM words before executing them. Algorithm-table readback covers
+ * X memory, but cannot detect a dropped/corrupted program-memory transfer. */
+static bool haotian_halo_verify_program(struct hh_device *d,struct hh_image f,unsigned index) {
+    unsigned words=0;
+    for (uint32_t at=40;at<f.size;) {
+        const uint8_t *p=f.data+at;
+        uint32_t type=p[3],n=hh_le32(p+4),address;
+        if (type==16) {
+            if (!hh_memory(type,hh_le32(p)&0xffffff,n,&address)) return false;
+            for (uint32_t off=0;off<n;off+=4) {
+                uint32_t actual=0,expected=hh_be32(p+8+off);
+                if (!d->read(d->context,address+off,&actual) || actual!=expected) {
+                    printf("haudio: %c program readback failed reg=%#x expected=%#x actual=%#x\n",
+                        index?'B':'T',address+off,expected,actual);return false;
+                }
+                words++;
+            }
+        }
+        at+=8+n;
+    }
+    printf("haudio: %c program readback verified %u words\n",index?'B':'T',words);
+    return words!=0;
+}
+static bool haotian_halo_checkpoint(struct hh_device *d,unsigned index,const char *stage) {
+    uint32_t irq=0,core=0;
+    bool ok=d->read(d->context,0x10018,&irq) && d->read(d->context,0x2bc1000,&core);
+    printf("haudio: %c HALO checkpoint %s irq3=%#x core=%#x transport=%u\n",
+        index?'B':'T',stage,irq,core,ok);
+    return ok;
+}
 static bool haotian_halo_prepare(struct hh_device *d,unsigned index) {
     uint32_t id,rev;
     if (!d->read(d->context,0,&id) || !d->read(d->context,4,&rev) || id!=0x35a42 || rev!=0xa1) return false;
@@ -134,16 +164,19 @@ static bool haotian_halo_prepare(struct hh_device *d,unsigned index) {
         !hh_update(d,0x6808,0x3fff,16245) ||
         !hh_write32(d,0x4c48,0x29) || !hh_write32(d,0x4c4c,0x19) ||
         !hh_write32(d,0x4c50,0x18) || !hh_write32(d,0x4c54,0x28)) return false;
-    if (!hh_load_fw(d,haotian_bundle.image[0]) || !hh_algorithms(d) ||
+    if (!hh_load_fw(d,haotian_bundle.image[0]) ||
+        !haotian_halo_verify_program(d,haotian_bundle.image[0],index) || !hh_algorithms(d) ||
         !hh_load_coefficients(d,haotian_bundle.image[index+1]) ||
         !hh_write32(d,d->ctl[HH_CAL_EN].address,0) || !hh_write32(d,d->ctl[HH_AMBIENT].address,30) ||
         !hh_write32(d,d->ctl[HH_ACT_BOOT].address,1) || !hh_write32(d,0x2900,2) ||
-        !haotian_halo_mpu(d) || !hh_update(d,0x2bc1000,0x201,0x201) ||
+        !haotian_halo_mpu(d) || !haotian_halo_checkpoint(d,index,"before start") ||
+        !hh_update(d,0x2bc1000,0x201,0x201) ||
         !haotian_halo_poll(d,d->ctl[HH_HALO_STATE].address,~0u,2,100) ||
-        !hh_write32(d,0x13020,0x02000003) ||
+        !haotian_halo_checkpoint(d,index,"after start") || !hh_write32(d,0x13020,0x02000003) ||
         !hh_load_coefficients(d,haotian_bundle.image[index+3]) ||
         !hh_write32(d,d->ctl[HH_CAL_R].address,haotian_bundle.cal[index]) ||
-        !hh_write32(d,d->ctl[HH_CAL_EN].address,0)) return false;
+        !hh_write32(d,d->ctl[HH_CAL_EN].address,0) ||
+        !haotian_halo_checkpoint(d,index,"after tuning")) return false;
     uint32_t cal,mode;
     if (!d->read(d->context,d->ctl[HH_CAL_R].address,&cal) || cal!=haotian_bundle.cal[index] ||
         !d->read(d->context,d->ctl[HH_CAL_EN].address,&mode) || mode!=0 ||
@@ -158,7 +191,8 @@ static bool haotian_halo_prepare(struct hh_device *d,unsigned index) {
         !hh_update(d,0x2c04,0x800,0x800) || !hh_update(d,0x2c04,0x7e0,0x28<<5) ||
         !hh_update(d,0x2c04,0x10,0) || !hh_update(d,0x2c04,7,0) ||
         !hh_update(d,0x2c04,0x800,0) || !hh_update(d,0x2c04,0x10,0x10) ||
-        !hh_write32(d,0x2d10,18|(33<<12))) return false;
+        !hh_write32(d,0x2d10,18|(33<<12)) ||
+        !haotian_halo_checkpoint(d,index,"after serial clock")) return false;
     printf("haudio: %c HALO ready, calibration verified; TDM slot %u, output muted\n",index?'B':'T',index);
     return true;
 }
@@ -210,6 +244,7 @@ static bool haotian_play_power(bool on) {
         channel=i;
         struct hh_device *d=&haotian_halo[i];
         if (on) {
+            phase="preflight";
             uint32_t status=0,irq1=0,irq3=0;
             /* Clear only the PDN event, never faults. Faults are latched until reboot. */
             ok=d->read(d->context,0x10010,&irq1) && d->read(d->context,0x10018,&irq3);

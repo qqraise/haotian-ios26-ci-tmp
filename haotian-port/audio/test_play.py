@@ -18,7 +18,8 @@ with tempfile.TemporaryDirectory(prefix='haotian-play-test-') as tmp:
     source, binary = Path(tmp) / 'play.c', Path(tmp) / 'play'
     source.write_text(host.replace('/* PRODUCTION_PLAY */', play))
     subprocess.run(['clang', '-std=c11', '-Wall', '-Wextra', '-Werror',
-                    '-fsanitize=address,undefined', '-I', str(root), str(source), '-o', str(binary)], check=True)
-    for mode in ('normal', 'bad-bundle', 'load-failure', 'preflight-mpu', 'second-amp-failure',
+                    '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
+                    '-I', str(root), str(source), '-o', str(binary)], check=True)
+    for mode in ('normal', 'bad-bundle', 'load-failure', 'program-corruption', 'preflight-mpu', 'second-amp-failure',
                  'thermal-fault', 'mute-bus-failure', 'mailbox-error', 'mailbox-wrap', 'heartbeat-stall'):
         subprocess.run([str(binary), str(Path(sys.argv[1]).resolve()), mode], check=True)

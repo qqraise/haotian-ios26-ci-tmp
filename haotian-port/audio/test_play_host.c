@@ -16,8 +16,10 @@ static uint32_t transactions,fail_transaction,global_enables;
 static bool gpio_state[300];
 static int dsp_failure=-1;
 static bool heartbeat_stalled;
+static bool program_corrupted;
 struct test_chip {
     uint8_t xp[24576],yp[6144];
+    uint8_t pm[20460];
     uint32_t xm[8192],ym[2048];
     uint32_t reg_address[256],reg_value[256],reg_count;
 };
@@ -49,6 +51,10 @@ static uint32_t *test_register(struct test_chip *c,uint32_t reg) {
 static uint32_t test_read(struct test_chip *c,uint32_t reg) {
     if (reg==0) return 0x35a42;
     if (reg==4) return 0xa1;
+    if (reg>=0x3800000 && reg<0x3804fec) {
+        uint32_t value=hh_be32(c->pm+(reg-0x3800000));
+        return value ^ (program_corrupted && reg==0x3800040 ? 1u : 0u);
+    }
     if (reg==0x2800fac && !heartbeat_stalled) {
         uint32_t word=(reg-0x2800000)/4,value=++c->xm[word];
         for (unsigned j=0;j<3;j++) c->xp[(word*3+j)^3]=(uint8_t)(value>>(8*j));
@@ -58,7 +64,9 @@ static uint32_t test_read(struct test_chip *c,uint32_t reg) {
     return *test_register(c,reg);
 }
 static void test_memory(struct test_chip *c,uint32_t reg,const uint8_t *p,unsigned n) {
-    if (reg>=0x3800000 && reg+n<=0x3804fec) return;
+    if (reg>=0x3800000 && reg+n<=0x3804fec) {
+        memcpy(c->pm+(reg-0x3800000),p,n);return;
+    }
     uint8_t *packed;uint32_t *words;unsigned base,unpacked,count;
     if ((reg>=0x2000000 && reg<0x2006000) || (reg>=0x2800000 && reg<0x2808000)) {
         packed=c->xp;words=c->xm;base=0x2000000;unpacked=0x2800000;count=8192;
@@ -123,6 +131,10 @@ int main(int argc,char **argv) {
     if (!strcmp(argv[2],"bad-bundle")) {
         haotian_fw_slot[128]^=1;
         assert(!haotian_play_init() && transactions==0 && global_enables==0);
+    } else if (!strcmp(argv[2],"program-corruption")) {
+        program_corrupted=true;
+        assert(!haotian_play_init() && haotian_play_failed && global_enables==0);
+        assert(!gpio_state[107] && !gpio_state[108]);
     } else if (!strcmp(argv[2],"load-failure")) {
         fail_transaction=70;
         assert(!haotian_play_init() && haotian_play_failed && global_enables==0);
