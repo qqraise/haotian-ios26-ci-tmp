@@ -8,7 +8,7 @@
 
 #define HH_CAPACITY 98304u
 #define HH_MAX_ALGS 64u
-#define HH_CONTROL_COUNT 6u
+#define HH_CONTROL_COUNT 9u
 
 struct hh_image { const uint8_t *data; uint32_t size; };
 struct hh_bundle { struct hh_image image[6]; uint32_t cal[2]; };
@@ -22,7 +22,8 @@ struct hh_device {
     uint32_t count;
     struct hh_control ctl[HH_CONTROL_COUNT];
 };
-enum { HH_HALO_STATE, HH_AUDIO_STATE, HH_CAL_R, HH_CAL_EN, HH_AMBIENT, HH_ACT_BOOT };
+enum { HH_HALO_STATE, HH_AUDIO_STATE, HH_CAL_R, HH_CAL_EN, HH_AMBIENT, HH_ACT_BOOT,
+    HH_HEARTBEAT, HH_QUEUE_WT, HH_QUEUE_RD };
 
 static uint32_t hh_le32(const uint8_t *p) {
     return (uint32_t)p[0] | (uint32_t)p[1]<<8 | (uint32_t)p[2]<<16 | (uint32_t)p[3]<<24;
@@ -87,8 +88,10 @@ static bool hh_string(const uint8_t *p,uint32_t n,uint32_t *at,unsigned bytes,
 }
 static bool hh_metadata(struct hh_device *d,const uint8_t *p,uint32_t n) {
     static const char *const names[HH_CONTROL_COUNT]={
-        "HALO_STATE","AUDIO_STATE","CAL_R_SEL","CAL_EN","CAL_AMBIENT","ALLOW_ACT_BOOT"};
-    static const uint32_t ids[HH_CONTROL_COUNT]={0x1820d6,0x5f212,0x5f210,0x5f210,0x5f210,0x5f224};
+        "HALO_STATE","AUDIO_STATE","CAL_R_SEL","CAL_EN","CAL_AMBIENT","ALLOW_ACT_BOOT",
+        "HALO_HEARTBEAT","QUEUE_WT","QUEUE_RD"};
+    static const uint32_t ids[HH_CONTROL_COUNT]={0x1820d6,0x5f212,0x5f210,0x5f210,0x5f210,0x5f224,
+        0x1820d6,0x5f203,0x5f203};
     if (n<4) return false;
     uint32_t id=hh_le32(p), at=4;
     if (!hh_string(p,n,&at,1,NULL,NULL) || !hh_string(p,n,&at,2,NULL,NULL) ||
@@ -192,6 +195,7 @@ static bool hh_algorithms(struct hh_device *d) {
 }
 static bool hh_coefficient_address(struct hh_device *d,uint32_t type,uint32_t id,
     uint32_t off,uint32_t length,uint32_t *address) {
+    if (!length || (length&3)) return false;
     for (uint32_t i=0;i<d->count;i++) if (d->alg[i].id==id) {
         const struct hh_algorithm *a=&d->alg[i];
         uint32_t word,size,stride,reg;

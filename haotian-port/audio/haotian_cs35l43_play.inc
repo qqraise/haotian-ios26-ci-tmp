@@ -16,6 +16,7 @@ static uint8_t haotian_addresses[2]={0x42,0x40};
 static bool haotian_play_ready,haotian_play_failed,haotian_play_powered;
 static bool haotian_play_muted=true;
 static uint64_t haotian_health_time;
+static uint32_t haotian_heartbeat[2],haotian_stagnant[2];
 
 static bool haotian_halo_read(void *context,uint32_t reg,uint32_t *value) {
     uint8_t a[4]={(uint8_t)(reg>>24),(uint8_t)(reg>>16),(uint8_t)(reg>>8),(uint8_t)reg},r[4];
@@ -77,6 +78,27 @@ static bool haotian_halo_volume(struct hh_device *d,bool audible) {
      * software guard additionally imposes at least 18dB attenuation. */
     return hh_update(d,0x6000,0x3fff,((audible?817u:0u)<<3)|3u);
 }
+/* Seven message slots (indices 1..7); slot zero is reserved. Read a bounded
+ * snapshot and advance QUEUE_RD so firmware notifications cannot fill the ring.
+ * Error, memory-validation and watchdog messages latch the output off. */
+static bool haotian_halo_mailbox(struct hh_device *d) {
+    uint32_t wp,rp;
+    if (!d->read(d->context,d->ctl[HH_QUEUE_WT].address,&wp) ||
+        !d->read(d->context,d->ctl[HH_QUEUE_RD].address,&rp)) return false;
+    if (wp<0x13004 || wp>0x1301c || rp<0x13004 || rp>0x1301c || (wp&3) || (rp&3)) return false;
+    uint32_t index=(rp&0x1f)/4,end=(wp&0x1f)/4;
+    for (unsigned count=0;index!=end && count<7;count++) {
+        uint32_t message;
+        if (!d->read(d->context,0x13000+4*index,&message)) return false;
+        uint32_t type=message>>24;
+        if (type!=2 && type!=0xa && type!=0xb && type!=0xd) {
+            printf("haudio: DSP mailbox protection event %#x\n",message);return false;
+        }
+        if (++index==8) index=1;
+    }
+    if (index!=end) return false;
+    return hh_write32(d,d->ctl[HH_QUEUE_RD].address,wp) && hh_write32(d,0x10010,0x80000000);
+}
 static bool haotian_halo_prepare(struct hh_device *d,unsigned index) {
     uint32_t id,rev;
     if (!d->read(d->context,0,&id) || !d->read(d->context,4,&rev) || id!=0x35a42 || rev!=0xa1) return false;
@@ -103,7 +125,8 @@ static bool haotian_halo_prepare(struct hh_device *d,unsigned index) {
         !hh_write32(d,d->ctl[HH_CAL_EN].address,0)) return false;
     uint32_t cal,mode;
     if (!d->read(d->context,d->ctl[HH_CAL_R].address,&cal) || cal!=haotian_bundle.cal[index] ||
-        !d->read(d->context,d->ctl[HH_CAL_EN].address,&mode) || mode!=0) return false;
+        !d->read(d->context,d->ctl[HH_CAL_EN].address,&mode) || mode!=0 ||
+        !haotian_halo_mailbox(d)) return false;
     /* DSP_A slave NB_NF, four 32-bit slots. Only ASPRX1 feeds both DSP inputs.
      * ASPRX2 and ASPTX remain disabled; this path has no IV feedback capture. */
     if (!hh_update(d,0x2c0c,0x1f,3) || !hh_write32(d,0x4808,0x20200000) ||
@@ -179,11 +202,11 @@ static bool haotian_play_power(bool on) {
                 if (ok && status>=3 && status<=5) { ok=false;break; }
                 delay_for_interval(2,NSEC_PER_MSEC);
             }
-            ok=ok && running && haotian_halo_volume(d,!haotian_play_muted);
+            ok=ok && running && haotian_halo_mailbox(d) && haotian_halo_volume(d,!haotian_play_muted);
         } else {
             ok=haotian_halo_volume(d,false) && hh_write32(d,0x13020,0x0b000002);
             if (ok) delay_for_interval(5,NSEC_PER_MSEC);
-            ok=ok && hh_update(d,0x2018,1,0) && haotian_halo_patch(d,false);
+            ok=ok && haotian_halo_mailbox(d) && hh_update(d,0x2018,1,0) && haotian_halo_patch(d,false);
             if (ok) delay_for_interval(1,NSEC_PER_MSEC);
             ok=ok && hh_write32(d,0x2014,0) && haotian_halo_poll(d,0x10010,0x10000,0x10000,50);
         }
@@ -210,15 +233,22 @@ bool haotian_audio_health(void) {
     bool ok=haotian_play_ready && !haotian_play_failed;
     uint64_t now=mach_absolute_time(),ns=0;
     absolutetime_to_nanoseconds(now-haotian_health_time,&ns);
-    if (ok && haotian_play_powered && ns>=100000000ULL) {
+    if (ok && ns>=100000000ULL) {
         haotian_health_time=now;
         for (unsigned i=0;i<2 && ok;i++) {
-            struct hh_device *d=&haotian_halo[i];uint32_t irq,err,halo,audio;
+            struct hh_device *d=&haotian_halo[i];uint32_t irq,err,halo,audio,heartbeat;
             ok=d->read(d->context,0x10010,&irq) && !(irq&0x1c700000) &&
                 d->read(d->context,0x10018,&err) && !(err&0x400c1) &&
                 d->read(d->context,d->ctl[HH_HALO_STATE].address,&halo) && halo==2 &&
                 d->read(d->context,d->ctl[HH_AUDIO_STATE].address,&audio) &&
-                (audio==1 || audio==2 || audio==6 || audio==7);
+                (haotian_play_powered?(audio==1 || audio==2 || audio==6 || audio==7):audio==0) &&
+                haotian_halo_mailbox(d) && d->read(d->context,d->ctl[HH_HEARTBEAT].address,&heartbeat);
+            if (ok) {
+                if (haotian_play_powered && heartbeat==haotian_heartbeat[i]) haotian_stagnant[i]++;
+                else haotian_stagnant[i]=0;
+                haotian_heartbeat[i]=heartbeat;
+                if (haotian_stagnant[i]>=3) ok=false;
+            }
         }
         if (!ok) haotian_play_fault("fault monitor");
     }

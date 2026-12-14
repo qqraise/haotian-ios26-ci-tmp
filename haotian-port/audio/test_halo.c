@@ -62,6 +62,9 @@ int main(int argc,char **argv) {
     assert(d.ctl[HH_CAL_EN].address==0x280322c);
     assert(d.ctl[HH_AMBIENT].address==0x280333c);
     assert(d.ctl[HH_ACT_BOOT].address==0x2801274);
+    assert(d.ctl[HH_HEARTBEAT].address==0x2800fac);
+    assert(d.ctl[HH_QUEUE_WT].address==0x2807404);
+    assert(d.ctl[HH_QUEUE_RD].address==0x2807408);
     for (unsigned i=1;i<5;i++) assert(hh_load_coefficients(&d,b.image[i]));
     assert(hh_write32(&d,d.ctl[HH_CAL_R].address,b.cal[0]));
     uint32_t value;assert(d.read(NULL,d.ctl[HH_CAL_R].address,&value) && value==b.cal[0]);
