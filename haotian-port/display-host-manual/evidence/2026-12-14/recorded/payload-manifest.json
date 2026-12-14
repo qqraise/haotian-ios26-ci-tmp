@@ -1,0 +1,31 @@
+{
+  "cloud_run": 49263132939,
+  "commit": "e80e8ddf25f8f9deec395210dd2a4da26be06916",
+  "payload": "<workspace>/boot-test/host-manual-fix/fb-host-manual.bin",
+  "bytes": 31457176,
+  "sha256": "216f023e579b1d8c423d3b557bdc390fdc6c8a850767d1943ba0d4daadcc79b3",
+  "entries": {
+    "kernel": {
+      "bytes": 20847768,
+      "sha256": "8f22c906b7b310754df58de14e7bc8f02181c236006ec87632c2596d633049cf"
+    },
+    "ramdisk": {
+      "bytes": 6414336,
+      "sha256": "ba7842116620512c7d4c938a7a932021cf43221bdcbb9c69cff85e1e2531d4b9"
+    },
+    "rdimage": {
+      "bytes": 4194304,
+      "sha256": "4bf011b5fea3ab60775960379f8d9d026321640fc00fa2d8d852166c91bc981e"
+    },
+    "cmdline": {
+      "bytes": 588,
+      "sha256": "fcff7db05738aa024c15b5c828e8353506677c1b7fc1c9b17eac9bb6ec14eb28"
+    },
+    "memsize": {
+      "bytes": 10,
+      "sha256": "bd7a971d32ab5300a51abaa44314feb20f87e5de091843ebd36cb759c2e91f94"
+    }
+  },
+  "cmdline": "launchd_unsecure_cache=1 metal=1 adreno8=23 adreno8_keep=1 adreno8_return=0 adreno8_speed=3 adreno8_secure_preflight=4 adreno8_pause=0 adreno8_fine=0 adreno8_watch=0 rec_mb=16 rec_scanout=1 rec_ring=1 rec_secs=135 root_apfs=ufs_dsu_system ufs=2 ufs_native=0 bootcpu=1 dsu_ramvar=1 haotiantouch=1 cpus=8 cpufreq=1 gpu_coherent=1 fb_threads=2 fb_hz=120 fb_ca_hz=120 fb_flip=2 fb_beat=0 fb_idle_probe=3 fbwidth=1320 fbheight=2868 loader_return_after=150 fb_mode=120 epoch=1797243760 fb_haotian=1 fb_haotian_clock_trace=1 fb_rate_trace=0 fb_haotian_stock_pclk=1 fb_host_ab=0 fb_host_manual=1",
+  "loader_sha256": "ba16e1df1a7d5c81f13419ba2fc320a4b06a4b91cb901258d7c9ea5a30d279e5"
+}

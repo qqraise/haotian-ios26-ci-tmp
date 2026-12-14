@@ -1,0 +1,1 @@
+fps: 118.6 duration:500000 frame_count:60

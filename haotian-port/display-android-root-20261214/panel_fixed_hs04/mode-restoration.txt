@@ -1,0 +1,10 @@
+last_cmd_tx_sts:0x1
+last_cmd_tx_sts:0x1
+last_cmd_tx_sts:0x1
+last_cmd_tx_sts:0x1
+last_cmd_tx_sts:0x1
+last_cmd_tx_sts:0x1
+last_cmd_tx_sts:0x1
+last_cmd_tx_sts:0x1
+last_cmd_tx_sts:0x1
+restore_auto120_status=0

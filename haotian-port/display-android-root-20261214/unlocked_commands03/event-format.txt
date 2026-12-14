@@ -1,0 +1,22 @@
+name: dsi_tx
+ID: 2128
+format:
+	field:unsigned short common_type;	offset:0;	size:2;	signed:0;
+	field:unsigned char common_flags;	offset:2;	size:1;	signed:0;
+	field:unsigned char common_preempt_count;	offset:3;	size:1;	signed:0;
+	field:int common_pid;	offset:4;	size:4;	signed:1;
+
+	field:unsigned long __probe_ip;	offset:8;	size:8;	signed:0;
+	field:u8 msg_type;	offset:16;	size:1;	signed:0;
+	field:u16 msg_flags;	offset:17;	size:2;	signed:0;
+	field:u64 len;	offset:19;	size:8;	signed:0;
+	field:u8 b0;	offset:27;	size:1;	signed:0;
+	field:u8 b1;	offset:28;	size:1;	signed:0;
+	field:u8 b2;	offset:29;	size:1;	signed:0;
+	field:u8 b3;	offset:30;	size:1;	signed:0;
+	field:u8 b4;	offset:31;	size:1;	signed:0;
+	field:u8 b5;	offset:32;	size:1;	signed:0;
+	field:u8 b6;	offset:33;	size:1;	signed:0;
+	field:u8 b7;	offset:34;	size:1;	signed:0;
+
+print fmt: "(%lx) msg_type=%u msg_flags=0x%x len=%Lu b0=0x%x b1=0x%x b2=0x%x b3=0x%x b4=0x%x b5=0x%x b6=0x%x b7=0x%x", REC->__probe_ip, REC->msg_type, REC->msg_flags, REC->len, REC->b0, REC->b1, REC->b2, REC->b3, REC->b4, REC->b5, REC->b6, REC->b7

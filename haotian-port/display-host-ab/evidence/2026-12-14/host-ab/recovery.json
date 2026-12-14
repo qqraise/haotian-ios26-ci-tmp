@@ -1,0 +1,7 @@
+{
+  "android_restored": true,
+  "experiment_error": null,
+  "full_log_captured": true,
+  "recovery_via": "stock fastboot reboot; product haotian; slot B",
+  "automatic_recovery_verified": false
+}

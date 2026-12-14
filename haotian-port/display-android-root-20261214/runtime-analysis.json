@@ -1,0 +1,1165 @@
+{
+  "unlocked_mode_switch": {
+    "boot_id": "753fc06e-c71e-4e73-9c25-0f368ac621fb",
+    "losses": {
+      "overrun": 0,
+      "dropped events": 0
+    },
+    "phases": {
+      "60": {
+        "samples": [
+          {
+            "mode_hz": 60,
+            "measured_fps": 59.9,
+            "unlocked": true
+          },
+          {
+            "mode_hz": 60,
+            "measured_fps": 58.2,
+            "unlocked": true
+          }
+        ],
+        "exact_live_dt_sequence_match": true,
+        "packets": [
+          {
+            "time_s": 3930.140181,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6d 0d",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3930.140202,
+            "type": 57,
+            "length": 6,
+            "payload_prefix": "f0 55 aa 52 08 00",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3930.140204,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f de",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3930.140205,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "ba 00",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3930.140207,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "8c 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3930.140282,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 14",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3930.140295,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 66",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3930.140296,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 04",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3930.140297,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 01",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          }
+        ],
+        "cadence": {
+          "sde_encoder_phys_cmd_te_rd_ptr_irq": {
+            "events": 205,
+            "median_interval_ms": 16.64
+          },
+          "sde_encoder_phys_cmd_trigger_start": {
+            "events": 205,
+            "median_interval_ms": 16.636
+          },
+          "sde_encoder_phys_cmd_wr_ptr_irq": {
+            "events": 205,
+            "median_interval_ms": 16.64
+          },
+          "_sde_encoder_phys_signal_frame_done": {
+            "events": 206,
+            "median_interval_ms": 16.641
+          }
+        }
+      },
+      "120": {
+        "samples": [
+          {
+            "mode_hz": 120,
+            "measured_fps": 119.7,
+            "unlocked": true
+          },
+          {
+            "mode_hz": 120,
+            "measured_fps": 118.6,
+            "unlocked": true
+          }
+        ],
+        "exact_live_dt_sequence_match": true,
+        "packets": [
+          {
+            "time_s": 3935.11947,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6d 0c",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3935.119502,
+            "type": 57,
+            "length": 6,
+            "payload_prefix": "f0 55 aa 52 08 00",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3935.119506,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f de",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3935.11951,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "ba 00",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3935.119514,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "8c 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3935.119668,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 14",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3935.119688,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 66",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3935.119692,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 04",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 3935.119695,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          }
+        ],
+        "cadence": {
+          "sde_encoder_phys_cmd_te_rd_ptr_irq": {
+            "events": 408,
+            "median_interval_ms": 8.325
+          },
+          "sde_encoder_phys_cmd_trigger_start": {
+            "events": 409,
+            "median_interval_ms": 8.324
+          },
+          "sde_encoder_phys_cmd_wr_ptr_irq": {
+            "events": 408,
+            "median_interval_ms": 8.323
+          },
+          "_sde_encoder_phys_signal_frame_done": {
+            "events": 408,
+            "median_interval_ms": 8.323
+          }
+        }
+      }
+    }
+  },
+  "panel_fixed_ab02": {
+    "boot_id": "753fc06e-c71e-4e73-9c25-0f368ac621fb",
+    "losses": {
+      "overrun": 0,
+      "dropped events": 0
+    },
+    "restoration": "restore_auto120_status=0",
+    "stages": {
+      "auto120_before": {
+        "samples": [
+          {
+            "measured_fps": 119.8,
+            "vendor_vsync_hz": 120.193,
+            "vendor_vsync_period_ns": 8319884,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 118.8,
+            "vendor_vsync_hz": 120.19,
+            "vendor_vsync_period_ns": 8320095,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 119.8,
+            "vendor_vsync_hz": 120.189,
+            "vendor_vsync_period_ns": 8320201,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          }
+        ],
+        "exact_live_dt_sequence_match": true,
+        "packets": [
+          {
+            "time_s": 4538.188454,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6d 0c",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4538.188473,
+            "type": 57,
+            "length": 6,
+            "payload_prefix": "f0 55 aa 52 08 00",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4538.188475,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f de",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4538.188476,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "ba 00",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4538.188476,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "8c 00",
+            "flags_hex": "0x2",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4538.189213,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 14",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4538.189226,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 66",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4538.189226,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 04",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4538.189227,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 00",
+            "flags_hex": "0x2",
+            "low_power_flag": true
+          }
+        ],
+        "all_packets_hs": false,
+        "cadence": {
+          "sde_encoder_phys_cmd_te_rd_ptr_irq": {
+            "events": 446,
+            "median_interval_ms": 8.322
+          },
+          "sde_encoder_phys_cmd_trigger_start": {
+            "events": 444,
+            "median_interval_ms": 8.32
+          },
+          "sde_encoder_phys_cmd_wr_ptr_irq": {
+            "events": 444,
+            "median_interval_ms": 8.321
+          },
+          "_sde_encoder_phys_signal_frame_done": {
+            "events": 444,
+            "median_interval_ms": 8.321
+          }
+        },
+        "driver_write_result": "write_status=0"
+      },
+      "fixed120": {
+        "samples": [
+          {
+            "measured_fps": 119.9,
+            "vendor_vsync_hz": 120.17,
+            "vendor_vsync_period_ns": 8321519,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 119.0,
+            "vendor_vsync_hz": 120.172,
+            "vendor_vsync_period_ns": 8321372,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 118.5,
+            "vendor_vsync_hz": 120.162,
+            "vendor_vsync_period_ns": 8322064,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          }
+        ],
+        "exact_live_dt_sequence_match": true,
+        "packets": [
+          {
+            "time_s": 4543.922162,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6d 00",
+            "flags_hex": "0x2",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4543.92253,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 14",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4543.922545,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 66",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4543.922547,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 04",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4543.922548,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 00",
+            "flags_hex": "0x2",
+            "low_power_flag": true
+          }
+        ],
+        "all_packets_hs": false,
+        "cadence": {
+          "sde_encoder_phys_cmd_te_rd_ptr_irq": {
+            "events": 449,
+            "median_interval_ms": 8.323
+          },
+          "sde_encoder_phys_cmd_trigger_start": {
+            "events": 449,
+            "median_interval_ms": 8.3215
+          },
+          "sde_encoder_phys_cmd_wr_ptr_irq": {
+            "events": 448,
+            "median_interval_ms": 8.322
+          },
+          "_sde_encoder_phys_signal_frame_done": {
+            "events": 448,
+            "median_interval_ms": 8.323
+          }
+        },
+        "driver_write_result": "write_status=0"
+      },
+      "auto120_after": {
+        "samples": [
+          {
+            "measured_fps": 120.1,
+            "vendor_vsync_hz": 120.168,
+            "vendor_vsync_period_ns": 8321624,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 117.0,
+            "vendor_vsync_hz": 120.162,
+            "vendor_vsync_period_ns": 8322076,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 119.6,
+            "vendor_vsync_hz": 120.162,
+            "vendor_vsync_period_ns": 8322031,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          }
+        ],
+        "exact_live_dt_sequence_match": true,
+        "packets": [
+          {
+            "time_s": 4549.672137,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6d 0c",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4549.672169,
+            "type": 57,
+            "length": 6,
+            "payload_prefix": "f0 55 aa 52 08 00",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4549.67217,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f de",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4549.672172,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "ba 00",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4549.672173,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "8c 00",
+            "flags_hex": "0x2",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4549.673335,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 14",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4549.67335,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 66",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4549.673352,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 04",
+            "flags_hex": "0x42",
+            "low_power_flag": true
+          },
+          {
+            "time_s": 4549.673353,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 00",
+            "flags_hex": "0x2",
+            "low_power_flag": true
+          }
+        ],
+        "all_packets_hs": false,
+        "cadence": {
+          "sde_encoder_phys_cmd_te_rd_ptr_irq": {
+            "events": 451,
+            "median_interval_ms": 8.324
+          },
+          "sde_encoder_phys_cmd_trigger_start": {
+            "events": 449,
+            "median_interval_ms": 8.32
+          },
+          "sde_encoder_phys_cmd_wr_ptr_irq": {
+            "events": 450,
+            "median_interval_ms": 8.323
+          },
+          "_sde_encoder_phys_signal_frame_done": {
+            "events": 450,
+            "median_interval_ms": 8.322
+          }
+        },
+        "driver_write_result": "write_status=0"
+      }
+    }
+  },
+  "panel_fixed_hs03": {
+    "boot_id": "753fc06e-c71e-4e73-9c25-0f368ac621fb",
+    "losses": {
+      "overrun": 0,
+      "dropped events": 0
+    },
+    "restoration": "last_cmd_tx_sts:0x1\nrestore_auto120_status=0",
+    "stages": {
+      "auto120_before": {
+        "samples": [
+          {
+            "measured_fps": 120.2,
+            "vendor_vsync_hz": 120.2,
+            "vendor_vsync_period_ns": 8319464,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 118.9,
+            "vendor_vsync_hz": 120.201,
+            "vendor_vsync_period_ns": 8319391,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 120.0,
+            "vendor_vsync_hz": 120.194,
+            "vendor_vsync_period_ns": 8319815,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          }
+        ],
+        "exact_live_dt_sequence_match": false,
+        "packets": [],
+        "all_packets_hs": false,
+        "cadence": {
+          "sde_encoder_phys_cmd_te_rd_ptr_irq": {
+            "events": 448,
+            "median_interval_ms": 8.32
+          },
+          "sde_encoder_phys_cmd_trigger_start": {
+            "events": 447,
+            "median_interval_ms": 8.32
+          },
+          "sde_encoder_phys_cmd_wr_ptr_irq": {
+            "events": 448,
+            "median_interval_ms": 8.32
+          },
+          "_sde_encoder_phys_signal_frame_done": {
+            "events": 448,
+            "median_interval_ms": 8.321
+          }
+        },
+        "driver_write_result": "last_cmd_tx_sts:0x1\nwrite_status=0"
+      },
+      "fixed120": {
+        "samples": [
+          {
+            "measured_fps": 118.9,
+            "vendor_vsync_hz": 120.179,
+            "vendor_vsync_period_ns": 8320896,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 119.0,
+            "vendor_vsync_hz": 120.169,
+            "vendor_vsync_period_ns": 8321547,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 120.0,
+            "vendor_vsync_hz": 120.174,
+            "vendor_vsync_period_ns": 8321222,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          }
+        ],
+        "exact_live_dt_sequence_match": false,
+        "packets": [
+          {
+            "time_s": 4839.361543,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6d 0c",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.361579,
+            "type": 57,
+            "length": 6,
+            "payload_prefix": "f0 55 aa 52 08 00",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.361582,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f de",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.361584,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "ba 00",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.361587,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "8c 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.36397,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 14",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.363994,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 66",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.363997,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 04",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.363999,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.364174,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6d 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.364353,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 14",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.364375,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 66",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.364377,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 04",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 4839.36438,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          }
+        ],
+        "all_packets_hs": true,
+        "cadence": {
+          "sde_encoder_phys_cmd_te_rd_ptr_irq": {
+            "events": 450,
+            "median_interval_ms": 8.322
+          },
+          "sde_encoder_phys_cmd_trigger_start": {
+            "events": 449,
+            "median_interval_ms": 8.322
+          },
+          "sde_encoder_phys_cmd_wr_ptr_irq": {
+            "events": 450,
+            "median_interval_ms": 8.322
+          },
+          "_sde_encoder_phys_signal_frame_done": {
+            "events": 450,
+            "median_interval_ms": 8.322
+          }
+        },
+        "driver_write_result": "last_cmd_tx_sts:0x1\nwrite_status=0"
+      },
+      "auto120_after": {
+        "samples": [
+          {
+            "measured_fps": 119.8,
+            "vendor_vsync_hz": 120.165,
+            "vendor_vsync_period_ns": 8321860,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 118.6,
+            "vendor_vsync_hz": 120.159,
+            "vendor_vsync_period_ns": 8322254,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 119.4,
+            "vendor_vsync_hz": 120.156,
+            "vendor_vsync_period_ns": 8322469,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          }
+        ],
+        "exact_live_dt_sequence_match": false,
+        "packets": [],
+        "all_packets_hs": false,
+        "cadence": {
+          "sde_encoder_phys_cmd_te_rd_ptr_irq": {
+            "events": 450,
+            "median_interval_ms": 8.323
+          },
+          "sde_encoder_phys_cmd_trigger_start": {
+            "events": 449,
+            "median_interval_ms": 8.3225
+          },
+          "sde_encoder_phys_cmd_wr_ptr_irq": {
+            "events": 449,
+            "median_interval_ms": 8.322
+          },
+          "_sde_encoder_phys_signal_frame_done": {
+            "events": 449,
+            "median_interval_ms": 8.323
+          }
+        },
+        "driver_write_result": "last_cmd_tx_sts:0x1\nwrite_status=0"
+      }
+    }
+  },
+  "panel_fixed_hs04": {
+    "boot_id": "753fc06e-c71e-4e73-9c25-0f368ac621fb",
+    "losses": {
+      "overrun": 0,
+      "dropped events": 0
+    },
+    "restoration": "last_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nrestore_auto120_status=0",
+    "stages": {
+      "auto120_before": {
+        "samples": [
+          {
+            "measured_fps": 119.2,
+            "vendor_vsync_hz": 120.18,
+            "vendor_vsync_period_ns": 8320833,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 119.6,
+            "vendor_vsync_hz": 120.175,
+            "vendor_vsync_period_ns": 8321165,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 118.3,
+            "vendor_vsync_hz": 120.172,
+            "vendor_vsync_period_ns": 8321338,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          }
+        ],
+        "exact_live_dt_sequence_match": true,
+        "packets": [
+          {
+            "time_s": 5194.945371,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6d 0c",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5194.945387,
+            "type": 57,
+            "length": 6,
+            "payload_prefix": "f0 55 aa 52 08 00",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5194.945388,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f de",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5194.945389,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "ba 00",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5194.945389,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "8c 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5194.977635,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 14",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5194.977651,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 66",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5194.977651,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 04",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5194.977652,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          }
+        ],
+        "all_packets_hs": true,
+        "cadence": {
+          "sde_encoder_phys_cmd_te_rd_ptr_irq": {
+            "events": 448,
+            "median_interval_ms": 8.322
+          },
+          "sde_encoder_phys_cmd_trigger_start": {
+            "events": 446,
+            "median_interval_ms": 8.32
+          },
+          "sde_encoder_phys_cmd_wr_ptr_irq": {
+            "events": 447,
+            "median_interval_ms": 8.322
+          },
+          "_sde_encoder_phys_signal_frame_done": {
+            "events": 446,
+            "median_interval_ms": 8.322
+          }
+        },
+        "driver_write_result": "last_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nwrite_status=0"
+      },
+      "fixed120": {
+        "samples": [
+          {
+            "measured_fps": 119.2,
+            "vendor_vsync_hz": 120.161,
+            "vendor_vsync_period_ns": 8322101,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 119.8,
+            "vendor_vsync_hz": 120.167,
+            "vendor_vsync_period_ns": 8321725,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 119.3,
+            "vendor_vsync_hz": 120.155,
+            "vendor_vsync_period_ns": 8322523,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          }
+        ],
+        "exact_live_dt_sequence_match": true,
+        "packets": [
+          {
+            "time_s": 5200.647206,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6d 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5200.744581,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 14",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5200.744614,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 66",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5200.744615,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 04",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5200.744615,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          }
+        ],
+        "all_packets_hs": true,
+        "cadence": {
+          "sde_encoder_phys_cmd_te_rd_ptr_irq": {
+            "events": 449,
+            "median_interval_ms": 8.324
+          },
+          "sde_encoder_phys_cmd_trigger_start": {
+            "events": 448,
+            "median_interval_ms": 8.319
+          },
+          "sde_encoder_phys_cmd_wr_ptr_irq": {
+            "events": 447,
+            "median_interval_ms": 8.323
+          },
+          "_sde_encoder_phys_signal_frame_done": {
+            "events": 448,
+            "median_interval_ms": 8.322
+          }
+        },
+        "driver_write_result": "last_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nwrite_status=0"
+      },
+      "auto120_after": {
+        "samples": [
+          {
+            "measured_fps": 120.3,
+            "vendor_vsync_hz": 120.151,
+            "vendor_vsync_period_ns": 8322837,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 119.9,
+            "vendor_vsync_hz": 120.157,
+            "vendor_vsync_period_ns": 8322444,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          },
+          {
+            "measured_fps": 119.2,
+            "vendor_vsync_hz": 120.149,
+            "vendor_vsync_period_ns": 8322947,
+            "unlocked": true,
+            "dpu_autorefresh_config": "0x00000000"
+          }
+        ],
+        "exact_live_dt_sequence_match": true,
+        "packets": [
+          {
+            "time_s": 5206.488425,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6d 0c",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5206.488466,
+            "type": 57,
+            "length": 6,
+            "payload_prefix": "f0 55 aa 52 08 00",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5206.488467,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f de",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5206.488468,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "ba 00",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5206.488469,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "8c 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5206.519394,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 14",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5206.519413,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 66",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5206.519413,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "6f 04",
+            "flags_hex": "0x40",
+            "low_power_flag": false
+          },
+          {
+            "time_s": 5206.519414,
+            "type": 21,
+            "length": 2,
+            "payload_prefix": "35 00",
+            "flags_hex": "0x0",
+            "low_power_flag": false
+          }
+        ],
+        "all_packets_hs": true,
+        "cadence": {
+          "sde_encoder_phys_cmd_te_rd_ptr_irq": {
+            "events": 450,
+            "median_interval_ms": 8.324
+          },
+          "sde_encoder_phys_cmd_trigger_start": {
+            "events": 450,
+            "median_interval_ms": 8.322
+          },
+          "sde_encoder_phys_cmd_wr_ptr_irq": {
+            "events": 450,
+            "median_interval_ms": 8.323
+          },
+          "_sde_encoder_phys_signal_frame_done": {
+            "events": 450,
+            "median_interval_ms": 8.323
+          }
+        },
+        "driver_write_result": "last_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nlast_cmd_tx_sts:0x1\nwrite_status=0"
+      }
+    }
+  }
+}

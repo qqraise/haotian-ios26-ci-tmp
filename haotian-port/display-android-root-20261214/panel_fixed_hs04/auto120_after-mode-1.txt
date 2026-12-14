@@ -1,0 +1,24 @@
+	active=1
+	self_refresh_active=0
+	mode: "1440x3200x120cmd@120x30auto": 120 578534 1440 1456 1472 1488 3200 3216 3220 3240 0x0 0x0
+	active=0
+	self_refresh_active=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0
+	active=0
+	self_refresh_active=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0
+	active=0
+	self_refresh_active=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0
+	active=0
+	self_refresh_active=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0
+	active=0
+	self_refresh_active=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0
+	active=0
+	self_refresh_active=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0
+	active=0
+	self_refresh_active=0
+	mode: "": 0 0 0 0 0 0 0 0 0 0 0x0 0x0

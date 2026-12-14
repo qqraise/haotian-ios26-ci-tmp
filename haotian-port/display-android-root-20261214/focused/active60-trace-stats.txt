@@ -1,0 +1,72 @@
+/sys/kernel/tracing/instances/haotian_display_20261214_04/per_cpu/cpu0
+entries: 2192
+overrun: 0
+commit overrun: 0
+bytes: 404324
+oldest event ts:  2487.930756
+now ts:  2493.843551
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/haotian_display_20261214_04/per_cpu/cpu1
+entries: 87
+overrun: 0
+commit overrun: 0
+bytes: 16704
+oldest event ts:  2487.936211
+now ts:  2493.850237
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/haotian_display_20261214_04/per_cpu/cpu2
+entries: 51
+overrun: 0
+commit overrun: 0
+bytes: 8912
+oldest event ts:  2487.930429
+now ts:  2493.858423
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/haotian_display_20261214_04/per_cpu/cpu3
+entries: 60
+overrun: 0
+commit overrun: 0
+bytes: 10880
+oldest event ts:  2487.941161
+now ts:  2493.872439
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/haotian_display_20261214_04/per_cpu/cpu4
+entries: 88
+overrun: 0
+commit overrun: 0
+bytes: 16704
+oldest event ts:  2487.944397
+now ts:  2493.883557
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/haotian_display_20261214_04/per_cpu/cpu5
+entries: 109
+overrun: 0
+commit overrun: 0
+bytes: 20944
+oldest event ts:  2487.931937
+now ts:  2493.896950
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/haotian_display_20261214_04/per_cpu/cpu6
+entries: 0
+overrun: 0
+commit overrun: 0
+bytes: 0
+oldest event ts:  2483.987630
+now ts:  2493.912428
+dropped events: 0
+read events: 0
+/sys/kernel/tracing/instances/haotian_display_20261214_04/per_cpu/cpu7
+entries: 0
+overrun: 0
+commit overrun: 0
+bytes: 0
+oldest event ts:  2482.086445
+now ts:  2493.928355
+dropped events: 0
+read events: 0

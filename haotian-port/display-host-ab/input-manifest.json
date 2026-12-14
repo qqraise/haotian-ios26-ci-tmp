@@ -1,0 +1,34 @@
+{
+  "source": "boot-test/display-stock-pixel/fb-stock-pixel.bin",
+  "sha256": "ad1b6548d918d999325c06d0f69bb83b6d031f22353637662843da9336d5986f",
+  "loader_sha256": "ba16e1df1a7d5c81f13419ba2fc320a4b06a4b91cb901258d7c9ea5a30d279e5",
+  "entries": [
+    {
+      "name": "kernel",
+      "bytes": 20830008,
+      "sha256": "097f867fbb05b7fcaaa2c809702be7362e321e2467a34e0523a4ea2b07bd8f6f"
+    },
+    {
+      "name": "ramdisk",
+      "bytes": 6414336,
+      "sha256": "ba7842116620512c7d4c938a7a932021cf43221bdcbb9c69cff85e1e2531d4b9"
+    },
+    {
+      "name": "cmdline",
+      "bytes": 558,
+      "sha256": "f953bd5d7068e41f6d8337939712051e95c613ce5c05e6854821755649766b18",
+      "text": "launchd_unsecure_cache=1 metal=1 adreno8=23 adreno8_keep=1 adreno8_return=0 adreno8_speed=3 adreno8_secure_preflight=4 adreno8_pause=0 adreno8_fine=0 adreno8_watch=0 rec_mb=16 rec_scanout=1 rec_ring=1 rec_secs=570 root_apfs=ufs_dsu_system ufs=2 ufs_native=0 bootcpu=1 dsu_ramvar=1 haotiantouch=1 cpus=8 cpufreq=1 gpu_coherent=1 fb_threads=2 fb_hz=120 fb_ca_hz=120 fb_flip=2 fb_beat=0 fb_idle_probe=3 fbwidth=1320 fbheight=2868 loader_return_after=600 fb_mode=120 epoch=1797173213 fb_haotian=1 fb_haotian_clock_trace=1 fb_rate_trace=1 fb_haotian_stock_pclk=1"
+    },
+    {
+      "name": "memsize",
+      "bytes": 10,
+      "sha256": "bd7a971d32ab5300a51abaa44314feb20f87e5de091843ebd36cb759c2e91f94",
+      "text": "2ce000000"
+    },
+    {
+      "name": "rdimage",
+      "bytes": 4194304,
+      "sha256": "4bf011b5fea3ab60775960379f8d9d026321640fc00fa2d8d852166c91bc981e"
+    }
+  ]
+}

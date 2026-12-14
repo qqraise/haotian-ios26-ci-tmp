@@ -1,0 +1,135 @@
+{
+  "fixed120": {
+    "source": "qcom,mdss_dsi_o2_42_02_0a_dsc_cmd/qcom,mdss-dsi-display-timings/timing@wqhd_normal_120hz_index_01/qcom,mdss-dsi-timing-switch-command",
+    "packets": [
+      {
+        "type": 21,
+        "payload": "6d 00",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "6f 14",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "35 66",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "6f 04",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "35 00",
+        "wait_ms": 0
+      }
+    ],
+    "encoded_bytes": 45
+  },
+  "auto120": {
+    "source": "qcom,mdss_dsi_o2_42_02_0a_dsc_cmd/qcom,mdss-dsi-display-timings/timing@wqhd_auto_120_to_30hz_index_10/qcom,mdss-dsi-timing-switch-command",
+    "packets": [
+      {
+        "type": 21,
+        "payload": "6d 0c",
+        "wait_ms": 0
+      },
+      {
+        "type": 57,
+        "payload": "f0 55 aa 52 08 00",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "6f de",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "ba 00",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "8c 00",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "6f 14",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "35 66",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "6f 04",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "35 00",
+        "wait_ms": 0
+      }
+    ],
+    "encoded_bytes": 85
+  },
+  "auto60": {
+    "source": "qcom,mdss_dsi_o2_42_02_0a_dsc_cmd/qcom,mdss-dsi-display-timings/timing@wqhd_auto_60_to_10hz_index_9/qcom,mdss-dsi-timing-switch-command",
+    "packets": [
+      {
+        "type": 21,
+        "payload": "6d 0d",
+        "wait_ms": 0
+      },
+      {
+        "type": 57,
+        "payload": "f0 55 aa 52 08 00",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "6f de",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "ba 00",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "8c 00",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "6f 14",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "35 66",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "6f 04",
+        "wait_ms": 0
+      },
+      {
+        "type": 21,
+        "payload": "35 01",
+        "wait_ms": 0
+      }
+    ],
+    "encoded_bytes": 85
+  }
+}

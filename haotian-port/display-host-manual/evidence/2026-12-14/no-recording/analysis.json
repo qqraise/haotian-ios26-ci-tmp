@@ -1,0 +1,661 @@
+{
+  "manual_enabled": true,
+  "initialization_failed": false,
+  "active_120_windows": 2,
+  "longest_120_streak": 1,
+  "counter_gaps": 1,
+  "normal_presentation_120_verified": false,
+  "windows": [
+    {
+      "elapsed_ns": 13096413291,
+      "submitted": 2,
+      "completed": 2,
+      "rate_millihz": 152,
+      "buffer_changes_total": 1,
+      "auto": "00000001",
+      "buffer_changes": 1,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 21221642625,
+      "submitted": 1,
+      "completed": 1,
+      "rate_millihz": 47,
+      "buffer_changes_total": 2,
+      "auto": "00000001",
+      "buffer_changes": 1,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2000649416,
+      "submitted": 112,
+      "completed": 111,
+      "rate_millihz": 55481,
+      "buffer_changes_total": 1484,
+      "auto": "00000001",
+      "buffer_changes": 1482,
+      "counter_window_complete": false,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2010467500,
+      "submitted": 213,
+      "completed": 214,
+      "rate_millihz": 106442,
+      "buffer_changes_total": 1697,
+      "auto": "00000001",
+      "buffer_changes": 213,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2008720333,
+      "submitted": 137,
+      "completed": 137,
+      "rate_millihz": 68202,
+      "buffer_changes_total": 1834,
+      "auto": "00000001",
+      "buffer_changes": 137,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2084633458,
+      "submitted": 102,
+      "completed": 102,
+      "rate_millihz": 48929,
+      "buffer_changes_total": 1936,
+      "auto": "00000001",
+      "buffer_changes": 102,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2006323375,
+      "submitted": 58,
+      "completed": 58,
+      "rate_millihz": 28908,
+      "buffer_changes_total": 1994,
+      "auto": "00000001",
+      "buffer_changes": 58,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2005800291,
+      "submitted": 133,
+      "completed": 132,
+      "rate_millihz": 65809,
+      "buffer_changes_total": 2127,
+      "auto": "00000001",
+      "buffer_changes": 133,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2008687666,
+      "submitted": 191,
+      "completed": 192,
+      "rate_millihz": 95584,
+      "buffer_changes_total": 2318,
+      "auto": "00000001",
+      "buffer_changes": 191,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2108208875,
+      "submitted": 71,
+      "completed": 71,
+      "rate_millihz": 33677,
+      "buffer_changes_total": 2389,
+      "auto": "00000001",
+      "buffer_changes": 71,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2000657958,
+      "submitted": 117,
+      "completed": 117,
+      "rate_millihz": 58480,
+      "buffer_changes_total": 2506,
+      "auto": "00000001",
+      "buffer_changes": 117,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2003787875,
+      "submitted": 93,
+      "completed": 92,
+      "rate_millihz": 45913,
+      "buffer_changes_total": 2599,
+      "auto": "00000001",
+      "buffer_changes": 93,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2010830458,
+      "submitted": 123,
+      "completed": 124,
+      "rate_millihz": 61666,
+      "buffer_changes_total": 2722,
+      "auto": "00000001",
+      "buffer_changes": 123,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2005557500,
+      "submitted": 145,
+      "completed": 144,
+      "rate_millihz": 71800,
+      "buffer_changes_total": 2867,
+      "auto": "00000001",
+      "buffer_changes": 145,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2002127041,
+      "submitted": 151,
+      "completed": 151,
+      "rate_millihz": 75419,
+      "buffer_changes_total": 3018,
+      "auto": "00000001",
+      "buffer_changes": 151,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2004213500,
+      "submitted": 184,
+      "completed": 184,
+      "rate_millihz": 91806,
+      "buffer_changes_total": 3202,
+      "auto": "00000001",
+      "buffer_changes": 184,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2296749541,
+      "submitted": 205,
+      "completed": 206,
+      "rate_millihz": 89691,
+      "buffer_changes_total": 3407,
+      "auto": "00000001",
+      "buffer_changes": 205,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2005077500,
+      "submitted": 176,
+      "completed": 175,
+      "rate_millihz": 87278,
+      "buffer_changes_total": 3583,
+      "auto": "00000001",
+      "buffer_changes": 176,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2103433125,
+      "submitted": 190,
+      "completed": 191,
+      "rate_millihz": 90803,
+      "buffer_changes_total": 3773,
+      "auto": "00000001",
+      "buffer_changes": 190,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2005654375,
+      "submitted": 98,
+      "completed": 98,
+      "rate_millihz": 48861,
+      "buffer_changes_total": 3871,
+      "auto": "00000001",
+      "buffer_changes": 98,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2006943333,
+      "submitted": 172,
+      "completed": 171,
+      "rate_millihz": 85204,
+      "buffer_changes_total": 4043,
+      "auto": "00000001",
+      "buffer_changes": 172,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2004738916,
+      "submitted": 163,
+      "completed": 163,
+      "rate_millihz": 81307,
+      "buffer_changes_total": 4206,
+      "auto": "00000001",
+      "buffer_changes": 163,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2002569916,
+      "submitted": 217,
+      "completed": 217,
+      "rate_millihz": 108360,
+      "buffer_changes_total": 4423,
+      "auto": "00000001",
+      "buffer_changes": 217,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2003235291,
+      "submitted": 165,
+      "completed": 165,
+      "rate_millihz": 82366,
+      "buffer_changes_total": 4588,
+      "auto": "00000001",
+      "buffer_changes": 165,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2002665375,
+      "submitted": 161,
+      "completed": 162,
+      "rate_millihz": 80892,
+      "buffer_changes_total": 4749,
+      "auto": "00000001",
+      "buffer_changes": 161,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2033383125,
+      "submitted": 29,
+      "completed": 29,
+      "rate_millihz": 14261,
+      "buffer_changes_total": 4778,
+      "auto": "00000001",
+      "buffer_changes": 29,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2008354166,
+      "submitted": 128,
+      "completed": 127,
+      "rate_millihz": 63235,
+      "buffer_changes_total": 4906,
+      "auto": "00000001",
+      "buffer_changes": 128,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2002000791,
+      "submitted": 135,
+      "completed": 135,
+      "rate_millihz": 67432,
+      "buffer_changes_total": 5041,
+      "auto": "00000001",
+      "buffer_changes": 135,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2399347750,
+      "submitted": 196,
+      "completed": 197,
+      "rate_millihz": 82105,
+      "buffer_changes_total": 5237,
+      "auto": "00000001",
+      "buffer_changes": 196,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2001710666,
+      "submitted": 187,
+      "completed": 186,
+      "rate_millihz": 92920,
+      "buffer_changes_total": 5424,
+      "auto": "00000001",
+      "buffer_changes": 187,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2000459208,
+      "submitted": 240,
+      "completed": 240,
+      "rate_millihz": 119972,
+      "buffer_changes_total": 5664,
+      "auto": "00000001",
+      "buffer_changes": 240,
+      "counter_window_complete": true,
+      "active_120_window": true
+    },
+    {
+      "elapsed_ns": 2003362125,
+      "submitted": 92,
+      "completed": 92,
+      "rate_millihz": 45922,
+      "buffer_changes_total": 5756,
+      "auto": "00000001",
+      "buffer_changes": 92,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2029685000,
+      "submitted": 181,
+      "completed": 182,
+      "rate_millihz": 89669,
+      "buffer_changes_total": 5937,
+      "auto": "00000001",
+      "buffer_changes": 181,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2007947083,
+      "submitted": 171,
+      "completed": 170,
+      "rate_millihz": 84663,
+      "buffer_changes_total": 6108,
+      "auto": "00000001",
+      "buffer_changes": 171,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 5064679375,
+      "submitted": 33,
+      "completed": 34,
+      "rate_millihz": 6713,
+      "buffer_changes_total": 6141,
+      "auto": "00000001",
+      "buffer_changes": 33,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2013227500,
+      "submitted": 151,
+      "completed": 151,
+      "rate_millihz": 75003,
+      "buffer_changes_total": 6292,
+      "auto": "00000001",
+      "buffer_changes": 151,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2000609083,
+      "submitted": 150,
+      "completed": 149,
+      "rate_millihz": 74477,
+      "buffer_changes_total": 6442,
+      "auto": "00000001",
+      "buffer_changes": 150,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2007621875,
+      "submitted": 125,
+      "completed": 126,
+      "rate_millihz": 62760,
+      "buffer_changes_total": 6567,
+      "auto": "00000001",
+      "buffer_changes": 125,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2008896291,
+      "submitted": 190,
+      "completed": 189,
+      "rate_millihz": 94081,
+      "buffer_changes_total": 6757,
+      "auto": "00000001",
+      "buffer_changes": 190,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2051561416,
+      "submitted": 64,
+      "completed": 65,
+      "rate_millihz": 31683,
+      "buffer_changes_total": 6821,
+      "auto": "00000001",
+      "buffer_changes": 64,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2000117500,
+      "submitted": 20,
+      "completed": 20,
+      "rate_millihz": 9999,
+      "buffer_changes_total": 6841,
+      "auto": "00000001",
+      "buffer_changes": 20,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2099973916,
+      "submitted": 21,
+      "completed": 21,
+      "rate_millihz": 10000,
+      "buffer_changes_total": 6862,
+      "auto": "00000001",
+      "buffer_changes": 21,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2099771541,
+      "submitted": 21,
+      "completed": 21,
+      "rate_millihz": 10001,
+      "buffer_changes_total": 6883,
+      "auto": "00000001",
+      "buffer_changes": 21,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2007209166,
+      "submitted": 30,
+      "completed": 29,
+      "rate_millihz": 14447,
+      "buffer_changes_total": 6913,
+      "auto": "00000001",
+      "buffer_changes": 30,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2002192208,
+      "submitted": 236,
+      "completed": 236,
+      "rate_millihz": 117870,
+      "buffer_changes_total": 7149,
+      "auto": "00000001",
+      "buffer_changes": 236,
+      "counter_window_complete": true,
+      "active_120_window": true
+    },
+    {
+      "elapsed_ns": 2008267041,
+      "submitted": 207,
+      "completed": 207,
+      "rate_millihz": 103073,
+      "buffer_changes_total": 7356,
+      "auto": "00000001",
+      "buffer_changes": 207,
+      "counter_window_complete": true,
+      "active_120_window": false
+    },
+    {
+      "elapsed_ns": 2000110333,
+      "submitted": 184,
+      "completed": 185,
+      "rate_millihz": 92494,
+      "buffer_changes_total": 7540,
+      "auto": "00000001",
+      "buffer_changes": 184,
+      "counter_window_complete": true,
+      "active_120_window": false
+    }
+  ],
+  "driver_windows": [
+    {
+      "frames": 121,
+      "elapsed_ms": 5000,
+      "fps": 24,
+      "driver_us": 4005,
+      "gpu_wait_us": 5481
+    },
+    {
+      "frames": 427,
+      "elapsed_ms": 5002,
+      "fps": 85,
+      "driver_us": 5157,
+      "gpu_wait_us": 5740
+    },
+    {
+      "frames": 241,
+      "elapsed_ms": 5004,
+      "fps": 48,
+      "driver_us": 3758,
+      "gpu_wait_us": 6700
+    },
+    {
+      "frames": 332,
+      "elapsed_ms": 5003,
+      "fps": 66,
+      "driver_us": 4793,
+      "gpu_wait_us": 5492
+    },
+    {
+      "frames": 287,
+      "elapsed_ms": 5012,
+      "fps": 57,
+      "driver_us": 3778,
+      "gpu_wait_us": 9486
+    },
+    {
+      "frames": 384,
+      "elapsed_ms": 5007,
+      "fps": 76,
+      "driver_us": 4739,
+      "gpu_wait_us": 7392
+    },
+    {
+      "frames": 443,
+      "elapsed_ms": 5001,
+      "fps": 88,
+      "driver_us": 5235,
+      "gpu_wait_us": 2604
+    },
+    {
+      "frames": 382,
+      "elapsed_ms": 5011,
+      "fps": 76,
+      "driver_us": 5173,
+      "gpu_wait_us": 2991
+    },
+    {
+      "frames": 452,
+      "elapsed_ms": 5003,
+      "fps": 90,
+      "driver_us": 5269,
+      "gpu_wait_us": 5022
+    },
+    {
+      "frames": 423,
+      "elapsed_ms": 5004,
+      "fps": 84,
+      "driver_us": 4614,
+      "gpu_wait_us": 5010
+    },
+    {
+      "frames": 248,
+      "elapsed_ms": 5414,
+      "fps": 45,
+      "driver_us": 3942,
+      "gpu_wait_us": 4550
+    },
+    {
+      "frames": 457,
+      "elapsed_ms": 5001,
+      "fps": 91,
+      "driver_us": 5436,
+      "gpu_wait_us": 3778
+    },
+    {
+      "frames": 434,
+      "elapsed_ms": 5011,
+      "fps": 86,
+      "driver_us": 5207,
+      "gpu_wait_us": 4238
+    },
+    {
+      "frames": 255,
+      "elapsed_ms": 7804,
+      "fps": 32,
+      "driver_us": 4166,
+      "gpu_wait_us": 6154
+    },
+    {
+      "frames": 390,
+      "elapsed_ms": 5115,
+      "fps": 76,
+      "driver_us": 5571,
+      "gpu_wait_us": 5141
+    },
+    {
+      "frames": 296,
+      "elapsed_ms": 5064,
+      "fps": 58,
+      "driver_us": 6114,
+      "gpu_wait_us": 5085
+    },
+    {
+      "frames": 51,
+      "elapsed_ms": 5001,
+      "fps": 10,
+      "driver_us": 1057,
+      "gpu_wait_us": 1646
+    },
+    {
+      "frames": 298,
+      "elapsed_ms": 5001,
+      "fps": 59,
+      "driver_us": 4007,
+      "gpu_wait_us": 3479
+    }
+  ],
+  "recovery": {
+    "android_restored": false,
+    "experiment_error": null,
+    "full_log_captured": true
+  },
+  "limit": "Buffer switches and interface completion counters; optical refresh is not measured."
+}

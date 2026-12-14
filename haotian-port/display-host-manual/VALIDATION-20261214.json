@@ -1,0 +1,20 @@
+{
+  "behavioral_cases_passed": 13,
+  "recomputed_host_ab_rates_hz": [
+    60.471,
+    119.998,
+    60.49
+  ],
+  "normal_ui_complete_windows_hz": [
+    119.972,
+    117.87
+  ],
+  "longest_consecutive_120_windows": 1,
+  "strict_sustained_120_pass": false,
+  "all_published_android_fixed120_packets_hs": true,
+  "all_published_android_sequences_match_live_dt": true,
+  "public_manifest_hashes_verified": 166,
+  "known_serial_and_workspace_redacted": true,
+  "credential_pattern_scan": "passed",
+  "scope": "No device boot or kernel rebuild performed for publication."
+}

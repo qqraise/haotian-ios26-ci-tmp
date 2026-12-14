@@ -1,0 +1,46 @@
+HOST_AB startup synchronous=1 presenter_not_started=1
+HOST_AB begin version=1 synchronous=1 ctl=0 packets_unchanged=1 clocks_unchanged=1 write_count=00000c85 ctl_status=00000001 mdp_auto_status=00000000
+HOST_AB phase_begin name=auto_before manual=0 ac=17595 a4=17596 auto=80000001 vsync=00180031
+HOST_AB phase_end name=auto_before manual=0 elapsed_ns=2000956458 ac_delta=121 a4_delta=121 rate_millihz=60471 attempts=0 starts=0 pending_skips=0 missed_slots=0 max_late_us=0 te_changes=241 te_first=5675973605 te_last=5714409495 torn=0 dsi=00000000 ctl_status=00000001
+HOST_AB disabled=1 mdp_auto_status=00000000 auto=00000001 vsync=00180031
+HOST_AB phase_begin name=manual120 manual=1 ac=17716 a4=17717 auto=00000001 vsync=00180031
+HOST_AB restore drained=1 registers_same=1 auto=80000001 vsync=00180031
+HOST_AB phase_begin name=auto_after manual=0 ac=17958 a4=17720 auto=80000001 vsync=00180031
+HOST_AB phase_end name=manual120 manual=1 elapsed_ns=2000025083 ac_delta=240 a4_delta=0 rate_millihz=119998 attempts=240 starts=239 pending_skips=1 missed_slots=0 max_late_us=82 te_changes=240 te_first=5714409495 te_last=5752687342 torn=0 dsi=00000000 ctl_status=00000001
+HOST_AB sample phase=manual120 n=1 at_ns=37791 wrote=1 ac=17716 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000020 line=0 te=5714409495
+HOST_AB sample phase=manual120 n=2 at_ns=8386541 wrote=0 ac=17716 a4=17717 dsi=00000005 start=00000001 flush=00020003 scheduler=00000020 line=842 te=5714568979
+HOST_AB sample phase=manual120 n=3 at_ns=16673208 wrote=1 ac=17717 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=835 te=5714728463
+HOST_AB sample phase=manual120 n=4 at_ns=25018750 wrote=1 ac=17718 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=852 te=5714887947
+HOST_AB sample phase=manual120 n=5 at_ns=33373750 wrote=1 ac=17719 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=873 te=5715047430
+HOST_AB sample phase=manual120 n=6 at_ns=41721708 wrote=1 ac=17720 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=893 te=5715206915
+HOST_AB sample phase=manual120 n=7 at_ns=50071083 wrote=1 ac=17721 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=911 te=5715366396
+HOST_AB sample phase=manual120 n=8 at_ns=58397666 wrote=1 ac=17722 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=920 te=5715525878
+HOST_AB sample phase=manual120 n=12 at_ns=91738541 wrote=1 ac=17726 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=971 te=5716163813
+HOST_AB sample phase=manual120 n=24 at_ns=191721041 wrote=1 ac=17738 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=1107 te=5718077630
+HOST_AB sample phase=manual120 n=36 at_ns=291687666 wrote=1 ac=17750 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=1234 te=5719991465
+HOST_AB sample phase=manual120 n=48 at_ns=391677458 wrote=1 ac=17762 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=1372 te=5721905305
+HOST_AB sample phase=manual120 n=60 at_ns=491725916 wrote=1 ac=17774 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=1537 te=5723819146
+HOST_AB sample phase=manual120 n=72 at_ns=591684208 wrote=1 ac=17786 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=1658 te=5725733085
+HOST_AB sample phase=manual120 n=84 at_ns=691737791 wrote=1 ac=17798 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=1823 te=5727646997
+HOST_AB sample phase=manual120 n=96 at_ns=791684541 wrote=1 ac=17810 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=1940 te=5729560903
+HOST_AB sample phase=manual120 n=108 at_ns=891689625 wrote=1 ac=17822 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=2084 te=5731474813
+HOST_AB sample phase=manual120 n=120 at_ns=991740291 wrote=1 ac=17834 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=2248 te=5733388693
+HOST_AB sample phase=manual120 n=132 at_ns=1091704625 wrote=1 ac=17846 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=2373 te=5735302589
+HOST_AB sample phase=manual120 n=144 at_ns=1191669791 wrote=1 ac=17858 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=2500 te=5737216439
+HOST_AB sample phase=manual120 n=156 at_ns=1291702291 wrote=1 ac=17870 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=2656 te=5739130334
+HOST_AB sample phase=manual120 n=168 at_ns=1391734000 wrote=1 ac=17882 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=2811 te=5741044239
+HOST_AB sample phase=manual120 n=180 at_ns=1491713416 wrote=1 ac=17894 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=2942 te=5742958167
+HOST_AB sample phase=manual120 n=192 at_ns=1591731416 wrote=1 ac=17906 a4=17717 dsi=00000005 start=00000000 flush=00000000 scheduler=00000030 line=3090 te=5744872130
+HOST_AB sample phase=manual120 n=204 at_ns=1691685791 wrote=1 ac=17919 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000030 line=3200 te=5746786047
+HOST_AB sample phase=manual120 n=216 at_ns=1791716666 wrote=1 ac=17931 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000030 line=3200 te=5748699953
+HOST_AB sample phase=manual120 n=228 at_ns=1891706416 wrote=1 ac=17943 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000030 line=3200 te=5750613895
+HOST_AB sample phase=manual120 n=233 at_ns=1933369666 wrote=1 ac=17948 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000030 line=3200 te=5751411373
+HOST_AB sample phase=manual120 n=234 at_ns=1941677500 wrote=1 ac=17949 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000030 line=3200 te=5751570871
+HOST_AB sample phase=manual120 n=235 at_ns=1950030166 wrote=1 ac=17950 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000030 line=3200 te=5751730364
+HOST_AB sample phase=manual120 n=236 at_ns=1958385250 wrote=1 ac=17951 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000030 line=3200 te=5751889856
+HOST_AB sample phase=manual120 n=237 at_ns=1966738125 wrote=1 ac=17952 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000030 line=3200 te=5752049351
+HOST_AB sample phase=manual120 n=238 at_ns=1975053125 wrote=1 ac=17953 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000030 line=3200 te=5752208848
+HOST_AB sample phase=manual120 n=239 at_ns=1983335916 wrote=1 ac=17954 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000030 line=3200 te=5752368348
+HOST_AB sample phase=manual120 n=240 at_ns=1991689666 wrote=1 ac=17955 a4=17717 dsi=00000000 start=00000000 flush=00000000 scheduler=00000030 line=3200 te=5752527845
+HOST_AB phase_end name=auto_after manual=0 elapsed_ns=2000320416 ac_delta=121 a4_delta=121 rate_millihz=60490 attempts=0 starts=0 pending_skips=0 missed_slots=0 max_late_us=0 te_changes=241 te_first=5753803826 te_last=5792242023 torn=0 dsi=00000000 ctl_status=00000001
+HOST_AB result valid=1 disabled=1 restored=1 live=1 coherent=1 before_millihz=60471 manual_millihz=119998 after_millihz=60490 state=2

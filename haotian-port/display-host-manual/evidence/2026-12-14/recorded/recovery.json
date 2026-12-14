@@ -1,0 +1,7 @@
+{
+  "android_restored": true,
+  "experiment_error": null,
+  "full_log_captured": true,
+  "root_verified": true,
+  "recovery_via": "User restored Android and temporary KernelSU; ADB verified haotian, slot B, boot_completed=1, uid=0"
+}

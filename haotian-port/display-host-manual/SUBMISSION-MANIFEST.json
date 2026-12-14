@@ -1,0 +1,1346 @@
+{
+  "base_commit": "e80e8ddf25f8f9deec395210dd2a4da26be06916",
+  "scope": "display host trigger fix, validated evidence, analyzers and temporary boot tooling",
+  "redactions": [
+    "workspace absolute path -> <workspace>",
+    "device serial -> <device-serial>"
+  ],
+  "files": [
+    {
+      "path": "haotian-port/display-host-ab/haotian_host_trigger.inc",
+      "source": "boot-test/host-trigger-ab/overlay/haotian_host_trigger.inc",
+      "source_sha256": "28ef5a90d0b7c84c2abac307cd3103e9d36327521f42e8838acc6ba9ad3086c7",
+      "published_sha256": "28ef5a90d0b7c84c2abac307cd3103e9d36327521f42e8838acc6ba9ad3086c7",
+      "published_bytes": 11676,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/apply_kernel.py",
+      "source": "boot-test/host-trigger-ab/overlay/apply_kernel.py",
+      "source_sha256": "903268d945fef2eef59dc8e095f400d35d3a255c0d3ddc2c240b6f649f3716cb",
+      "published_sha256": "903268d945fef2eef59dc8e095f400d35d3a255c0d3ddc2c240b6f649f3716cb",
+      "published_bytes": 2366,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/test_host_trigger.cpp",
+      "source": "boot-test/host-trigger-ab/test_host_trigger.cpp",
+      "source_sha256": "0484cbcedbcc5624378c0c2b9498db40f8b2b465ba186df11c9d01aeb8b78c7d",
+      "published_sha256": "3123441ffcfc430035751716100234597ed1ec9dc9414685020d666f34bc90f4",
+      "published_bytes": 6366,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-host-ab/analyze_result.py",
+      "source": "boot-test/host-trigger-ab/analyze_result.py",
+      "source_sha256": "df01c290d594e5c91debf76dea42df85aeddbae95938f587648bc064de03b428",
+      "published_sha256": "df01c290d594e5c91debf76dea42df85aeddbae95938f587648bc064de03b428",
+      "published_bytes": 3292,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/input-manifest.json",
+      "source": "boot-test/host-trigger-ab/input-manifest.json",
+      "source_sha256": "c3ee485815795e3f553f9995ec3d0441556c01ba071a11354632c3c1fb5aff24",
+      "published_sha256": "c3ee485815795e3f553f9995ec3d0441556c01ba071a11354632c3c1fb5aff24",
+      "published_bytes": 1571,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/local-apply-validation.json",
+      "source": "boot-test/host-trigger-ab/local-apply-validation.json",
+      "source_sha256": "433713d937c7032ec592674bfe9c5c3b1319454e8abc29aa123cf85bcbeb3ca5",
+      "published_sha256": "433713d937c7032ec592674bfe9c5c3b1319454e8abc29aa123cf85bcbeb3ca5",
+      "published_bytes": 390,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/cloud-run.json",
+      "source": "boot-test/host-trigger-ab/cloud-run.json",
+      "source_sha256": "b5209cd6adad07a9162732fd0097041b88d52e8cf300208f91153c78987b36ac",
+      "published_sha256": "b5209cd6adad07a9162732fd0097041b88d52e8cf300208f91153c78987b36ac",
+      "published_bytes": 177,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/README.md",
+      "source": "boot-test/host-trigger-ab/README.md",
+      "source_sha256": "cd4caffa7d6de25370ef4330f3295ecc3ad9f95e1d0a74c4ec6082d3dcde54c3",
+      "published_sha256": "cd4caffa7d6de25370ef4330f3295ecc3ad9f95e1d0a74c4ec6082d3dcde54c3",
+      "published_bytes": 2372,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/source/mkpayload.py",
+      "source": "boot-test/host-trigger-ab/source/mkpayload.py",
+      "source_sha256": "af896a1769e9eefb2402779d593ebed74e2eea6f4dee317bc6886a7331e95249",
+      "published_sha256": "af896a1769e9eefb2402779d593ebed74e2eea6f4dee317bc6886a7331e95249",
+      "published_bytes": 9513,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/haotian_host_manual.inc",
+      "source": "boot-test/host-manual-fix/overlay/haotian_host_manual.inc",
+      "source_sha256": "a3065db3c334756156bd04fe70a86b24c2122a7cefbc2925cd4bb3df040d4e6a",
+      "published_sha256": "a3065db3c334756156bd04fe70a86b24c2122a7cefbc2925cd4bb3df040d4e6a",
+      "published_bytes": 4178,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/apply_kernel.py",
+      "source": "boot-test/host-manual-fix/overlay/apply_kernel.py",
+      "source_sha256": "53cd083d3cabc68bf17f42e5c6f98f66c7f06f822bc37f755ea1e4fc569dbf76",
+      "published_sha256": "53cd083d3cabc68bf17f42e5c6f98f66c7f06f822bc37f755ea1e4fc569dbf76",
+      "published_bytes": 2469,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/test_host_manual.cpp",
+      "source": "boot-test/host-manual-fix/test_host_manual.cpp",
+      "source_sha256": "3a5fb42d3777c169326e5f9be310306ec019846d5a8c4b621083e6d9d2da780b",
+      "published_sha256": "5f4546fb82b07b4725bf54f109e2e16a9e2ea49f878d83b3ccad3e1ecc43631e",
+      "published_bytes": 8017,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-host-manual/build_payload.py",
+      "source": "boot-test/host-manual-fix/build_payload.py",
+      "source_sha256": "e43e3a1d21e1b973e2171da31e989594982e7f59a204234b92db781ea6257220",
+      "published_sha256": "c62cf14bba423ed3bcbb6fc24586569c448fd5e62be8d883955dbacacdfaef7e",
+      "published_bytes": 4008,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-host-manual/run_once.py",
+      "source": "boot-test/host-manual-fix/run_once.py",
+      "source_sha256": "144544f617407fd9e05dc941df91c21009b651b087ee9198701f116dba02c617",
+      "published_sha256": "49e5503d3992dfec7a26471f9ed4ed70c4f676d09cafd3fe51ef302839261709",
+      "published_bytes": 7532,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-host-manual/analyze_result.py",
+      "source": "boot-test/host-manual-fix/analyze_result.py",
+      "source_sha256": "8f3bc90e73850731a281f5b67eab385c889044c3c554a28ecad583e267465506",
+      "published_sha256": "8f3bc90e73850731a281f5b67eab385c889044c3c554a28ecad583e267465506",
+      "published_bytes": 3194,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/RESULTS-20261214.md",
+      "source": "boot-test/host-manual-fix/STATUS.md",
+      "source_sha256": "2834b6ca2cf12eadad20fff3b0353bf4f09f086cb5b0fde4aad3a39764abb029",
+      "published_sha256": "2834b6ca2cf12eadad20fff3b0353bf4f09f086cb5b0fde4aad3a39764abb029",
+      "published_bytes": 3173,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/lean-payload-diff.json",
+      "source": "boot-test/host-manual-fix/lean-payload-diff.json",
+      "source_sha256": "7a6dbcaf5d164cc3aeddd2c40c145a047798a8be98076ca5f86b5ec2d6ba787e",
+      "published_sha256": "7a6dbcaf5d164cc3aeddd2c40c145a047798a8be98076ca5f86b5ec2d6ba787e",
+      "published_bytes": 174,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/evidence/2026-12-14/host-ab/kernel-full.log",
+      "source": "boot-test/host-trigger-ab/device-run-bootloader/kernel-full.log",
+      "source_sha256": "9365776c81cb81a86a8e971b5937565fcc489027ac26e274f2927863beb0389e",
+      "published_sha256": "9365776c81cb81a86a8e971b5937565fcc489027ac26e274f2927863beb0389e",
+      "published_bytes": 170933,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/evidence/2026-12-14/host-ab/commands.jsonl",
+      "source": "boot-test/host-trigger-ab/device-run-bootloader/commands.jsonl",
+      "source_sha256": "cddb53a7af683044cf983fc853c2b831e515f3ef73c4d3f072b1e5eb5809e3ea",
+      "published_sha256": "8742a989b406385f85af7e8b14496d8741bb7adc6130cc106b6f27685671af2a",
+      "published_bytes": 28615,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-host-ab/evidence/2026-12-14/host-ab/analysis.json",
+      "source": "boot-test/host-trigger-ab/device-run-bootloader/analysis.json",
+      "source_sha256": "fe4753fe0bb86315e9f91724506d89e016b9e3348717796b99665b5367cadd02",
+      "published_sha256": "165cbf39e929ee1a688fe35a07d5484b46b23e565cd5b13f4ec79bc1ba7e7ece",
+      "published_bytes": 13989,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-host-ab/evidence/2026-12-14/host-ab/recovery.json",
+      "source": "boot-test/host-trigger-ab/device-run-bootloader/recovery.json",
+      "source_sha256": "d79b0cef472a5664ebbe2357a6bb0f55944defb5282b8ffb15c321145b3214cb",
+      "published_sha256": "d79b0cef472a5664ebbe2357a6bb0f55944defb5282b8ffb15c321145b3214cb",
+      "published_bytes": 196,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/evidence/2026-12-14/host-ab/extracted-snapshot-lines.log",
+      "source": "boot-test/host-trigger-ab/device-run-bootloader/host-ab-lines.txt",
+      "source_sha256": "b964247622b1c10a43ce9360073314a7b9d1d738a41fb0f0fbd1bf205bd69707",
+      "published_sha256": "b964247622b1c10a43ce9360073314a7b9d1d738a41fb0f0fbd1bf205bd69707",
+      "published_bytes": 7313,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/evidence/2026-12-14/host-ab/android-after.txt",
+      "source": "boot-test/host-trigger-ab/device-run-bootloader/android-after.txt",
+      "source_sha256": "b466c3ba233890ab8e7b5fc38a00731afcea0145ceaf6ccb9aac0475828db535",
+      "published_sha256": "b466c3ba233890ab8e7b5fc38a00731afcea0145ceaf6ccb9aac0475828db535",
+      "published_bytes": 50,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-ab/evidence/2026-12-14/host-ab/payload-manifest.json",
+      "source": "boot-test/host-trigger-ab/payload-manifest.json",
+      "source_sha256": "9a653964289bb69492124ba77bc3e240923f1e2ba5cc6da4b680d83dd99975b0",
+      "published_sha256": "7a62bad04d6013079401ea04211798e35c5383b99b4a453b2145f2003d8c973a",
+      "published_bytes": 1594,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/recorded/kernel-full.log",
+      "source": "boot-test/host-manual-fix/device-run/kernel-full.log",
+      "source_sha256": "52e71dab2ab40340403483e57b13640be4381b3d675bac9eba1fe02970f4a506",
+      "published_sha256": "52e71dab2ab40340403483e57b13640be4381b3d675bac9eba1fe02970f4a506",
+      "published_bytes": 1441978,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/recorded/commands.jsonl",
+      "source": "boot-test/host-manual-fix/device-run/commands.jsonl",
+      "source_sha256": "8973c6c4880dc7f99dc1f03a231516916de4e86a1ff6797c9f5d685b6dbc9a7e",
+      "published_sha256": "eedb16d4901aaab42590acfa01a5c0a9a02456ed38102e3719e0732521d7c3db",
+      "published_bytes": 39716,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/recorded/analysis.json",
+      "source": "boot-test/host-manual-fix/device-run/analysis.json",
+      "source_sha256": "36fe288438b6a960132af1c8f74be39f831ad27842de88c122c4961e259540ae",
+      "published_sha256": "36fe288438b6a960132af1c8f74be39f831ad27842de88c122c4961e259540ae",
+      "published_bytes": 17218,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/recorded/recovery.json",
+      "source": "boot-test/host-manual-fix/device-run/recovery.json",
+      "source_sha256": "07b3bd0bfad4619119cc06d77835e6c726a743750f8dab5d73b708fccf9659f1",
+      "published_sha256": "07b3bd0bfad4619119cc06d77835e6c726a743750f8dab5d73b708fccf9659f1",
+      "published_bytes": 234,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/recorded/extracted-snapshot-lines.log",
+      "source": "boot-test/host-manual-fix/device-run/host-manual-lines.txt",
+      "source_sha256": "72a360db23ce9beda7a467b09d704f9e9bbd0b2f00284d742dcb9211b7568c9d",
+      "published_sha256": "72a360db23ce9beda7a467b09d704f9e9bbd0b2f00284d742dcb9211b7568c9d",
+      "published_bytes": 7564,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/recorded/android-before.txt",
+      "source": "boot-test/host-manual-fix/device-run/android-before.txt",
+      "source_sha256": "b466c3ba233890ab8e7b5fc38a00731afcea0145ceaf6ccb9aac0475828db535",
+      "published_sha256": "b466c3ba233890ab8e7b5fc38a00731afcea0145ceaf6ccb9aac0475828db535",
+      "published_bytes": 50,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/recorded/payload-manifest.json",
+      "source": "boot-test/host-manual-fix/payload-manifest-recorded.json",
+      "source_sha256": "0ae65d0f01446d24ba6adb281f0b94e0700fba4da6b3418d3279b868509b5799",
+      "published_sha256": "2bdaf2e1f0b8e1a423d638b5bb0cec49a41e39d40688e2dacbb295b6af08def4",
+      "published_bytes": 1617,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/no-recording/kernel-full.log",
+      "source": "boot-test/host-manual-fix/device-run-no-recording/kernel-full.log",
+      "source_sha256": "250e2dc8ae0630f026d427ebf8cc61bf7366c8c985cab1b3f390d366bd7b36d1",
+      "published_sha256": "250e2dc8ae0630f026d427ebf8cc61bf7366c8c985cab1b3f390d366bd7b36d1",
+      "published_bytes": 1441978,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/no-recording/commands.jsonl",
+      "source": "boot-test/host-manual-fix/device-run-no-recording/commands.jsonl",
+      "source_sha256": "dd741f0e0d60c7e48ec932eaaa500e33d899e57b8c3a602625bd927417e7628a",
+      "published_sha256": "e178c33767f85309a50aeaf5c2d3583d50a36aaa99149b2a1b9f7a1678ef37c3",
+      "published_bytes": 40298,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/no-recording/analysis.json",
+      "source": "boot-test/host-manual-fix/device-run-no-recording/analysis.json",
+      "source_sha256": "bb297e3c93bf0a31056340597db5d13ba2e20a1e386bd856f52227e277c7bca9",
+      "published_sha256": "bb297e3c93bf0a31056340597db5d13ba2e20a1e386bd856f52227e277c7bca9",
+      "published_bytes": 16082,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/no-recording/recovery.json",
+      "source": "boot-test/host-manual-fix/device-run-no-recording/recovery.json",
+      "source_sha256": "9dbcab6a62c135e3738271583558b31b00df3e7bb6ee0bb5df9e686f15300fff",
+      "published_sha256": "9dbcab6a62c135e3738271583558b31b00df3e7bb6ee0bb5df9e686f15300fff",
+      "published_bytes": 89,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/no-recording/extracted-snapshot-lines.log",
+      "source": "boot-test/host-manual-fix/device-run-no-recording/host-manual-lines.txt",
+      "source_sha256": "75b337ea03b6036a68cf4a8e68b0ac53d19492debdc8312d8e95d66aaf1c6f9e",
+      "published_sha256": "75b337ea03b6036a68cf4a8e68b0ac53d19492debdc8312d8e95d66aaf1c6f9e",
+      "published_bytes": 6443,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/no-recording/android-before.txt",
+      "source": "boot-test/host-manual-fix/device-run-no-recording/android-before.txt",
+      "source_sha256": "21536f65b5bf683ad31396ec7d72d1feb8004c13e7579044aaa8f36781ba23f0",
+      "published_sha256": "21536f65b5bf683ad31396ec7d72d1feb8004c13e7579044aaa8f36781ba23f0",
+      "published_bytes": 50,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/evidence/2026-12-14/no-recording/payload-manifest.json",
+      "source": "boot-test/host-manual-fix/payload-manifest.json",
+      "source_sha256": "b922e72e8382257575e805fd174aa0647e1462b56348d946e8f2adc63b2c2276",
+      "published_sha256": "924317012da30e71e6d6502b3c82b790dabc96339db497170f8d7455a322afce",
+      "published_bytes": 1619,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/REPORT.md",
+      "source": "boot-test/android-root-diagnosis-20261214/REPORT.md",
+      "source_sha256": "cf7d63f57d5939d5a14f1e0c55b31e5f9e4d1453775083fc30598310a2a4007a",
+      "published_sha256": "cf7d63f57d5939d5a14f1e0c55b31e5f9e4d1453775083fc30598310a2a4007a",
+      "published_bytes": 9731,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/analyze.py",
+      "source": "boot-test/android-root-diagnosis-20261214/analyze.py",
+      "source_sha256": "a981acbc462198461ce7d38ddcb4d3cbcdf4676fba4b2d2276ddbc805cac1094",
+      "published_sha256": "a981acbc462198461ce7d38ddcb4d3cbcdf4676fba4b2d2276ddbc805cac1094",
+      "published_bytes": 6730,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/analyze_runtime.py",
+      "source": "boot-test/android-root-diagnosis-20261214/analyze_runtime.py",
+      "source_sha256": "2a785b6b10c809e4e3007fa75f8fb734cdd5da6deb3ded8a3ec9d00e6a622711",
+      "published_sha256": "2a785b6b10c809e4e3007fa75f8fb734cdd5da6deb3ded8a3ec9d00e6a622711",
+      "published_bytes": 6722,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/analysis.json",
+      "source": "boot-test/android-root-diagnosis-20261214/analysis.json",
+      "source_sha256": "666ffa490cca37259a0077749cddbb56fd5d696f8e0d16b9120f29c56aaba324",
+      "published_sha256": "666ffa490cca37259a0077749cddbb56fd5d696f8e0d16b9120f29c56aaba324",
+      "published_bytes": 157056,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/runtime-analysis.json",
+      "source": "boot-test/android-root-diagnosis-20261214/runtime-analysis.json",
+      "source_sha256": "472052ac961bcb3d09df1d5a18cbe57999ffcbbfeeee5b3ccce5afc5fee4d69b",
+      "published_sha256": "472052ac961bcb3d09df1d5a18cbe57999ffcbbfeeee5b3ccce5afc5fee4d69b",
+      "published_bytes": 33451,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/live-panel-modes.json",
+      "source": "boot-test/android-root-diagnosis-20261214/live-panel-modes.json",
+      "source_sha256": "8901b275878174c617db575d768550ce46389e3984460789976ee449c1b3add1",
+      "published_sha256": "8901b275878174c617db575d768550ce46389e3984460789976ee449c1b3add1",
+      "published_bytes": 2665,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/HOST-TRIGGER-EXPERIMENT.md",
+      "source": "boot-test/android-root-diagnosis-20261214/HOST-TRIGGER-EXPERIMENT.md",
+      "source_sha256": "43ed19f9818e42184a6dd4e5b69d1e7782c8b3b0e3674fb39e2fd02005604e6b",
+      "published_sha256": "43ed19f9818e42184a6dd4e5b69d1e7782c8b3b0e3674fb39e2fd02005604e6b",
+      "published_bytes": 2453,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_first-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_first-1.txt",
+      "source_sha256": "992dd5716315aa2ba81a41c4dd0bd1d99d2470f23f5dee011f8e3ad29e7b4610",
+      "published_sha256": "992dd5716315aa2ba81a41c4dd0bd1d99d2470f23f5dee011f8e3ad29e7b4610",
+      "published_bytes": 7230,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_first-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_first-2.txt",
+      "source_sha256": "4af059052fb037f2868a8d607f927b32792df897890b7ee9c04681161ae6a934",
+      "published_sha256": "4af059052fb037f2868a8d607f927b32792df897890b7ee9c04681161ae6a934",
+      "published_bytes": 7230,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_first-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_first-3.txt",
+      "source_sha256": "64b4ff674826d842db918dd5b9730899def9eace5c74ce739ae0facbf0b6cc83",
+      "published_sha256": "64b4ff674826d842db918dd5b9730899def9eace5c74ce739ae0facbf0b6cc83",
+      "published_bytes": 7230,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_first-input.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_first-input.txt",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_first-trace-stats.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_first-trace-stats.txt",
+      "source_sha256": "686eae01165d2089f1c9f80181800261c0da3f0ab26acbf1316489dd0b0d6273",
+      "published_sha256": "686eae01165d2089f1c9f80181800261c0da3f0ab26acbf1316489dd0b0d6273",
+      "published_bytes": 1674,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_first-trace.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_first-trace.txt",
+      "source_sha256": "5f50e2f8cbd436676d330cf448d0cb548835276ba61cfb644353ec455e355a03",
+      "published_sha256": "5f50e2f8cbd436676d330cf448d0cb548835276ba61cfb644353ec455e355a03",
+      "published_bytes": 843138,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_repeat-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_repeat-1.txt",
+      "source_sha256": "829b94a071a0dcdca6ee5a18c79c139b18803f11a7a9e1bfbb05587ede60c70f",
+      "published_sha256": "829b94a071a0dcdca6ee5a18c79c139b18803f11a7a9e1bfbb05587ede60c70f",
+      "published_bytes": 7230,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_repeat-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_repeat-2.txt",
+      "source_sha256": "a741436dc2d6769a929ac5bc2d3ffaf23a9f710aee42c5f863a08bf5121edc97",
+      "published_sha256": "a741436dc2d6769a929ac5bc2d3ffaf23a9f710aee42c5f863a08bf5121edc97",
+      "published_bytes": 7230,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_repeat-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_repeat-3.txt",
+      "source_sha256": "13e26ca397badd66fae0026b05b288ebb2bf1f1d374982ac2c77122fc402d265",
+      "published_sha256": "13e26ca397badd66fae0026b05b288ebb2bf1f1d374982ac2c77122fc402d265",
+      "published_bytes": 7230,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_repeat-input.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_repeat-input.txt",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_repeat-trace-stats.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_repeat-trace-stats.txt",
+      "source_sha256": "3a239ff4b5493751d6d281afc1d7368232c20359bfdd7100389dbce1fa59bad9",
+      "published_sha256": "3a239ff4b5493751d6d281afc1d7368232c20359bfdd7100389dbce1fa59bad9",
+      "published_bytes": 1672,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active120_repeat-trace.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active120_repeat-trace.txt",
+      "source_sha256": "a766544929447ebd509d7d5cf172856b1b2eaae28d982ba8f370f22267131f2e",
+      "published_sha256": "a766544929447ebd509d7d5cf172856b1b2eaae28d982ba8f370f22267131f2e",
+      "published_bytes": 851346,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active60-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active60-1.txt",
+      "source_sha256": "ff5d0d08387b95a583f2fb271bc047ee082c7a947ec6e04a400c8575a1e65fc7",
+      "published_sha256": "ff5d0d08387b95a583f2fb271bc047ee082c7a947ec6e04a400c8575a1e65fc7",
+      "published_bytes": 7226,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active60-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active60-2.txt",
+      "source_sha256": "8f5a853eb18eb2c7739706c39bad2d6cabde7191fc89e1cb9435e8b6cb6fda3a",
+      "published_sha256": "8f5a853eb18eb2c7739706c39bad2d6cabde7191fc89e1cb9435e8b6cb6fda3a",
+      "published_bytes": 7226,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active60-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active60-3.txt",
+      "source_sha256": "33df47db6db4290a52983de099f231e01936b1f267a79cc39bcbfca67c64d5f1",
+      "published_sha256": "33df47db6db4290a52983de099f231e01936b1f267a79cc39bcbfca67c64d5f1",
+      "published_bytes": 7226,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active60-input.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active60-input.txt",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active60-trace-stats.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active60-trace-stats.txt",
+      "source_sha256": "b5c482ea8e98f39e6461b0a94291b76ca9fcf2534df29ad5bbbf95835bde2be1",
+      "published_sha256": "b5c482ea8e98f39e6461b0a94291b76ca9fcf2534df29ad5bbbf95835bde2be1",
+      "published_bytes": 1665,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/active60-trace.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/active60-trace.txt",
+      "source_sha256": "4c7330694d61ae81bf0e39bbc01e235933c556ec301a22c807ee4de733866e3e",
+      "published_sha256": "4c7330694d61ae81bf0e39bbc01e235933c556ec301a22c807ee4de733866e3e",
+      "published_bytes": 444078,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/boot-id.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/boot-id.txt",
+      "source_sha256": "c9da9d8209dda40cfe9308ba64799ce0b9d45e47950f3000e5cab04414fb3acf",
+      "published_sha256": "c9da9d8209dda40cfe9308ba64799ce0b9d45e47950f3000e5cab04414fb3acf",
+      "published_bytes": 37,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/build.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/build.txt",
+      "source_sha256": "0cd19d62fd3852a134d5d5ee796c9c87d50bcddff0bdb702b2fad58a906defe9",
+      "published_sha256": "0cd19d62fd3852a134d5d5ee796c9c87d50bcddff0bdb702b2fad58a906defe9",
+      "published_bytes": 78,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/kernel.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/kernel.txt",
+      "source_sha256": "74a9d073a01479ae4b9e8256bbb3866e98db1c69b4509885d83e8684a9b1a470",
+      "published_sha256": "74a9d073a01479ae4b9e8256bbb3866e98db1c69b4509885d83e8684a9b1a470",
+      "published_bytes": 128,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/original-disp_cc-off.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/original-disp_cc-off.txt",
+      "source_sha256": "3877f32baf6c0f80c45220c8c426edb96efe9c332a875b6f5e4d83f0243d0e03",
+      "published_sha256": "3877f32baf6c0f80c45220c8c426edb96efe9c332a875b6f5e4d83f0243d0e03",
+      "published_bytes": 14,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/original-dsi0_ctrl-off.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/original-dsi0_ctrl-off.txt",
+      "source_sha256": "ebd6613f55ead8716ddead737aefe24303b17ec45b9f0a5d2f939128b33f07d3",
+      "published_sha256": "ebd6613f55ead8716ddead737aefe24303b17ec45b9f0a5d2f939128b33f07d3",
+      "published_bytes": 14,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/original-dsi0_phy-off.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/original-dsi0_phy-off.txt",
+      "source_sha256": "ebd6613f55ead8716ddead737aefe24303b17ec45b9f0a5d2f939128b33f07d3",
+      "published_sha256": "ebd6613f55ead8716ddead737aefe24303b17ec45b9f0a5d2f939128b33f07d3",
+      "published_bytes": 14,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/original-min.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/original-min.txt",
+      "source_sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "published_sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "published_bytes": 5,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/original-miui-refresh.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/original-miui-refresh.txt",
+      "source_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_bytes": 4,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/original-peak.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/original-peak.txt",
+      "source_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_bytes": 4,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/original-sde-off.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/original-sde-off.txt",
+      "source_sha256": "ebd6613f55ead8716ddead737aefe24303b17ec45b9f0a5d2f939128b33f07d3",
+      "published_sha256": "ebd6613f55ead8716ddead737aefe24303b17ec45b9f0a5d2f939128b33f07d3",
+      "published_bytes": 14,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/original-timeout.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/original-timeout.txt",
+      "source_sha256": "dd3c30165c70119327c37bf6e4f68639ae780d839f03643557b4e242c24587e7",
+      "published_sha256": "dd3c30165c70119327c37bf6e4f68639ae780d839f03643557b4e242c24587e7",
+      "published_bytes": 6,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/original-user-refresh.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/original-user-refresh.txt",
+      "source_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_bytes": 4,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/uptime-after.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/uptime-after.txt",
+      "source_sha256": "2fc64f0896d6fe41721679ca6b600328a1de77a23b05f77a5def7c0808074442",
+      "published_sha256": "2fc64f0896d6fe41721679ca6b600328a1de77a23b05f77a5def7c0808074442",
+      "published_bytes": 17,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/focused/uptime-before.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/focused/uptime-before.txt",
+      "source_sha256": "3892f41ce1d3a81775006647f52d63a2e21145439d6d578e9b13b9d1c7bb1d7c",
+      "published_sha256": "3892f41ce1d3a81775006647f52d63a2e21145439d6d578e9b13b9d1c7bb1d7c",
+      "published_bytes": 17,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/boot-id.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/boot-id.txt",
+      "source_sha256": "c9da9d8209dda40cfe9308ba64799ce0b9d45e47950f3000e5cab04414fb3acf",
+      "published_sha256": "c9da9d8209dda40cfe9308ba64799ce0b9d45e47950f3000e5cab04414fb3acf",
+      "published_bytes": 37,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/commands-trace.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/commands-trace.txt",
+      "source_sha256": "b082f434bed1e59810678bdd0b763f9c976ddbe0c553a6f6618cf02eccf82cf5",
+      "published_sha256": "b082f434bed1e59810678bdd0b763f9c976ddbe0c553a6f6618cf02eccf82cf5",
+      "published_bytes": 914474,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/event-format.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/event-format.txt",
+      "source_sha256": "7bba5462421264f7069d5a869a6c91189bd31019f4a8f79588feb4925ba431e2",
+      "published_sha256": "7bba5462421264f7069d5a869a6c91189bd31019f4a8f79588feb4925ba431e2",
+      "published_bytes": 1078,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/fps-120-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/fps-120-1.txt",
+      "source_sha256": "6859d0bc4f085b2be779c2ab45b52e5e6b32e843cb3bc0a439fb17e1fa00070a",
+      "published_sha256": "6859d0bc4f085b2be779c2ab45b52e5e6b32e843cb3bc0a439fb17e1fa00070a",
+      "published_bytes": 42,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/fps-120-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/fps-120-2.txt",
+      "source_sha256": "73893147cd2c17d356cd105fea206058550e7c68b8e4d554ee41ecc61ac56367",
+      "published_sha256": "73893147cd2c17d356cd105fea206058550e7c68b8e4d554ee41ecc61ac56367",
+      "published_bytes": 42,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/fps-60-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/fps-60-1.txt",
+      "source_sha256": "a41792e2d3d70689e2c1b0060cc0d73657be0b559b03be4a3d817fbd41f031c5",
+      "published_sha256": "a41792e2d3d70689e2c1b0060cc0d73657be0b559b03be4a3d817fbd41f031c5",
+      "published_bytes": 41,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/fps-60-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/fps-60-2.txt",
+      "source_sha256": "39c0e17d5e479bea3dff6dda85a98e1ca2961e9e72a532c89b373455ae110150",
+      "published_sha256": "39c0e17d5e479bea3dff6dda85a98e1ca2961e9e72a532c89b373455ae110150",
+      "published_bytes": 41,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/keyguard-120-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/keyguard-120-1.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/keyguard-120-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/keyguard-120-2.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/keyguard-60-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/keyguard-60-1.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/keyguard-60-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/keyguard-60-2.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/mode-120-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/mode-120-1.txt",
+      "source_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_bytes": 634,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/mode-120-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/mode-120-2.txt",
+      "source_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_bytes": 634,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/mode-60-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/mode-60-1.txt",
+      "source_sha256": "180b9e89324e831f204858f9fc641aaeb72bdc2a157536d5aec705450d968f77",
+      "published_sha256": "180b9e89324e831f204858f9fc641aaeb72bdc2a157536d5aec705450d968f77",
+      "published_bytes": 631,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/mode-60-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/mode-60-2.txt",
+      "source_sha256": "180b9e89324e831f204858f9fc641aaeb72bdc2a157536d5aec705450d968f77",
+      "published_sha256": "180b9e89324e831f204858f9fc641aaeb72bdc2a157536d5aec705450d968f77",
+      "published_bytes": 631,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/original-min_refresh_rate.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/original-min_refresh_rate.txt",
+      "source_sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "published_sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "published_bytes": 5,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/original-miui_refresh_rate.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/original-miui_refresh_rate.txt",
+      "source_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_bytes": 4,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/original-peak_refresh_rate.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/original-peak_refresh_rate.txt",
+      "source_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_bytes": 4,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/original-timeout.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/original-timeout.txt",
+      "source_sha256": "2d5c043a952d70ef9564858b25a01a30613abfb3d1562f67ef8d089646bbf786",
+      "published_sha256": "2d5c043a952d70ef9564858b25a01a30613abfb3d1562f67ef8d089646bbf786",
+      "published_bytes": 7,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/original-user_refresh_rate.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/original-user_refresh_rate.txt",
+      "source_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_bytes": 4,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/trace-stats.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/trace-stats.txt",
+      "source_sha256": "fdf71b3903c24c826040f1e2ba3a8b9d3b0d02afae24c309944537641e80df19",
+      "published_sha256": "fdf71b3903c24c826040f1e2ba3a8b9d3b0d02afae24c309944537641e80df19",
+      "published_bytes": 1810,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/uptime-after.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/uptime-after.txt",
+      "source_sha256": "4aaa0e034b51ddccc8df20f092c49bf801f78691c31f5b051e76aaf690df8479",
+      "published_sha256": "4aaa0e034b51ddccc8df20f092c49bf801f78691c31f5b051e76aaf690df8479",
+      "published_bytes": 17,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/unlocked_commands03/uptime-before.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/unlocked_commands03/uptime-before.txt",
+      "source_sha256": "fa96ffa38b605a73d3091ec286c76f4f4c773c177b635d492ee8c445df213480",
+      "published_sha256": "fa96ffa38b605a73d3091ec286c76f4f4c773c177b635d492ee8c445df213480",
+      "published_bytes": 17,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-fps-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-fps-1.txt",
+      "source_sha256": "cf488b6fbbf0fa8ffb977e5b65634c256d0e9d6a130003ef2bf6c21114eb8882",
+      "published_sha256": "cf488b6fbbf0fa8ffb977e5b65634c256d0e9d6a130003ef2bf6c21114eb8882",
+      "published_bytes": 42,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-fps-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-fps-2.txt",
+      "source_sha256": "f58e19dda4f92529a76fa733ee162350cfc337b21026a1fe9406497613707ea5",
+      "published_sha256": "f58e19dda4f92529a76fa733ee162350cfc337b21026a1fe9406497613707ea5",
+      "published_bytes": 42,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-fps-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-fps-3.txt",
+      "source_sha256": "bd6c9753ca94c89da87abdf95cd5a8285afd26996ebb8aaaeb124ec924a05176",
+      "published_sha256": "bd6c9753ca94c89da87abdf95cd5a8285afd26996ebb8aaaeb124ec924a05176",
+      "published_bytes": 42,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-hw-vsync-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-hw-vsync-1.txt",
+      "source_sha256": "7c62ef643f256d74458f0e5b11b6a1abdbac1d14ca6ec3f0f73e310a347612fc",
+      "published_sha256": "7c62ef643f256d74458f0e5b11b6a1abdbac1d14ca6ec3f0f73e310a347612fc",
+      "published_bytes": 75,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-hw-vsync-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-hw-vsync-2.txt",
+      "source_sha256": "492885b02c725712cc3b889f4f7b7808f21ff2d068fb55e13b1033d757e933d4",
+      "published_sha256": "492885b02c725712cc3b889f4f7b7808f21ff2d068fb55e13b1033d757e933d4",
+      "published_bytes": 75,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-hw-vsync-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-hw-vsync-3.txt",
+      "source_sha256": "41e88ee5a390cae53328acc93020553f668a773f5d71ef6f97c845c99da8d171",
+      "published_sha256": "41e88ee5a390cae53328acc93020553f668a773f5d71ef6f97c845c99da8d171",
+      "published_bytes": 75,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-input.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-input.txt",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-intf-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-intf-1.txt",
+      "source_sha256": "57fc5ebcc712b9fada827b98bb188541cae9b8e550280840c3cd02b12577805f",
+      "published_sha256": "57fc5ebcc712b9fada827b98bb188541cae9b8e550280840c3cd02b12577805f",
+      "published_bytes": 384,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-intf-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-intf-2.txt",
+      "source_sha256": "86644adcb87fbaba9b14a93a5ba9efa889a23ff36513f3cb441e4b43cc2822da",
+      "published_sha256": "86644adcb87fbaba9b14a93a5ba9efa889a23ff36513f3cb441e4b43cc2822da",
+      "published_bytes": 384,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-intf-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-intf-3.txt",
+      "source_sha256": "e8c9ecbc26704b49b8b4f5c42c49b836efbd108ea99fdbe3dd9cb53c7fa3434a",
+      "published_sha256": "e8c9ecbc26704b49b8b4f5c42c49b836efbd108ea99fdbe3dd9cb53c7fa3434a",
+      "published_bytes": 384,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-keyguard-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-keyguard-1.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-keyguard-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-keyguard-2.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-keyguard-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-keyguard-3.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-mode-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-mode-1.txt",
+      "source_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_bytes": 634,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-mode-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-mode-2.txt",
+      "source_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_bytes": 634,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-mode-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-mode-3.txt",
+      "source_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_bytes": 634,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_after-write.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_after-write.txt",
+      "source_sha256": "e1715b9663c20e5e0fca86c4d4a088e2bb7233f581643da373bdb146ad1de4b7",
+      "published_sha256": "e1715b9663c20e5e0fca86c4d4a088e2bb7233f581643da373bdb146ad1de4b7",
+      "published_bytes": 195,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-fps-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-fps-1.txt",
+      "source_sha256": "bd6c9753ca94c89da87abdf95cd5a8285afd26996ebb8aaaeb124ec924a05176",
+      "published_sha256": "bd6c9753ca94c89da87abdf95cd5a8285afd26996ebb8aaaeb124ec924a05176",
+      "published_bytes": 42,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-fps-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-fps-2.txt",
+      "source_sha256": "59a32dfda0a38a36a03d5a2b307e062a58959c99559829e72263e9ad017d60c8",
+      "published_sha256": "59a32dfda0a38a36a03d5a2b307e062a58959c99559829e72263e9ad017d60c8",
+      "published_bytes": 42,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-fps-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-fps-3.txt",
+      "source_sha256": "fb51b014f0eee6d42cf7b0031b39af3a8e222993d80bace23814a48917a9308b",
+      "published_sha256": "fb51b014f0eee6d42cf7b0031b39af3a8e222993d80bace23814a48917a9308b",
+      "published_bytes": 42,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-hw-vsync-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-hw-vsync-1.txt",
+      "source_sha256": "f965cd1cecee11cf1c7781ffe5112fb05236d5d62a62651b655156fc3daccd0c",
+      "published_sha256": "f965cd1cecee11cf1c7781ffe5112fb05236d5d62a62651b655156fc3daccd0c",
+      "published_bytes": 75,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-hw-vsync-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-hw-vsync-2.txt",
+      "source_sha256": "b74c2a22c7ad3c2897fa7fe896587b880d4afb71bb2082975cac65b9602d4c5a",
+      "published_sha256": "b74c2a22c7ad3c2897fa7fe896587b880d4afb71bb2082975cac65b9602d4c5a",
+      "published_bytes": 75,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-hw-vsync-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-hw-vsync-3.txt",
+      "source_sha256": "896dda1adcab43417cdabb1ec7893817a78fb8e8f780ddd5116bf096b8cec418",
+      "published_sha256": "896dda1adcab43417cdabb1ec7893817a78fb8e8f780ddd5116bf096b8cec418",
+      "published_bytes": 75,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-input.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-input.txt",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-intf-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-intf-1.txt",
+      "source_sha256": "a36eb2513177e0804ffcfe5c6401ef179e8de3197ccf388e81f1fdce38683999",
+      "published_sha256": "a36eb2513177e0804ffcfe5c6401ef179e8de3197ccf388e81f1fdce38683999",
+      "published_bytes": 384,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-intf-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-intf-2.txt",
+      "source_sha256": "8aa35c0f87890f5131f176b649c4b460f3425015c76e6d053f730163d12722bc",
+      "published_sha256": "8aa35c0f87890f5131f176b649c4b460f3425015c76e6d053f730163d12722bc",
+      "published_bytes": 384,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-intf-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-intf-3.txt",
+      "source_sha256": "bcca1d427ec1a10eca01e0a73bae147436f8e8dd3cc33302fe45864bbdb0fed1",
+      "published_sha256": "bcca1d427ec1a10eca01e0a73bae147436f8e8dd3cc33302fe45864bbdb0fed1",
+      "published_bytes": 384,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-keyguard-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-keyguard-1.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-keyguard-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-keyguard-2.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-keyguard-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-keyguard-3.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-mode-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-mode-1.txt",
+      "source_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_bytes": 634,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-mode-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-mode-2.txt",
+      "source_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_bytes": 634,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-mode-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-mode-3.txt",
+      "source_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_bytes": 634,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/auto120_before-write.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/auto120_before-write.txt",
+      "source_sha256": "e1715b9663c20e5e0fca86c4d4a088e2bb7233f581643da373bdb146ad1de4b7",
+      "published_sha256": "e1715b9663c20e5e0fca86c4d4a088e2bb7233f581643da373bdb146ad1de4b7",
+      "published_bytes": 195,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/backend.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/backend.txt",
+      "source_sha256": "0bec61e08e62e8b0745ba816985b0010075081c1cec862bd913a3715741cfed6",
+      "published_sha256": "0bec61e08e62e8b0745ba816985b0010075081c1cec862bd913a3715741cfed6",
+      "published_bytes": 11,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/boot-id.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/boot-id.txt",
+      "source_sha256": "c9da9d8209dda40cfe9308ba64799ce0b9d45e47950f3000e5cab04414fb3acf",
+      "published_sha256": "c9da9d8209dda40cfe9308ba64799ce0b9d45e47950f3000e5cab04414fb3acf",
+      "published_bytes": 37,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/drain-and-restore.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/drain-and-restore.txt",
+      "source_sha256": "cfdb070c2412d988f93789405e5ba64b0db89d5ed5e4fed94bcc37508a82384f",
+      "published_sha256": "cfdb070c2412d988f93789405e5ba64b0db89d5ed5e4fed94bcc37508a82384f",
+      "published_bytes": 180,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-fps-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-fps-1.txt",
+      "source_sha256": "bd6c9753ca94c89da87abdf95cd5a8285afd26996ebb8aaaeb124ec924a05176",
+      "published_sha256": "bd6c9753ca94c89da87abdf95cd5a8285afd26996ebb8aaaeb124ec924a05176",
+      "published_bytes": 42,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-fps-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-fps-2.txt",
+      "source_sha256": "cb8b670d7c99093033262c6a0f3597231fda299387211bf9099083000da36fff",
+      "published_sha256": "cb8b670d7c99093033262c6a0f3597231fda299387211bf9099083000da36fff",
+      "published_bytes": 42,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-fps-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-fps-3.txt",
+      "source_sha256": "43d1bbf95843199b6dbbba7a8adf7b0969582de8b368cb3e405c19bcaa4cc38f",
+      "published_sha256": "43d1bbf95843199b6dbbba7a8adf7b0969582de8b368cb3e405c19bcaa4cc38f",
+      "published_bytes": 42,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-hw-vsync-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-hw-vsync-1.txt",
+      "source_sha256": "593015e1efa505ed82345217742539c104dc6794ae3f057a3d7ccfb84912fbd4",
+      "published_sha256": "593015e1efa505ed82345217742539c104dc6794ae3f057a3d7ccfb84912fbd4",
+      "published_bytes": 75,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-hw-vsync-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-hw-vsync-2.txt",
+      "source_sha256": "1c7d46d5ad17d5fc7e5d9c03e7d58655a2c381f934265fc5711d1430e8a67157",
+      "published_sha256": "1c7d46d5ad17d5fc7e5d9c03e7d58655a2c381f934265fc5711d1430e8a67157",
+      "published_bytes": 75,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-hw-vsync-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-hw-vsync-3.txt",
+      "source_sha256": "cd0751b052020b7d1963e00725912cb3a1e8c118da492045cac1bef6f59d857a",
+      "published_sha256": "cd0751b052020b7d1963e00725912cb3a1e8c118da492045cac1bef6f59d857a",
+      "published_bytes": 75,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-input.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-input.txt",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published_bytes": 0,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-intf-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-intf-1.txt",
+      "source_sha256": "390194502176bf7872d8d8fff14d18b0de906abaaf473b288cf86a305fbd7f56",
+      "published_sha256": "390194502176bf7872d8d8fff14d18b0de906abaaf473b288cf86a305fbd7f56",
+      "published_bytes": 384,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-intf-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-intf-2.txt",
+      "source_sha256": "6b5e733f74475dc5c9cbbacd9f5f6b8dc5e4742a154d8f914a207242a3b4d76b",
+      "published_sha256": "6b5e733f74475dc5c9cbbacd9f5f6b8dc5e4742a154d8f914a207242a3b4d76b",
+      "published_bytes": 384,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-intf-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-intf-3.txt",
+      "source_sha256": "19f8ebd025ff990666a496a5b8c9beec7c229f168fdf61077ca0f7a1927a41c3",
+      "published_sha256": "19f8ebd025ff990666a496a5b8c9beec7c229f168fdf61077ca0f7a1927a41c3",
+      "published_bytes": 384,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-keyguard-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-keyguard-1.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-keyguard-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-keyguard-2.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-keyguard-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-keyguard-3.txt",
+      "source_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_sha256": "6ea52ee0300905386503bb787b4fdd5d3b48b05fbdcb43a456b446e607bfb2bc",
+      "published_bytes": 305,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-mode-1.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-mode-1.txt",
+      "source_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_bytes": 634,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-mode-2.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-mode-2.txt",
+      "source_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_bytes": 634,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-mode-3.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-mode-3.txt",
+      "source_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_sha256": "e60877f43f0f6e06a7806666bcb7006335d7eb1a3166b23b81a1e9eb1b0a5ae3",
+      "published_bytes": 634,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/fixed120-write.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/fixed120-write.txt",
+      "source_sha256": "67b88a914daec8e14e3a7b08832f98887e146b8d4087881fa1f14298a03dafd3",
+      "published_sha256": "67b88a914daec8e14e3a7b08832f98887e146b8d4087881fa1f14298a03dafd3",
+      "published_bytes": 115,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/mode-restoration.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/mode-restoration.txt",
+      "source_sha256": "81d2631187cdbdb41463fd41bd2d273c7dd90aae17b654fc57c26b5f43f78f18",
+      "published_sha256": "81d2631187cdbdb41463fd41bd2d273c7dd90aae17b654fc57c26b5f43f78f18",
+      "published_bytes": 205,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/original-sde-off.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/original-sde-off.txt",
+      "source_sha256": "950042bc39214f64ae62733fdc1c411959b50904bef40175af58ec3f9a8f8752",
+      "published_sha256": "950042bc39214f64ae62733fdc1c411959b50904bef40175af58ec3f9a8f8752",
+      "published_bytes": 14,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/original-secure-miui_refresh_rate.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/original-secure-miui_refresh_rate.txt",
+      "source_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_bytes": 4,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/original-secure-user_refresh_rate.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/original-secure-user_refresh_rate.txt",
+      "source_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_bytes": 4,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/original-system-min_refresh_rate.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/original-system-min_refresh_rate.txt",
+      "source_sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "published_sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed",
+      "published_bytes": 5,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/original-system-peak_refresh_rate.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/original-system-peak_refresh_rate.txt",
+      "source_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_sha256": "97b912eb4a61df5f806ca6239dde3e1a4f51ad20aced1642cbb83dc510a5fa6b",
+      "published_bytes": 4,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/original-system-screen_off_timeout.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/original-system-screen_off_timeout.txt",
+      "source_sha256": "2d5c043a952d70ef9564858b25a01a30613abfb3d1562f67ef8d089646bbf786",
+      "published_sha256": "2d5c043a952d70ef9564858b25a01a30613abfb3d1562f67ef8d089646bbf786",
+      "published_bytes": 7,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/trace-stats.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/trace-stats.txt",
+      "source_sha256": "31582787fab3b7e14a11bd9f16c27a862363adf6948dbaf3b822ffe27cfb32f4",
+      "published_sha256": "31582787fab3b7e14a11bd9f16c27a862363adf6948dbaf3b822ffe27cfb32f4",
+      "published_bytes": 1798,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/trace.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/trace.txt",
+      "source_sha256": "abf6a1c42b6d038f5d6f42964c366d359f0f71b84c8d93cc6674c8f2e5336fca",
+      "published_sha256": "abf6a1c42b6d038f5d6f42964c366d359f0f71b84c8d93cc6674c8f2e5336fca",
+      "published_bytes": 2168183,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/uptime-after.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/uptime-after.txt",
+      "source_sha256": "904642841c019d53d40cf190dd83808b0954b54751700d019cf42f8ea52b8dcd",
+      "published_sha256": "904642841c019d53d40cf190dd83808b0954b54751700d019cf42f8ea52b8dcd",
+      "published_bytes": 17,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-android-root-20261214/panel_fixed_hs04/uptime-before.txt",
+      "source": "boot-test/android-root-diagnosis-20261214/panel_fixed_hs04/uptime-before.txt",
+      "source_sha256": "035abdfd364e8727e9ed95778b6040a503830b6368c1b4ec698121abc59074f5",
+      "published_sha256": "035abdfd364e8727e9ed95778b6040a503830b6368c1b4ec698121abc59074f5",
+      "published_bytes": 17,
+      "transformed": false
+    },
+    {
+      "path": "haotian-port/display-host-manual/README.md",
+      "source": "boot-test/host-manual-fix/README.md",
+      "source_sha256": "9e726d5bec57f99ef140067d6113854ab15bd00b1e8fe5bb7dd6de5bed48767e",
+      "published_sha256": "9484070b870186932483973d36af980a7c196a06c8d4bf2c44352cd4875e50b2",
+      "published_bytes": 4370,
+      "transformed": true
+    },
+    {
+      "path": "haotian-port/display-host-manual/VALIDATION-20261214.json",
+      "source": "boot-test/github-display120-submission/validation.json",
+      "source_sha256": "a76a870068eb16535dcbb66f0387b5c9878b0d66002181f9da1be8329fa3609d",
+      "published_sha256": "a76a870068eb16535dcbb66f0387b5c9878b0d66002181f9da1be8329fa3609d",
+      "published_bytes": 567,
+      "transformed": false
+    }
+  ]
+}

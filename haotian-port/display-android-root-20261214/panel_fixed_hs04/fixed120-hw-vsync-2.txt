@@ -1,0 +1,1 @@
+fps: 120.167 vsync_period_ns:8321725 panel_mode:dsi_cmd panel_type:primary
