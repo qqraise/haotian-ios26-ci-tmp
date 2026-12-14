@@ -20,7 +20,9 @@ static uint32_t haotian_heartbeat[2],haotian_stagnant[2];
 
 static bool haotian_halo_read(void *context,uint32_t reg,uint32_t *value) {
     uint8_t a[4]={(uint8_t)(reg>>24),(uint8_t)(reg>>16),(uint8_t)(reg>>8),(uint8_t)reg},r[4];
-    if (!haotian_amp_identity_xfer(*(uint8_t *)context,a,4,r,4)) return false;
+    if (!haotian_amp_identity_xfer(*(uint8_t *)context,a,4,r,4)) {
+        printf("haudio: I2C read failed addr=%#x reg=%#x\n",*(uint8_t *)context,reg);return false;
+    }
     *value=hh_be32(r);return true;
 }
 static bool haotian_halo_write(void *context,uint32_t reg,const uint8_t *data,uint32_t size) {
@@ -29,7 +31,9 @@ static bool haotian_halo_write(void *context,uint32_t reg,const uint8_t *data,ui
         uint32_t n=size>128?128:size;
         uint8_t p[132]={(uint8_t)(reg>>24),(uint8_t)(reg>>16),(uint8_t)(reg>>8),(uint8_t)reg};
         memcpy(p+4,data,n);
-        if (!haotian_amp_identity_xfer(*(uint8_t *)context,p,n+4,NULL,0)) return false;
+        if (!haotian_amp_identity_xfer(*(uint8_t *)context,p,n+4,NULL,0)) {
+            printf("haudio: I2C write failed addr=%#x reg=%#x bytes=%u\n",*(uint8_t *)context,reg,n);return false;
+        }
         reg+=n;data+=n;size-=n;
     }
     return true;
@@ -50,12 +54,14 @@ static void haotian_play_fault(const char *where) {
     printf("haudio: protection stop (%s); both amplifiers held in reset\n",where);
 }
 static bool haotian_halo_poll(struct hh_device *d,uint32_t reg,uint32_t mask,uint32_t expected,unsigned tries) {
+    uint32_t value=0;
     for (unsigned i=0;i<tries;i++) {
-        uint32_t value;
         if (!d->read(d->context,reg,&value)) return false;
         if ((value&mask)==expected) return true;
         delay_for_interval(2,NSEC_PER_MSEC);
     }
+    printf("haudio: poll timeout addr=%#x reg=%#x value=%#x mask=%#x expected=%#x\n",
+        *(uint8_t *)d->context,reg,value,mask,expected);
     return false;
 }
 static bool haotian_halo_mpu(struct hh_device *d) {
@@ -184,26 +190,42 @@ static bool haotian_play_power(bool on) {
     bool ok=haotian_play_ready && !haotian_play_failed;
     if (!ok) { lck_mtx_unlock(&haotian_play_lock);return !on; }
     if (on==haotian_play_powered) { lck_mtx_unlock(&haotian_play_lock);return true; }
+    const char *phase="preflight";unsigned channel=0;
     for (unsigned i=0;i<2 && ok;i++) {
+        channel=i;
         struct hh_device *d=&haotian_halo[i];
         if (on) {
-            uint32_t status;
+            uint32_t status=0,irq1=0,irq3=0;
             /* Clear only the PDN event, never faults. Faults are latched until reboot. */
-            ok=d->read(d->context,0x10010,&status) && !(status&0x1c700000) &&
-                d->read(d->context,0x10018,&status) && !(status&0x400c1) &&
-                haotian_halo_poll(d,d->ctl[HH_HALO_STATE].address,~0u,2,10) &&
+            ok=d->read(d->context,0x10010,&irq1) && d->read(d->context,0x10018,&irq3);
+            printf("haudio: %c power preflight irq1=%#x irq3=%#x transport=%u\n",i?'B':'T',irq1,irq3,ok);
+            ok=ok && !(irq1&0x1c700000) && !(irq3&0x400c1);
+            if (!ok) break;
+            phase="HALO ready";
+            ok=haotian_halo_poll(d,d->ctl[HH_HALO_STATE].address,~0u,2,10);
+            if (!ok) break;
+            phase="hardware enable";
+            ok=
                 hh_write32(d,0x10010,0x10000) && haotian_halo_patch(d,true) &&
                 hh_write32(d,0x2014,1) && hh_update(d,0x2018,1,1) &&
                 hh_write32(d,0x13020,0x0b000001);
+            if (!ok) break;
             bool running=false;
+            phase="DSP audio state";
             for (unsigned tries=0;ok && tries<50;tries++) {
                 ok=d->read(d->context,d->ctl[HH_AUDIO_STATE].address,&status);
                 if (ok && (status==1 || status==2 || status==7)) { running=true;break; }
                 if (ok && status>=3 && status<=5) { ok=false;break; }
                 delay_for_interval(2,NSEC_PER_MSEC);
             }
-            ok=ok && running && haotian_halo_mailbox(d) && haotian_halo_volume(d,!haotian_play_muted);
+            printf("haudio: %c AUDIO_PLAY state=%#x transport=%u accepted=%u\n",i?'B':'T',status,ok,running);
+            ok=ok && running;
+            if (!ok) break;
+            phase="mailbox acknowledgement";ok=haotian_halo_mailbox(d);
+            if (!ok) break;
+            phase="output volume";ok=haotian_halo_volume(d,!haotian_play_muted);
         } else {
+            phase="pause and power down";
             ok=haotian_halo_volume(d,false) && hh_write32(d,0x13020,0x0b000002);
             if (ok) delay_for_interval(5,NSEC_PER_MSEC);
             ok=ok && haotian_halo_mailbox(d) && hh_update(d,0x2018,1,0) && haotian_halo_patch(d,false);
@@ -215,7 +237,10 @@ static bool haotian_play_power(bool on) {
         lck_mtx_lock(amp_lock);gpio_push_pull(67,on);lck_mtx_unlock(amp_lock);
         haotian_play_powered=on;
         printf("haudio: dual protected amplifiers %s\n",on?"playing":"standby");
-    } else haotian_play_fault(on?"power on":"power off");
+    } else {
+        printf("haudio: %c power transition failed on=%u phase=%s\n",channel?'B':'T',on,phase);
+        haotian_play_fault(on?"power on":"power off");
+    }
     lck_mtx_unlock(&haotian_play_lock);return ok;
 }
 static void haotian_play_volume(uint32_t below,bool muted) {

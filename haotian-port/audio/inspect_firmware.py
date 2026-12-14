@@ -108,7 +108,7 @@ def inspect(directory):
         result['files'][name] = parsed
     versions = {f['version'] for f in result['files'].values() if f['format'] == 'WMDR'}
     require(len(versions) == 1, 'T/B tuning and music delta firmware versions differ')
-    result['unimplemented'] = [
+    result['runtime_requirements'] = [
         'HALO memory loading and runtime algorithm-base resolution',
         'T/B calibration and protected amplifier startup/shutdown',
         'AudioReach secondary TDM graph and PCM channel mapping',

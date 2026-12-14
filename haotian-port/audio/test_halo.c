@@ -93,6 +93,6 @@ int main(int argc,char **argv) {
         assert(!hh_load_fw(&d,(struct hh_image){b.image[0].data,i}));assert(writes==before);
     }
     free(data);
-    puts("HALO real-image load, packed-memory mapping, six control addresses, tuning/calibration, corruption and transport failures passed.");
+    puts("HALO real-image load, packed-memory mapping, nine control addresses, tuning/calibration, corruption and transport failures passed.");
     return 0;
 }

@@ -16,8 +16,9 @@ The feeder primes zero PCM before power-on. User volume is applied to PCM with a
 minimum 18 dB attenuation; hardware digital gain uses this device's observed
 stock setting. Protection firmware, current/voltage/temperature monitors, DC
 watchdog and brownout settings remain enabled. I2C, firmware, startup or monitored
-faults latch the path off and hold both amplifiers in hardware reset. Playback
-completion stalls stop the feeder after one second rather than retaining powered
+faults latch the path off and hold both amplifiers in hardware reset. The driver
+also drains the DSP notification queue and checks for stalled HALO heartbeat.
+Playback completion stalls stop the feeder after one second rather than retaining powered
 outputs indefinitely. Idle output goes into muted standby after draining.
 
 ## Firmware stays local
@@ -36,6 +37,8 @@ Required files: `cs35l43-dsp1-spk-prot.wmfw`, `T-cs35l43-dsp1-spk-prot.bin`,
 factory values, T then B). The input kernel is preserved. Image length, Mach-O
 section layout, CRCs and SHA256 manifest are checked. A missing or invalid bundle
 prevents hardware access. No firmware blobs or calibration data belong in Git.
+The packager pins each program/tuning file's SHA256 to the captured haotian
+profile; matching version numbers alone do not permit different-device tuning.
 
 ## Verification boundary
 

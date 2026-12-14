@@ -1,10 +1,12 @@
-"""Haotian-only CS35L43 identity, power and route probe; no playback enabled.
+"""Haotian CS35L43 probes and opt-in protected HALO/secondary TDM playback.
 
 Apply after existing overlays. Kernel source copies are validated before any
 write. The old K90 audio route is intercepted before its hardware setup.
 Mode 1 reads DEVID/REVID over bitbang I2C. Mode 2 also reads power state.
 Mode 3 additionally reads serial-interface and clock configuration.
 Mode 0 performs no amp transfers. All probe modes leave amp power unchanged.
+haotian_audio_play=1 selects playback only after the locally populated firmware
+and factory calibration reservation validates successfully.
 """
 import hashlib
 import json
