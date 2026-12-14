@@ -93,8 +93,14 @@ jobs:
       - name: Collect bounded haotian display counter evidence
         run: python3 haotian-port/display120/apply_kernel.py work/kernel
 
-      - name: Guard legacy audio route and add CS35L43 identity groundwork
+      - name: Apply protected haotian HALO and TDM audio path
         run: python3 haotian-port/audio/apply_kernel.py work/kernel
+
+      - name: Validate haotian audio probes, TDM packets and bounded failures
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined haotian-port/audio/test_probe.c -o /tmp/haotian-audio-probe-test
+          /tmp/haotian-audio-probe-test
+          python3 haotian-port/audio/test_tdm.py work/kernel/xnu/files/bsd/dev/annibale/annibale_audio_reach.c
 
       - name: Apply opt-in target-panel MAFR exit and TE evidence
         run: python3 haotian-port/display-mafr/apply_kernel.py work/kernel

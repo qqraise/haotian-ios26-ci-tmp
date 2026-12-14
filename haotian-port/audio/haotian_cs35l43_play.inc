@@ -1,0 +1,226 @@
+/* SPDX-License-Identifier: GPL-2.0-only
+ * Protected haotian path. Sequences follow MiCode CS35L43 d2ddef03.
+ */
+#include <kern/kalloc.h>
+#include "haotian_halo.h"
+
+/* Populated locally after cloud compilation; volatile prevents constant folding. */
+static const volatile uint8_t haotian_fw_slot[HH_CAPACITY]
+    __attribute__((used,section("__DATA,__cs35fw"))) = "HCS35SLOTv1";
+static LCK_GRP_DECLARE(haotian_play_group,"haotian-speaker");
+static LCK_MTX_DECLARE(haotian_play_lock,&haotian_play_group);
+static uint8_t *haotian_fw_copy;
+static struct hh_bundle haotian_bundle;
+static struct hh_device haotian_halo[2]; /* T, B: factory calibration order. */
+static uint8_t haotian_addresses[2]={0x42,0x40};
+static bool haotian_play_ready,haotian_play_failed,haotian_play_powered;
+static bool haotian_play_muted=true;
+static uint64_t haotian_health_time;
+
+static bool haotian_halo_read(void *context,uint32_t reg,uint32_t *value) {
+    uint8_t a[4]={(uint8_t)(reg>>24),(uint8_t)(reg>>16),(uint8_t)(reg>>8),(uint8_t)reg},r[4];
+    if (!haotian_amp_identity_xfer(*(uint8_t *)context,a,4,r,4)) return false;
+    *value=hh_be32(r);return true;
+}
+static bool haotian_halo_write(void *context,uint32_t reg,const uint8_t *data,uint32_t size) {
+    if (!data || !size || (size&3) || (reg&3) || size>0x10000 || reg>UINT32_MAX-size) return false;
+    while (size) {
+        uint32_t n=size>128?128:size;
+        uint8_t p[132]={(uint8_t)(reg>>24),(uint8_t)(reg>>16),(uint8_t)(reg>>8),(uint8_t)reg};
+        memcpy(p+4,data,n);
+        if (!haotian_amp_identity_xfer(*(uint8_t *)context,p,n+4,NULL,0)) return false;
+        reg+=n;data+=n;size-=n;
+    }
+    return true;
+}
+static void haotian_play_reset(bool release) {
+    lck_mtx_lock(amp_lock);
+    if (gpio_map_locked()) {
+        gpio_push_pull(107,release);gpio_push_pull(108,release);
+        if (!release) gpio_push_pull(67,false);
+    }
+    lck_mtx_unlock(amp_lock);
+    delay_for_interval(2,NSEC_PER_MSEC);
+}
+/* I2C may itself have failed: hardware reset is the final shutdown mechanism. */
+static void haotian_play_fault(const char *where) {
+    haotian_play_failed=true;haotian_play_ready=false;haotian_play_powered=false;
+    haotian_play_reset(false);
+    printf("haudio: protection stop (%s); both amplifiers held in reset\n",where);
+}
+static bool haotian_halo_poll(struct hh_device *d,uint32_t reg,uint32_t mask,uint32_t expected,unsigned tries) {
+    for (unsigned i=0;i<tries;i++) {
+        uint32_t value;
+        if (!d->read(d->context,reg,&value)) return false;
+        if ((value&mask)==expected) return true;
+        delay_for_interval(2,NSEC_PER_MSEC);
+    }
+    return false;
+}
+static bool haotian_halo_mpu(struct hh_device *d) {
+    if (!hh_write32(d,0x2bc3140,0x5555) || !hh_write32(d,0x2bc3140,0xaaaa)) return false;
+    const uint32_t fields[]={0,4,8,12,20};
+    bool ok=true;
+    for (unsigned bank=0;bank<4 && ok;bank++)
+        for (unsigned f=0;f<5 && ok;f++) ok=hh_write32(d,0x2bc3000+bank*24+fields[f],~0u);
+    bool locked=hh_write32(d,0x2bc3140,0);
+    return ok && locked;
+}
+static bool haotian_halo_patch(struct hh_device *d,bool up) {
+    bool ok=hh_write32(d,0x40,0x55) && hh_write32(d,0x40,0xaa) && hh_write32(d,0x2084,up?0xf1aa0:0xf1aa3);
+    bool a=hh_write32(d,0x40,0xcc),b=hh_write32(d,0x40,0x33);
+    return ok && a && b;
+}
+static bool haotian_halo_volume(struct hh_device *d,bool audible) {
+    /* Stock tinymix on this device reports 817 for Digital PCM Volume.
+     * Preserve that proven hardware code; zero is its mute setting. The
+     * software guard additionally imposes at least 18dB attenuation. */
+    return hh_update(d,0x6000,0x3fff,((audible?817u:0u)<<3)|3u);
+}
+static bool haotian_halo_prepare(struct hh_device *d,unsigned index) {
+    uint32_t id,rev;
+    if (!d->read(d->context,0,&id) || !d->read(d->context,4,&rev) || id!=0x35a42 || rev!=0xa1) return false;
+    printf("haudio: %c CS35L43 identity=%#x/%#x; loading protection firmware\n",index?'B':'T',id,rev);
+    if (!hh_write32(d,0x2014,0) || !hh_update(d,0x2018,1,0) || !haotian_halo_volume(d,false) ||
+        !hh_update(d,0x2bc1000,1,0) || !hh_update(d,0x2b80010,1,1) ||
+        !hh_write32(d,0x7404,0x11330000) || !hh_write32(d,0x3850,0x50000802) ||
+        !hh_write32(d,0x10110,~0u) || !hh_write32(d,0x10114,~0u) || !hh_write32(d,0x10118,~0u) ||
+        !hh_update(d,0x7424,0x7f,3) || !hh_update(d,0x3808,0x7f,0x40) ||
+        !hh_update(d,0x6404,0xffffff,0x5604) || !hh_update(d,0x201c,0x1010,0x1010) ||
+        !hh_update(d,0x480c,3,3) || !hh_update(d,0x6c04,0x3e0,18u<<5) ||
+        !hh_update(d,0x6808,0x3fff,16245) ||
+        !hh_write32(d,0x4c48,0x29) || !hh_write32(d,0x4c4c,0x19) ||
+        !hh_write32(d,0x4c50,0x18) || !hh_write32(d,0x4c54,0x28)) return false;
+    if (!hh_load_fw(d,haotian_bundle.image[0]) || !hh_algorithms(d) ||
+        !hh_load_coefficients(d,haotian_bundle.image[index+1]) ||
+        !hh_write32(d,d->ctl[HH_CAL_EN].address,0) || !hh_write32(d,d->ctl[HH_AMBIENT].address,30) ||
+        !hh_write32(d,d->ctl[HH_ACT_BOOT].address,1) || !hh_write32(d,0x2900,2) ||
+        !haotian_halo_mpu(d) || !hh_update(d,0x2bc1000,0x201,0x201) ||
+        !haotian_halo_poll(d,d->ctl[HH_HALO_STATE].address,~0u,2,100) ||
+        !hh_write32(d,0x13020,0x02000003) ||
+        !hh_load_coefficients(d,haotian_bundle.image[index+3]) ||
+        !hh_write32(d,d->ctl[HH_CAL_R].address,haotian_bundle.cal[index]) ||
+        !hh_write32(d,d->ctl[HH_CAL_EN].address,0)) return false;
+    uint32_t cal,mode;
+    if (!d->read(d->context,d->ctl[HH_CAL_R].address,&cal) || cal!=haotian_bundle.cal[index] ||
+        !d->read(d->context,d->ctl[HH_CAL_EN].address,&mode) || mode!=0) return false;
+    /* DSP_A slave NB_NF, four 32-bit slots. Only ASPRX1 feeds both DSP inputs.
+     * ASPRX2 and ASPTX remain disabled; this path has no IV feedback capture. */
+    if (!hh_update(d,0x2c0c,0x1f,3) || !hh_write32(d,0x4808,0x20200000) ||
+        !hh_update(d,0x4840,0x3f,32) || !hh_write32(d,0x4820,index?0x401:0x200) ||
+        !hh_write32(d,0x4c40,8) || !hh_write32(d,0x4c44,8) ||
+        !hh_write32(d,0x4c00,0x32) || !hh_write32(d,0x4800,0x10000) ||
+        !hh_update(d,0x2018,0x3731,0x3720) ||
+        !hh_update(d,0x2c04,0x800,0x800) || !hh_update(d,0x2c04,0x7e0,0x28<<5) ||
+        !hh_update(d,0x2c04,0x10,0) || !hh_update(d,0x2c04,7,0) ||
+        !hh_update(d,0x2c04,0x800,0) || !hh_update(d,0x2c04,0x10,0x10) ||
+        !hh_write32(d,0x2d10,18|(33<<12))) return false;
+    printf("haudio: %c HALO ready, calibration verified; TDM slot %u, output muted\n",index?'B':'T',index);
+    return true;
+}
+static bool haotian_play_init(void) {
+    lck_mtx_lock(&haotian_play_lock);
+    if (haotian_play_ready || haotian_play_failed) {
+        bool ready=haotian_play_ready;lck_mtx_unlock(&haotian_play_lock);return ready;
+    }
+    haotian_fw_copy=kalloc_data(HH_CAPACITY,Z_WAITOK);
+    if (!haotian_fw_copy) { haotian_play_failed=true;goto done; }
+    for (unsigned i=0;i<HH_CAPACITY;i++) haotian_fw_copy[i]=haotian_fw_slot[i];
+    if (!hh_bundle_open(haotian_fw_copy,HH_CAPACITY,&haotian_bundle)) {
+        printf("haudio: missing or invalid local firmware/calibration bundle; no hardware accessed\n");
+        haotian_play_failed=true;goto done;
+    }
+    for (unsigned i=0;i<2;i++) {
+        haotian_halo[i].context=&haotian_addresses[i];
+        haotian_halo[i].read=haotian_halo_read;haotian_halo[i].write=haotian_halo_write;
+        if (!hh_validate_fw(&haotian_halo[i],haotian_bundle.image[0])) {
+            haotian_play_failed=true;goto done;
+        }
+    }
+    lck_mtx_lock(amp_lock);
+    bool mapped=gpio_map_locked();lck_mtx_unlock(amp_lock);
+    if (!mapped) { haotian_play_failed=true;goto done; }
+    haotian_play_reset(false);haotian_play_reset(true);
+    for (unsigned i=0;i<2;i++) if (!haotian_halo_prepare(&haotian_halo[i],i)) {
+        haotian_play_fault("firmware/amp initialization");goto done;
+    }
+    haotian_play_ready=true;
+done:
+    if (!haotian_play_ready && haotian_fw_copy) {
+        kfree_data(haotian_fw_copy,HH_CAPACITY);haotian_fw_copy=NULL;
+    }
+    bool ready=haotian_play_ready;lck_mtx_unlock(&haotian_play_lock);return ready;
+}
+static bool haotian_play_probe(void) {
+    lck_mtx_lock(&haotian_play_lock);
+    bool ready=haotian_play_ready && !haotian_play_failed;
+    lck_mtx_unlock(&haotian_play_lock);return ready;
+}
+static bool haotian_play_power(bool on) {
+    lck_mtx_lock(&haotian_play_lock);
+    bool ok=haotian_play_ready && !haotian_play_failed;
+    if (!ok) { lck_mtx_unlock(&haotian_play_lock);return !on; }
+    if (on==haotian_play_powered) { lck_mtx_unlock(&haotian_play_lock);return true; }
+    for (unsigned i=0;i<2 && ok;i++) {
+        struct hh_device *d=&haotian_halo[i];
+        if (on) {
+            uint32_t status;
+            /* Clear only the PDN event, never faults. Faults are latched until reboot. */
+            ok=d->read(d->context,0x10010,&status) && !(status&0x1c700000) &&
+                d->read(d->context,0x10018,&status) && !(status&0x400c1) &&
+                haotian_halo_poll(d,d->ctl[HH_HALO_STATE].address,~0u,2,10) &&
+                hh_write32(d,0x10010,0x10000) && haotian_halo_patch(d,true) &&
+                hh_write32(d,0x2014,1) && hh_update(d,0x2018,1,1) &&
+                hh_write32(d,0x13020,0x0b000001);
+            bool running=false;
+            for (unsigned tries=0;ok && tries<50;tries++) {
+                ok=d->read(d->context,d->ctl[HH_AUDIO_STATE].address,&status);
+                if (ok && (status==1 || status==2 || status==7)) { running=true;break; }
+                if (ok && status>=3 && status<=5) { ok=false;break; }
+                delay_for_interval(2,NSEC_PER_MSEC);
+            }
+            ok=ok && running && haotian_halo_volume(d,!haotian_play_muted);
+        } else {
+            ok=haotian_halo_volume(d,false) && hh_write32(d,0x13020,0x0b000002);
+            if (ok) delay_for_interval(5,NSEC_PER_MSEC);
+            ok=ok && hh_update(d,0x2018,1,0) && haotian_halo_patch(d,false);
+            if (ok) delay_for_interval(1,NSEC_PER_MSEC);
+            ok=ok && hh_write32(d,0x2014,0) && haotian_halo_poll(d,0x10010,0x10000,0x10000,50);
+        }
+    }
+    if (ok) {
+        lck_mtx_lock(amp_lock);gpio_push_pull(67,on);lck_mtx_unlock(amp_lock);
+        haotian_play_powered=on;
+        printf("haudio: dual protected amplifiers %s\n",on?"playing":"standby");
+    } else haotian_play_fault(on?"power on":"power off");
+    lck_mtx_unlock(&haotian_play_lock);return ok;
+}
+static void haotian_play_volume(uint32_t below,bool muted) {
+    (void)below;
+    lck_mtx_lock(&haotian_play_lock);haotian_play_muted=muted;
+    if (haotian_play_ready && haotian_play_powered) {
+        for (unsigned i=0;i<2;i++) if (!haotian_halo_volume(&haotian_halo[i],!muted)) {
+            haotian_play_fault("volume update");break;
+        }
+    }
+    lck_mtx_unlock(&haotian_play_lock);
+}
+bool haotian_audio_health(void) {
+    lck_mtx_lock(&haotian_play_lock);
+    bool ok=haotian_play_ready && !haotian_play_failed;
+    uint64_t now=mach_absolute_time(),ns=0;
+    absolutetime_to_nanoseconds(now-haotian_health_time,&ns);
+    if (ok && haotian_play_powered && ns>=100000000ULL) {
+        haotian_health_time=now;
+        for (unsigned i=0;i<2 && ok;i++) {
+            struct hh_device *d=&haotian_halo[i];uint32_t irq,err,halo,audio;
+            ok=d->read(d->context,0x10010,&irq) && !(irq&0x1c700000) &&
+                d->read(d->context,0x10018,&err) && !(err&0x400c1) &&
+                d->read(d->context,d->ctl[HH_HALO_STATE].address,&halo) && halo==2 &&
+                d->read(d->context,d->ctl[HH_AUDIO_STATE].address,&audio) &&
+                (audio==1 || audio==2 || audio==6 || audio==7);
+        }
+        if (!ok) haotian_play_fault("fault monitor");
+    }
+    lck_mtx_unlock(&haotian_play_lock);return ok;
+}
