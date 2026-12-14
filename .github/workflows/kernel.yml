@@ -111,6 +111,14 @@ jobs:
       - name: Apply opt-in haotian pixel-clock experiment
         run: python3 haotian-port/display-pixel/apply_kernel.py work/kernel
 
+      - name: Validate bounded host-trigger experiment behavior
+        run: |
+          clang++ -std=c++17 -Wall -Wextra -Werror haotian-port/display-host-ab/test_host_trigger.cpp -o /tmp/haotian-host-ab-test
+          /tmp/haotian-host-ab-test
+
+      - name: Apply opt-in synchronous haotian host-trigger A/B
+        run: python3 haotian-port/display-host-ab/apply_kernel.py work/kernel
+
       - name: Validate SSC samples and guard WCN7850 endpoint setup
         run: python3 haotian-port/sensor-wifi/apply_kernel.py work/kernel
 
