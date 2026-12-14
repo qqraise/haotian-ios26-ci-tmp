@@ -119,6 +119,14 @@ jobs:
       - name: Apply opt-in synchronous haotian host-trigger A/B
         run: python3 haotian-port/display-host-ab/apply_kernel.py work/kernel
 
+      - name: Validate manual-trigger presentation and rollback
+        run: |
+          clang++ -std=c++17 -Wall -Wextra -Werror haotian-port/display-host-manual/test_host_manual.cpp -o /tmp/haotian-host-manual-test
+          /tmp/haotian-host-manual-test
+
+      - name: Apply manual-trigger production presentation
+        run: python3 haotian-port/display-host-manual/apply_kernel.py work/kernel
+
       - name: Validate SSC samples and guard WCN7850 endpoint setup
         run: python3 haotian-port/sensor-wifi/apply_kernel.py work/kernel
 
