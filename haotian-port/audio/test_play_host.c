@@ -65,6 +65,8 @@ static uint32_t test_read(struct test_chip *c,uint32_t reg) {
 }
 static void test_memory(struct test_chip *c,uint32_t reg,const uint8_t *p,unsigned n) {
     if (reg>=0x3800000 && reg+n<=0x3804fec) {
+        /* Stock cold-load state must be explicit before uploading PM. */
+        assert((test_read(c,0x2bc1000)&0x81)==0x80);
         memcpy(c->pm+(reg-0x3800000),p,n);return;
     }
     uint8_t *packed;uint32_t *words;unsigned base,unpacked,count;
@@ -94,6 +96,7 @@ static void test_write(struct test_chip *c,uint32_t reg,const uint8_t *p,unsigne
     *test_register(c,reg)=value;
     uint32_t state_address=0,state=0;
     if (reg==0x2bc1000 && (value&0x201)==0x201) {
+        assert(value&0x80);
         state_address=0x2800fa8;state=2;
         const uint8_t pointer[4]={0,1,0x30,4};
         test_memory(c,0x2807404,pointer,4);test_memory(c,0x2807408,pointer,4);

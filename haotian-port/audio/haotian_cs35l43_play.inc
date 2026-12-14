@@ -86,7 +86,15 @@ static bool haotian_halo_mpu(struct hh_device *d) {
     for (unsigned bank=0;bank<4 && ok;bank++)
         for (unsigned f=0;f<5 && ok;f++) ok=hh_write32(d,0x2bc3000+bank*24+fields[f],~0u);
     bool locked=hh_write32(d,0x2bc3140,0);
-    return ok && locked;
+    if (!ok || !locked) return false;
+    for (unsigned bank=0;bank<4;bank++) {
+        uint32_t values[5];
+        for (unsigned f=0;f<5;f++)
+            if (!d->read(d->context,0x2bc3000+bank*24+fields[f],&values[f])) return false;
+        printf("haudio: MPU addr=%#x bank=%u xm=%#x ym=%#x window=%#x xr=%#x yr=%#x\n",
+            *(uint8_t *)d->context,bank,values[0],values[1],values[2],values[3],values[4]);
+    }
+    return true;
 }
 static bool haotian_halo_patch(struct hh_device *d,bool up) {
     bool ok=hh_write32(d,0x40,0x55) && hh_write32(d,0x40,0xaa) && hh_write32(d,0x2084,up?0xf1aa0:0xf1aa3);
@@ -156,6 +164,9 @@ static bool haotian_halo_prepare(struct hh_device *d,unsigned index) {
     printf("haudio: %c CS35L43 identity=%#x/%#x; loading protection firmware\n",index?'B':'T',id,rev);
     if (!hh_write32(d,0x2014,0) || !hh_update(d,0x2018,1,0) || !haotian_halo_volume(d,false) ||
         !hh_update(d,0x2bc1000,1,0) || !hh_update(d,0x2b80010,1,1) ||
+        /* Explicit cold-load values from cs35l43_dsp_reset in the stock driver.
+         * Do not rely on the bootloader leaving 0x80 set: readback was zero. */
+        !hh_write32(d,0x2bc1000,0x80) ||
         !hh_write32(d,0x7404,0x11330000) || !hh_write32(d,0x3850,0x50000802) ||
         !hh_write32(d,0x10110,~0u) || !hh_write32(d,0x10114,~0u) || !hh_write32(d,0x10118,~0u) ||
         !hh_update(d,0x7424,0x7f,3) || !hh_update(d,0x3808,0x7f,0x40) ||
@@ -170,7 +181,7 @@ static bool haotian_halo_prepare(struct hh_device *d,unsigned index) {
         !hh_write32(d,d->ctl[HH_CAL_EN].address,0) || !hh_write32(d,d->ctl[HH_AMBIENT].address,30) ||
         !hh_write32(d,d->ctl[HH_ACT_BOOT].address,1) || !hh_write32(d,0x2900,2) ||
         !haotian_halo_mpu(d) || !haotian_halo_checkpoint(d,index,"before start") ||
-        !hh_update(d,0x2bc1000,0x201,0x201) ||
+        !hh_write32(d,0x2bc1000,0x281) ||
         !haotian_halo_poll(d,d->ctl[HH_HALO_STATE].address,~0u,2,100) ||
         !haotian_halo_checkpoint(d,index,"after start") || !hh_write32(d,0x13020,0x02000003) ||
         !hh_load_coefficients(d,haotian_bundle.image[index+3]) ||
