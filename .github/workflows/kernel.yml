@@ -18,7 +18,7 @@ env:
 
 jobs:
   kernel:
-    runs-on: macos-26          # Xcode 26.4/26.5 + iOS 26.5 SDK；若该标签不可用改 macos-15
+    runs-on: macos-15          # Xcode 26.4/26.5 + iOS 26.5 SDK；若该标签不可用改 macos-15
     timeout-minutes: 120
     env:
       NO_WIFI: "1"
@@ -65,8 +65,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: work/kernel/xnu-deps/26
-          key: xnu26-deps-${{ env.XNU_TAG }}-${{ hashFiles('work/kernel/xnu26/deps-macos.sh') }}
-          restore-keys: xnu26-deps-${{ env.XNU_TAG }}-
+          key: xnu26-macos15-deps-${{ env.XNU_TAG }}-${{ hashFiles('work/kernel/xnu26/deps-macos.sh') }}
+          restore-keys: xnu26-macos15-deps-${{ env.XNU_TAG }}-
 
       - name: apply.sh（Apple xnu + patches/series + xnu/files）
         run: |
