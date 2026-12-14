@@ -14,7 +14,9 @@ static struct hh_bundle haotian_bundle;
 static struct hh_device haotian_halo[2]; /* T, B: factory calibration order. */
 static uint8_t haotian_addresses[2]={0x42,0x40};
 static bool haotian_play_ready,haotian_play_failed,haotian_play_powered;
-static bool haotian_play_muted=true;
+/* Match the feeder's initial desired volume even before its first volume ioctl.
+ * Hardware stays muted during preparation and the zero-PCM warmup. */
+static bool haotian_play_muted=false;
 static uint64_t haotian_health_time;
 static uint32_t haotian_heartbeat[2],haotian_stagnant[2];
 
@@ -46,6 +48,19 @@ static void haotian_play_reset(bool release) {
     }
     lck_mtx_unlock(amp_lock);
     delay_for_interval(2,NSEC_PER_MSEC);
+}
+/* Capture the HALO bus-error registers before reset destroys the evidence.
+ * Register layout follows wm_halo_bus_error in the stock wm_adsp driver. */
+static void haotian_halo_fault_info(struct hh_device *d,unsigned index) {
+    const uint32_t regs[]={0x10010,0x10018,0x2800fa8,0x280105c,0x2800fac,
+        0x25e2040,0x25e2044,0x2bc3100,0x2bc3104,0x2bc3108,0x2bc310c,
+        0x2bc3110,0x2bc3114};
+    for (unsigned i=0;i<sizeof(regs)/sizeof(regs[0]);i++) {
+        uint32_t value=0;
+        bool ok=d->read(d->context,regs[i],&value);
+        printf("haudio: %c fault register=%#x value=%#x transport=%u\n",
+            index?'B':'T',regs[i],value,ok);
+    }
 }
 /* I2C may itself have failed: hardware reset is the final shutdown mechanism. */
 static void haotian_play_fault(const char *where) {
@@ -239,6 +254,10 @@ static bool haotian_play_power(bool on) {
         printf("haudio: dual protected amplifiers %s\n",on?"playing":"standby");
     } else {
         printf("haudio: %c power transition failed on=%u phase=%s\n",channel?'B':'T',on,phase);
+        /* Preflight has not enabled either output, so preserve its diagnostics.
+         * Failures after enabling hardware go straight to reset. */
+        if (on && channel==0 && !strcmp(phase,"preflight"))
+            for (unsigned i=0;i<2;i++) haotian_halo_fault_info(&haotian_halo[i],i);
         haotian_play_fault(on?"power on":"power off");
     }
     lck_mtx_unlock(&haotian_play_lock);return ok;

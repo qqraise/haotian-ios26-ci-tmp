@@ -131,18 +131,28 @@ int main(int argc,char **argv) {
     } else {
         assert(haotian_play_init() && haotian_play_probe());
         assert(global_enables==0 && !haotian_play_powered);
+        assert((test_read(&chips[0],0x6000)&0x3ff8)==0 &&
+               (test_read(&chips[1],0x6000)&0x3ff8)==0);
         assert(test_read(&chips[0],0x28033f4)==haotian_bundle.cal[0]);
         assert(test_read(&chips[1],0x28033f4)==haotian_bundle.cal[1]);
         assert(test_read(&chips[0],0x4820)==0x200 && test_read(&chips[1],0x4820)==0x401);
         assert(test_read(&chips[0],0x4800)==0x10000 && test_read(&chips[1],0x4800)==0x10000);
-        if (!strcmp(argv[2],"second-amp-failure")) {
+        if (!strcmp(argv[2],"preflight-mpu")) {
+            *test_register(&chips[0],0x10018)=0x190040;
+            *test_register(&chips[0],0x2bc3100)=0x1234;
+            assert(!haotian_play_power(true) && haotian_play_failed);
+            assert(global_enables==0 && !gpio_state[107] && !gpio_state[108]);
+            assert(test_read(&chips[0],0x10018)==0x190040);
+            assert(test_read(&chips[0],0x2bc3100)==0x1234);
+        } else if (!strcmp(argv[2],"second-amp-failure")) {
             dsp_failure=1;
             assert(!haotian_play_power(true) && haotian_play_failed);
             assert(!gpio_state[107] && !gpio_state[108] && !haotian_play_powered);
         } else {
-            haotian_play_volume(0,false);
+            /* No volume ioctl: the feeder defaults to unmuted playback. */
             assert(haotian_play_power(true) && haotian_play_powered && global_enables==2);
-            assert((test_read(&chips[0],0x6000)&0x3ff8)==817*8);
+            assert((test_read(&chips[0],0x6000)&0x3ff8)==817*8 &&
+                   (test_read(&chips[1],0x6000)&0x3ff8)==817*8);
             haotian_play_volume(0,true);
             assert((test_read(&chips[0],0x6000)&0x3ff8)==0 && (test_read(&chips[1],0x6000)&0x3ff8)==0);
             if (!strcmp(argv[2],"mailbox-error") || !strcmp(argv[2],"mailbox-wrap")) {
