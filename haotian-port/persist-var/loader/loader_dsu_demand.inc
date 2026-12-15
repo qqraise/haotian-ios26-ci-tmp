@@ -413,6 +413,46 @@ dsu_var_stage_read(const char *text)
 	fb_reply("OKAY", "");
 }
 
+/* "oem partread NAME OFFSET LENGTH" (hex): stage a read-only span of one GPT/loader partition. */
+static void
+dsu_part_stage_read(const char *text)
+{
+	char name[36];
+	unsigned n = 0;
+	uint64_t offset, length;
+	while (*text != 0 && *text != ' ' && n + 1 < sizeof(name)) name[n++] = *text++;
+	name[n] = 0;
+	if (n == 0 || *text++ != ' ' || !dsu_demand_hex(&text, &offset) || *text++ != ' ' ||
+	    !dsu_demand_hex(&text, &length) || *text || !block_enabled || length == 0 ||
+	    length > BLOCK_BUFFER_SIZE) {
+		fb_reply("FAIL", "expected NAME OFFSET LENGTH (hex) for one partition");
+		return;
+	}
+	staged_len = 0;
+	uint32_t part;
+	for (part = 0; part < block_shared.parts; part++) {
+		if (str_eq(block_shared.part[part].name, name)) break;
+	}
+	if (part >= block_shared.parts || block_bios[part] == NULL) {
+		fb_reply("FAIL", "no such partition");
+		return;
+	}
+	uint64_t bs = block_shared.part[part].block_size, total = block_shared.part[part].blocks * bs;
+	if (bs == 0 || offset % bs || length % bs || offset > total || length > total - offset) {
+		fb_reply("FAIL", "unaligned or out of partition");
+		return;
+	}
+	if (EFI_ERROR(block_bios[part]->read_blocks(block_bios[part], block_bios[part]->media->media_id,
+	    offset / bs, length, block_buffer))) {
+		fb_reply("FAIL", "partition read failed");
+		return;
+	}
+	flush_dcache((uint64_t)(uintptr_t)block_buffer, (uint64_t)(uintptr_t)block_buffer + length);
+	staged_data = (const char *)block_buffer;
+	staged_len = length;
+	fb_reply("OKAY", "");
+}
+
 static void
 dsu_var_status_command(void)
 {

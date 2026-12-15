@@ -5,22 +5,11 @@
 本仓库是**交接仓库**：文档、自研驱动源码、构建与上机工具、各版镜像全在这里，目标是**换个人也能在一天内把链路跑起来**。
 真正的代码树（UEFI、xnu、userland）不在这里，它们分别在虚拟机与 GitHub 上，见 [SETUP.md](SETUP.md)。
 
-> 最后更新：2026-12-15 用户数据目录固化 + 合并启动实机验证 ｜ 当前进度与阻塞点见 **[STATUS.md](STATUS.md)**
+> 最后更新：2026-12-11 第26轮实机验收 ｜ 当前进度与阻塞点见 **[STATUS.md](STATUS.md)**
 
 ---
 
-## 2026-12-15 当前进度
-
-- **用户数据目录固化已验证**：DSU `userdata_gsi`（2 GiB）经加载器暴露为可写 `darwin_var`，helper init 将 APFS 数据卷挂到 `/private/var`；连续 3 次完整重启启动计数 `1 → 2 → 3`（不再使用 `dsu_ramvar=1`）。详见 **[persist-var/README.md](haotian-port/persist-var/README.md)**。
-- **正常功能合并到一次启动**：同一内核/启动参数下启用 Synaptics 触控、120 Hz host-manual 呈现修复、只读电量采样、电源/音量键驱动与音量加 GPIO6 上拉；CS35L43 音频内核候选保留在镜像中（未打本地固件，扬声器出声仍未验收）。最新组合启动镜像 `haotian-port/persist-var/Mu-haotian-dsu-persist.img`（loader `dsu-persist-01`），内核 ARTIFACT 来自 CI run `49480344111`（kernel SHA256 `1e237a59…`）。
-- **边界**：仍为 `fastboot boot` 临时启动（600 秒返回窗口 / `oem stop` 可提前返回），无刷写或改槽；`darwin_nvram` 尚不存在（NVRAM/panic log 不落盘）；2 GiB 数据槽为过渡方案，最终分区仍需用户确认与备份。
-- 各分支进展：120 Hz 修复见 [display-host-manual/RESULTS-20261214.md](haotian-port/display-host-manual/RESULTS-20261214.md)，音频候选/证据见 [audio/STATUS.md](haotian-port/audio/STATUS.md) 与 [audio/evidence/20261215/README.md](haotian-port/audio/evidence/20261215/README.md)。
-
-下面保留 12 月 11 日第 26 轮及更早的接手资料。
-
----
-
-## 2026-12-11 第26轮：iOS桌面与物理触控已实机通过
+## 当前进度：iOS桌面与物理触控已实机通过
 
 第26轮通过 Synaptics S3910 内核驱动，在小米15 Pro上真实点按/滑动操作 SpringBoard 和设置，用户已确认正常。系统盘采用**只读DSU demand按需读取**，RAM var临时；不再全量预加载约11GB系统镜像。当前仍是 `fastboot boot` 临时测试，600秒自动返回loader。
 

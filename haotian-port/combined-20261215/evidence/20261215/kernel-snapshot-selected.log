@@ -1,0 +1,163 @@
+battery: BQ27Z561 SOC=100% V=4354 mV I=0 mA T=29.55 C
+haudio: T HALO checkpoint after serial clock irq3=0x190000 core=0x81 transport=1
+haudio: T HALO ready, calibration verified; TDM slot 0, output muted
+haudio: B CS35L43 identity=0x35a42/0xa1; loading protection firmware
+battery: BQ27Z561 SOC=100% V=4297 mV I=-440 mA T=29.65 C
+battery: BQ27Z561 SOC=100% V=4294 mV I=-371 mA T=29.65 C
+haotian-syna: fixed IOVDD vote completed=1 retained=0 slot=2 (no voltage readback)
+battery: BQ27Z561 on GPIO52/53, address 0x55; reading standard commands
+haudio: validated local bundle; full PM readback=0
+buttons: haotian GPIO6 bias: PPID=0x18d APID=610 reg=0x42 05 -> 00 (30uA)
+buttons: haotian GPIO6 bias readback verified; level=released
+haudio: T CS35L43 identity=0x35a42/0xa1; loading protection firmware
+haotian-syna: part S3910VA0A0-15.20
+haotian-syna: ready: S3910 1439x3199, max10; posting to annibale-touch
+HOST_MANUAL enabled ctl=0 intf=1 auto=00000001 vsync=00180031 posted_start_per_present=1
+haudio: MPU addr=0x42 bank=0 xm=0x3 ym=0x1 window=0xff0000 xr=0xfffff yr=0
+haudio: MPU addr=0x42 bank=1 xm=0 ym=0 window=0 xr=0xf yr=0
+haudio: MPU addr=0x42 bank=2 xm=0 ym=0 window=0 xr=0 yr=0
+haudio: MPU addr=0x42 bank=3 xm=0 ym=0 window=0 xr=0 yr=0
+haudio: T HALO checkpoint before start irq3=0x190000 core=0x80 transport=1
+haudio: T HALO checkpoint after start irq3=0x190000 core=0x81 transport=1
+haudio: T HALO checkpoint after tuning irq3=0x190000 core=0x81 transport=1
+battery: BQ27Z561 SOC=100% V=4354 mV I=0 mA T=29.65 C
+battery: BQ27Z561 SOC=100% V=4284 mV I=-419 mA T=29.55 C
+battery: BQ27Z561 SOC=100% V=4296 mV I=-359 mA T=29.65 C
+battery: BQ27Z561 SOC=100% V=4294 mV I=-360 mA T=29.65 C
+haudio: MPU addr=0x40 bank=0 xm=0x3 ym=0x1 window=0xff0000 xr=0xfffff yr=0
+haudio: MPU addr=0x40 bank=1 xm=0 ym=0 window=0 xr=0xf yr=0
+haudio: MPU addr=0x40 bank=2 xm=0 ym=0 window=0 xr=0 yr=0
+haudio: MPU addr=0x40 bank=3 xm=0 ym=0 window=0 xr=0 yr=0
+haudio: B HALO checkpoint before start irq3=0x190000 core=0x80 transport=1
+haudio: B HALO checkpoint after start irq3=0x190000 core=0x81 transport=1
+haudio: B HALO checkpoint after tuning irq3=0x190000 core=0x81 transport=1
+haudio: B HALO checkpoint after serial clock irq3=0x190000 core=0x81 transport=1
+haudio: B HALO ready, calibration verified; TDM slot 1, output muted
+daudio: initializing haotian protected secondary TDM playback...
+daudio: stream 0x1001 configured for SMMU bypass: slot 7, context bank 82
+daudio: stream 0x1081 configured for SMMU bypass: slot 8, context bank 82
+daudio: stream 0x1061 configured for SMMU bypass: slot 9, context bank 82
+daudio: 64 KiB contiguous DMA buffer ready at PA 0xcf66f000 (DSP 0x1cf66f000)
+daudio: I2S1 TLMM pins GPIO121-124 configured for secondary MI2S (func 1)
+daudio: ADSP AudioReach initialization completed
+daudio: feeder thread running, dwaitinmig fc: ionr LPitiASS aliziADSnPg LP AGPSS DR chaMICn nel/ V.A M..acro
+daudio: APM command 'GET_SPF_STATE' (len 24, token 101) -> ok 1 rsp 0x2001007 first 0x1 second 0xffffffff
+daudio: APM command 'MEM_MAP' (len 44, token 102) -> ok 1 rsp 0x2001001 first 0xb0b83f18 second 0
+daudio: OP_MEM_MAP_DONE: dsp_address=0x1cf66f000 size=0x10000 map_handle=0xb0b83f18
+daudio: APM command 'OPEN SG_SPEAKER (0x4005)' (len 296, token 103) -> ok 1 rsp 0x2001005 first 0x1001000 second 0
+daudio: APM command 'SET_CFG HAOTIAN TDM SINK' (len 200, token 104) -> ok 1 rsp 0x2001005 first 0x1001006 second 0
+daudio: APM command 'OPEN SG_PLAY (0x4001)' (len 408, token 105) -> ok 1 rsp 0x2001005 first 0x1001000 second 0
+daudio: APM command 'SET_CFG WR_SHMEM PCM input' (len 88, token 106) -> ok 1 rsp 0x2001005 first 0x1001006 second 0
+daudio: APM adreno8: 2: gpucc gx_ahb_ff (0x3d99064) = 0x88000001
+daudio: APM command 'PREPARE SG_SPEAKER' (len 64, token 108) -> ok 1 rsp 0x2001005 first 0x1001001 second 0
+daudio: APM command 'START SG_SPEAKER' (len 64, token 109) -> ok 1 rsp 0x2001005 first 0x1001002 second 0
+daudio: APM command 'PREPARE SG_PLAY' (len 64, token 110) -> ok 1 rsp 0x2001005 first 0x1001001 second 0
+daudio: APM command 'START SG_PLAY' (len 64, token 111) -> ok 1 rsp 0x2001005 first 0x1001002 second 0
+haudio: T power preflight irq1=0x40000000 irq3=0x190000 transport=1
+daudio: PCM periods: slot 0 sent 4 done 1
+haudio: T AUDIO_PLAY state=0x2 transport=1 accepted=1
+haudio: B power preflight irq1=0x40000000 irq3=0x190000 transport=1
+haudio: B AUDIO_PLAY state=0x2 transport=1 accepted=1
+haudio: dual protected amplifiers playing
+[ ok ] the iOS volume is the root, the RAM part of the boot on /private/preboot
+  mounted the APFS data volume on /private/var (/dev/disk1s2)
+  DATA-VOLUME-MODE: PERSISTENT APFS
+  PERSIST-MARKER: /private/var/db/.haotian-persist-boots = 4
+haudio: dual protected amplifiers standby
+daudio: AudioReach graphs SG_PLAY (0x4001) & SG_SPEAKER (0x4005) initialized and started
+battery: BQ27Z561 SOC=100% V=4293 mV I=-361 mA T=29.65 C
+haotian-audio: HAL restricted to AnnibaleAudio.driver (read-only RAM mount)
+libignition: 1:   program             : launchd.ios
+libignition: 1:        hello: hello from launchd.ios.1
+launchd.ios[1] triggered unnest of range 0x1f5000000->0x1f7200000 of DYLD shared region in VM map 0x3072532443e3c525. While not abnormal for debuggers, this increases system memory footprint almost permanently (until the shared region is re-slid).
+com.apple.xpc.launchd|2026-12-15 09:09:24.051201 (fixup-mobile-tmp) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-15 09:09:24.051219 (fixup-mobile-tmp) <Notice>: /private/var/mobile/tmp already exists, skipping
+com.apple.xpc.launchd|2026-12-15 09:09:24.051228 (fixup-mobile-tmp) <Notice>: Finished boot task
+[System Event] [5765869091] [INFO] [Subsystem: launchd] [Event: fixup-mobile-tmp] Doing boot task
+[System Event] [5765869510] [INFO] [Subsystem: launchd] [Event: fixup-mobile-tmp] /private/var/mobile/tmp already exists, skipping
+[System Event] [5765869965] [INFO] [Subsystem: launchd] [Event: fixup-mobile-tmp] Finished boot task
+annibale: audio identity: constructor entered
+annibale: audio config: donor AcousticID 8023 enabled
+annibale: audio identity: iPhone16,2 / D84AP / MG 0xaf4ede83 ready
+artwork_probe: direct ArtworkDeviceProductDescription=iPhone 15 Pro Max verified=1
+artwork_probe: bulk ArtworkDeviceProductDescription=iPhone 15 Pro Max verified=1
+artwork_probe: hashed direct ArtworkDeviceProductDescription=iPhone 15 Pro Max verified=1
+artwork_probe: hashed bulk ArtworkDeviceProductDescription=iPhone 15 Pro Max verified=1
+battery: BQ27Z561 SOC=100% V=4237 mV I=-698 mA T=29.65 C
+annibale: audio: the speaker is with the HAL (/dev/annibale-audio: open)
+annibale: audio: the volume is 1.000: 0.0 dB under the loudest
+annibale: audio: asked of object 1 (-) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 3 (Speaker) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 4 (Speaker) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 11 (-) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'siso' (0x7369736f), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'clok' (0x636c6f6b), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'cstb' (0x63737462), scope 'glob', element 0
+annibale: audio: asked of object 4 (Speaker) what it does not have: 'taps' (0x74617073), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'accs' (0x61636373), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'exsm' (0x6578736d), scope 'glob', element 0
+annibale: audio: asked of object 6 (Hawking) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'siso' (0x7369736f), scope 'glob', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'clok' (0x636c6f6b), scope 'glob', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'cstb' (0x63737462), scope 'glob', element 0
+annibale: audio: asked of object 6 (Hawking) what it does not have: 'taps' (0x74617073), scope 'glob', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'accs' (0x61636373), scope 'glob', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'exsm' (0x6578736d), scope 'glob', element 0
+annibale: audio: asked of object 8 (Actuator) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 7 (Actuator) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 10 (Codec) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 12 (-) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 9 (Codec) what it does not have: 'siso' (0x7369736f), scope 'glob', element 0
+annibale: audio: asked of object 9 (Codec) what it does not have: 'clok' (0x636c6f6b), scope 'glob', element 0
+annibale: audio: asked of object 9 (Codec) what it does not have: 'cstb' (0x63737462), scope 'glob', element 0
+annibale: audio: asked of object 10 (Codec) what it does not have: 'taps' (0x74617073), scope 'glob', element 0
+annibale: audio: asked of object 9 (Codec) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+annibale: audio: asked of object 9 (Codec) what it does not have: 'accs' (0x61636373), scope 'glob', element 0
+annibale: audio: asked of object 9 (Codec) what it does not have: 'exsm' (0x6578736d), scope 'glob', element 0
+annibale: audio: asked of object 1 (-) what it does not have: 'clk#' (0x636c6b23), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'drte' (0x64727465), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'auto' (0x6175746f), scope 'glob', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'drte' (0x64727465), scope 'glob', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'auto' (0x6175746f), scope 'glob', element 0
+annibale: audio: asked of object 9 (Codec) what it does not have: 'drte' (0x64727465), scope 'glob', element 0
+annibale: audio: asked of object 9 (Codec) what it does not have: 'auto' (0x6175746f), scope 'glob', element 0
+annibale: audio config: missing audio node bridged to product entry
+annibale: audio: asked of object 7 (Actuator) what it does not have: 'aerE' (0x61657245), scope 'glob', element 0
+annibale: audio: asked of object 7 (Actuator) what it does not have: 'cfsz' (0x6366737a), scope 'glob', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'dsOr' (0x64734f72), scope 'inpt', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'aerE' (0x61657245), scope 'glob', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'cfsz' (0x6366737a), scope 'glob', element 0
+annibale: audio: asked of object 7 (Actuator) what it does not have: 'evAd' (0x65764164), scope 'inpt', element 0
+annibale: audio: asked of object 7 (Actuator) what it does not have: 'evAS' (0x65764153), scope 'inpt', element 0
+annibale: audio: asked of object 7 (Actuator) what it does not have: 'dsHS' (0x64734853), scope 'glob', element 0
+annibale: audio: asked of object 7 (Actuator) what it does not have: 'dsOr' (0x64734f72), scope 'inpt', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'evAd' (0x65764164), scope 'inpt', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'evAS' (0x65764153), scope 'inpt', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'dsHS' (0x64734853), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'lmod' (0x6c6d6f64), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'aerU' (0x61657255), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'aerE' (0x61657245), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'dsOr' (0x64734f72), scope 'inpt', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'cfsz' (0x6366737a), scope 'glob', element 0
+annibale: audio: asked of object 5 (Hawking) what it does not have: 'srnd' (0x73726e64), scope 'inpt', element 0
+annibale: audio: asked of object 7 (Actuator) what it does not have: 'srnd' (0x73726e64), scope 'outp', element 1735159650
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'evAd' (0x65764164), scope 'inpt', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'evAS' (0x65764153), scope 'inpt', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'dsHS' (0x64734853), scope 'glob', element 0
+annibale: audio: asked of object 2 (Speaker) what it does not have: 'srnd' (0x73726e64), scope 'outp', element 0
+HOST_MANUAL present_window elapsed_ns=39874561625 submitted=2 completed=2 rate_millihz=50 buffer_changes_total=1 auto=00000001
+battery: BQ27Z561 SOC=100% V=4275 mV I=-487 mA T=29.65 C
+battery: BQ27Z561 SOC=100% V=4279 mV I=-361 mA T=29.65 C
+annibale: audio: playing
+haudio: T power preflight irq1=0x40018000 irq3=0x190720 transport=1
+haudio: B power preflight irq1=0x40018000 irq3=0x190720 transport=1
+daudio: damp: smart amplifier powered on
+daudio: PCM periods: slot 5 sent 52 done 50
+battery: BQ27Z561 SOC=100% V=4245 mV I=-579 mA T=29.75 C
+daudio: PCM periods: slot 7 sent 103 done 100
+annibale: audio: stopped after 2.75 s (0 frames not taken by /dev/annibale-audio)
+daudio: PCM periods: slot 1 sent 151 done 150
+bootdiag: pid=1 name=launchd.ios
+daudio: PCM periods: slot 3 sent 201 done 200

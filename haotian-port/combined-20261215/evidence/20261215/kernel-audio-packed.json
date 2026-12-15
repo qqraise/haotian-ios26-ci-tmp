@@ -1,0 +1,354 @@
+{
+  "playback_ready": false,
+  "files": {
+    "cs35l43-dsp1-spk-prot.wmfw": {
+      "format": "WMFW",
+      "core": 4,
+      "version": 3,
+      "revision": 768,
+      "regions": {
+        "255": 1,
+        "17": 13,
+        "5": 25,
+        "6": 1,
+        "16": 1,
+        "242": 26
+      },
+      "memory_writes": [
+        {
+          "type": 17,
+          "address": 33554432,
+          "bytes": 528
+        },
+        {
+          "type": 5,
+          "address": 41943744,
+          "bytes": 8
+        },
+        {
+          "type": 5,
+          "address": 41943756,
+          "bytes": 8
+        },
+        {
+          "type": 5,
+          "address": 41945096,
+          "bytes": 8
+        },
+        {
+          "type": 17,
+          "address": 33555980,
+          "bytes": 420
+        },
+        {
+          "type": 5,
+          "address": 41945664,
+          "bytes": 8
+        },
+        {
+          "type": 5,
+          "address": 41946952,
+          "bytes": 8
+        },
+        {
+          "type": 17,
+          "address": 33557372,
+          "bytes": 12
+        },
+        {
+          "type": 5,
+          "address": 41946976,
+          "bytes": 8
+        },
+        {
+          "type": 17,
+          "address": 33557396,
+          "bytes": 24
+        },
+        {
+          "type": 5,
+          "address": 41947024,
+          "bytes": 8
+        },
+        {
+          "type": 5,
+          "address": 41947068,
+          "bytes": 16
+        },
+        {
+          "type": 5,
+          "address": 41947128,
+          "bytes": 4
+        },
+        {
+          "type": 5,
+          "address": 41947300,
+          "bytes": 4
+        },
+        {
+          "type": 5,
+          "address": 41947316,
+          "bytes": 12
+        },
+        {
+          "type": 17,
+          "address": 33557648,
+          "bytes": 24
+        },
+        {
+          "type": 5,
+          "address": 41947360,
+          "bytes": 12
+        },
+        {
+          "type": 17,
+          "address": 33557828,
+          "bytes": 228
+        },
+        {
+          "type": 5,
+          "address": 41947872,
+          "bytes": 8
+        },
+        {
+          "type": 17,
+          "address": 33558224,
+          "bytes": 48
+        },
+        {
+          "type": 17,
+          "address": 33559808,
+          "bytes": 336
+        },
+        {
+          "type": 5,
+          "address": 41950656,
+          "bytes": 8
+        },
+        {
+          "type": 17,
+          "address": 33560156,
+          "bytes": 960
+        },
+        {
+          "type": 5,
+          "address": 41951952,
+          "bytes": 8
+        },
+        {
+          "type": 5,
+          "address": 41952472,
+          "bytes": 8
+        },
+        {
+          "type": 17,
+          "address": 33561512,
+          "bytes": 72
+        },
+        {
+          "type": 5,
+          "address": 41952600,
+          "bytes": 4
+        },
+        {
+          "type": 5,
+          "address": 41965744,
+          "bytes": 4
+        },
+        {
+          "type": 5,
+          "address": 41965892,
+          "bytes": 4
+        },
+        {
+          "type": 5,
+          "address": 41966040,
+          "bytes": 4
+        },
+        {
+          "type": 5,
+          "address": 41971348,
+          "bytes": 12
+        },
+        {
+          "type": 17,
+          "address": 33575672,
+          "bytes": 48
+        },
+        {
+          "type": 5,
+          "address": 41971424,
+          "bytes": 12
+        },
+        {
+          "type": 5,
+          "address": 41971940,
+          "bytes": 12
+        },
+        {
+          "type": 17,
+          "address": 33576116,
+          "bytes": 36
+        },
+        {
+          "type": 5,
+          "address": 41972000,
+          "bytes": 4
+        },
+        {
+          "type": 17,
+          "address": 33576728,
+          "bytes": 12
+        },
+        {
+          "type": 5,
+          "address": 41974260,
+          "bytes": 4
+        },
+        {
+          "type": 6,
+          "address": 54531060,
+          "bytes": 12
+        },
+        {
+          "type": 16,
+          "address": 58720256,
+          "bytes": 19900
+        }
+      ],
+      "bytes": 37080,
+      "sha256": "4209102fce0221033b7a546f64c2c0ae97583ac8632a1b3034ff65830142032f"
+    },
+    "T-cs35l43-dsp1-spk-prot.bin": {
+      "format": "WMDR",
+      "core": 4,
+      "revision": 1,
+      "version": "7.24.1",
+      "blocks": {
+        "65024": 1,
+        "5": 239,
+        "17": 62,
+        "64512": 1,
+        "65280": 1
+      },
+      "algorithm_ids": [
+        335887,
+        389646,
+        389648,
+        389649,
+        389650,
+        389651,
+        389652,
+        389653,
+        389654,
+        389655,
+        389656,
+        389658,
+        389660,
+        389663,
+        389664,
+        389665,
+        389668,
+        389671
+      ],
+      "requires_runtime_algorithm_bases": true,
+      "bytes": 13040,
+      "sha256": "98633affa3cb39b1e9fae5cc079670699ef40df3b1078808736abb35620cf759"
+    },
+    "B-cs35l43-dsp1-spk-prot.bin": {
+      "format": "WMDR",
+      "core": 4,
+      "revision": 1,
+      "version": "7.24.1",
+      "blocks": {
+        "65024": 1,
+        "5": 239,
+        "17": 62,
+        "64512": 1,
+        "65280": 1
+      },
+      "algorithm_ids": [
+        335887,
+        389646,
+        389648,
+        389649,
+        389650,
+        389651,
+        389652,
+        389653,
+        389654,
+        389655,
+        389656,
+        389658,
+        389660,
+        389663,
+        389664,
+        389665,
+        389668,
+        389671
+      ],
+      "requires_runtime_algorithm_bases": true,
+      "bytes": 13044,
+      "sha256": "d5f56764111292601270e524f69736cb1a4a32be4bda717e043e509c105decd4"
+    },
+    "T-cs35l43-delta-music-spk-prot.bin": {
+      "format": "WMDR",
+      "core": 4,
+      "revision": 1,
+      "version": "7.24.1",
+      "blocks": {
+        "65024": 1,
+        "5": 20,
+        "17": 3,
+        "64512": 1,
+        "65280": 1
+      },
+      "algorithm_ids": [
+        389651,
+        389653,
+        389655,
+        389658,
+        389668
+      ],
+      "requires_runtime_algorithm_bases": true,
+      "bytes": 2920,
+      "sha256": "f7b08ec98f18bf616cc10a5bb01503bc9ed7f4a599db4c77cf8b7573416f39a9"
+    },
+    "B-cs35l43-delta-music-spk-prot.bin": {
+      "format": "WMDR",
+      "core": 4,
+      "revision": 1,
+      "version": "7.24.1",
+      "blocks": {
+        "65024": 1,
+        "5": 20,
+        "17": 3,
+        "64512": 1,
+        "65280": 1
+      },
+      "algorithm_ids": [
+        389651,
+        389653,
+        389655,
+        389658,
+        389668
+      ],
+      "requires_runtime_algorithm_bases": true,
+      "bytes": 2932,
+      "sha256": "6ee5fe523ed477e4897adb5d9720352fc54b0de295ab61ec5b4f448656693509"
+    }
+  },
+  "runtime_requirements": [
+    "HALO memory loading and runtime algorithm-base resolution",
+    "T/B calibration and protected amplifier startup/shutdown",
+    "AudioReach secondary TDM graph and PCM channel mapping"
+  ],
+  "bundle_bytes": 69152,
+  "bundle_sha256": "7b32bab4cace011641c58ed77ca50bfd13c09bcc9163a8191f865d087106cf9e",
+  "calibration_sha256": "62e68abaaed0585c2206ed8fe6f7e008eb7a57d7ec2113d153287a6204f6642e",
+  "source_kernel_sha256": "1e237a595ef003bed38d205da08a9bbe6c3b593dac7c6c382a8b885976dc0823",
+  "kernel_sha256": "e4e4478948798695f50440c9cd3c70d014047305d3838d6186921a50d6575a9a",
+  "slot_offset": 14256360,
+  "kernel_bytes": 20964680,
+  "hardware_playback_verified": false
+}

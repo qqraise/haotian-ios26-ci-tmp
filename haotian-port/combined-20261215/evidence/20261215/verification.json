@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-15",
+  "summary": "Combined CS35L43 audio + persistent /private/var + 120Hz host-manual + touch + battery + buttons booted once on haotian and left running in iOS (loader_return_after=0; no oem stop/reboot; result running at 150s).",
+  "device_state": "Left in iOS after one temporary fastboot boot; no flash, erase or slot change.",
+  "artifacts": {
+    "loader_boot_image": {
+      "file": "haotian-port/persist-var/Mu-haotian-dsu-persist.img",
+      "bytes": 2373632,
+      "sha256": "f18ca580188facafc2a67e0e136b97aa5ff829b6b80aa5c3138982ad3e981859",
+      "loader_version": "dsu-persist-02",
+      "loader_sha256": "13cd9859b8b95eeb976e5ca4d4f22e5b7c5d1d939fd942f9d31906b31be55163",
+      "loader_bytes": 173568
+    },
+    "kernel_source_artifact": {
+      "run": 49480344111,
+      "commit": "43ab9f0104822bfd9a0dd7d282e8d137fc2fccf8",
+      "bytes": 20964680,
+      "sha256": "1e237a595ef003bed38d205da08a9bbe6c3b593dac7c6c382a8b885976dc0823",
+      "kernel_code_equals": "ddb240f3c22ccf6413a99d1d5d82e03155871d91"
+    },
+    "kernel_audio_packed": {
+      "file": "kernel-audio-packed (not committed)",
+      "bytes": 20964680,
+      "sha256": "e4e4478948798695f50440c9cd3c70d014047305d3838d6186921a50d6575a9a",
+      "bundle_bytes": 69152,
+      "bundle_sha256": "7b32bab4cace011641c58ed77ca50bfd13c09bcc9163a8191f865d087106cf9e",
+      "calibration_sha256": "62e68abaaed0585c2206ed8fe6f7e008eb7a57d7ec2113d153287a6204f6642e",
+      "calibration_hex": "8f2300007b1f0000",
+      "calibration_values": {
+        "T": 9103,
+        "B": 8059
+      }
+    },
+    "firmware_stock_sha256": {
+      "cs35l43-dsp1-spk-prot.wmfw": "4209102fce0221033b7a546f64c2c0ae97583ac8632a1b3034ff65830142032f",
+      "T-cs35l43-dsp1-spk-prot.bin": "98633affa3cb39b1e9fae5cc079670699ef40df3b1078808736abb35620cf759",
+      "B-cs35l43-dsp1-spk-prot.bin": "d5f56764111292601270e524f69736cb1a4a32be4bda717e043e509c105decd4",
+      "T-cs35l43-delta-music-spk-prot.bin": "f7b08ec98f18bf616cc10a5bb01503bc9ed7f4a599db4c77cf8b7573416f39a9",
+      "B-cs35l43-delta-music-spk-prot.bin": "6ee5fe523ed477e4897adb5d9720352fc54b0de295ab61ec5b4f448656693509"
+    },
+    "ramdisk_combined": {
+      "bytes": 6430720,
+      "sha256": "b82c4d1b4f4f863f8744c1990a078b0e925abfec1836a3b81d0cd7fa32ab6a7b",
+      "source_persist_ramdisk_sha256": "6325b45d4248544f254b6bfb7acf8959a09c17c16a2e4eec32d2cdc6ab27816b",
+      "original_entries_verified": 162,
+      "audio_jobs": {
+        "com.apple.audiomxd": "ca23d3340b2d38756aa42366dab1d4a4996f3501789d86c8c3e318a61a51d05f",
+        "com.apple.mediaremoted": "4e2bf6c316d9bcdf56d8b6fd7a88d368088d5c1b4a7bc5773e8942fd01b32573"
+      }
+    },
+    "audio_userland": {
+      "audio_hal_mount_sha256": "fe1b293d6257f91924c9ae540d3f5e02c8afe4d0ff56231046c9dcea6fe0b04c",
+      "audio_identity_sha256": "d3989cf8c8b96bf906d001e19b6a5bcda9b77e086be67b30c389cfd3101cad02",
+      "artwork_probe_sha256": "a97c6b68b903c0864844eb11bfeaf8ba04c90bd0be1b202a920ecaf60af4712e",
+      "signing": "ldid -S -Cadhoc, CodeDirectory flags=0x2(adhoc), dylib arm64e"
+    },
+    "rdimage": {
+      "bytes": 4194304,
+      "sha256": "4bf011b5fea3ab60775960379f8d9d026321640fc00fa2d8d852166c91bc981e"
+    },
+    "payload": {
+      "file": "run-payload-combined.bin (not committed)",
+      "bytes": 31590664,
+      "sha256": "8e22d4a2a38dfd52813a86673cb8a8ef9b078639e4c42ce04d89a815a7ea9353",
+      "loader_return_after": 0
+    }
+  },
+  "boot_command_sequence": [
+    "fastboot boot Mu-haotian-dsu-persist.img",
+    "oem dsu demand aefd51cae6dc43a4",
+    "stage run-payload-combined.bin",
+    "oem run",
+    "oem log + get_staged snapshots at 10/25/50/90/150 s (no oem stop, no reboot)"
+  ],
+  "observations": {
+    "left_in_ios": {
+      "result_at_150s": "running 0 0",
+      "oem_stop_sent": false,
+      "reboot_sent": false
+    },
+    "audio": [
+      "haudio: validated local bundle; full PM readback=0",
+      "haudio: T/B CS35L43 identity=0x35a42/0xa1; loading protection firmware",
+      "haudio: T HALO ready, calibration verified; TDM slot 0, output muted",
+      "haudio: B HALO ready, calibration verified; TDM slot 1, output muted",
+      "haudio: T/B AUDIO_PLAY state=0x2 transport=1 accepted=1",
+      "haudio: dual protected amplifiers playing",
+      "daudio: PCM periods: slot 5 sent 52 done 50; slot 7 sent 103 done 100; slot 1 sent 151 done 150; slot 3 sent 201 done 200",
+      "annibale: audio: the volume is 1.000: 0.0 dB under the loudest",
+      "annibale: audio: stopped after 2.75 s (0 frames not taken by /dev/annibale-audio)"
+    ],
+    "audio_hal_and_identity": [
+      "haotian-audio: HAL restricted to AnnibaleAudio.driver (read-only RAM mount)",
+      "annibale: audio identity: iPhone16,2 / D84AP / MG 0xaf4ede83 ready",
+      "artwork_probe: direct/bulk/hashed direct/hashed bulk ArtworkDeviceProductDescription=iPhone 15 Pro Max verified=1"
+    ],
+    "persistence": [
+      "DATA-VOLUME-MODE: PERSISTENT APFS",
+      "PERSIST-MARKER: /private/var/db/.haotian-persist-boots = 4",
+      "mounted the APFS data volume on /private/var (/dev/disk1s2)"
+    ],
+    "other_features": [
+      "HOST_MANUAL enabled ctl=0 intf=1 auto=00000001 vsync=00180031 posted_start_per_present=1",
+      "haotian-syna: ready: S3910 1439x3199, max10; posting to annibale-touch",
+      "battery: BQ27Z561 SOC=100% V=4354 mV I=0 mA T=29.55 C (later 4279 mV etc.)",
+      "buttons: haotian GPIO6 bias ... 05 -> 00 (30uA); readback verified; level=released"
+    ]
+  },
+  "not_verified": [
+    "Physical speaker audibility / user listening impression",
+    "Settings page model display and Control Center volume UI",
+    "Interactive touch/button UI and 120Hz measured frame-rate during this boot",
+    "darwin_nvram (NVRAM/panic persistence)"
+  ]
+}

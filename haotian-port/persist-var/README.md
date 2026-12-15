@@ -73,8 +73,8 @@ buttons=1 buttons_hv_steps=5 buttons_volup_pullup=1 buttons_trace=1
 
 | 文件 | SHA256 |
 |---|---|
-| `Mu-haotian-dsu-persist.img`（2,371,584 B，loader `dsu-persist-01`） | `d2a2a53e1b0fcb1b4e2bc86d63cc00b55c2ef715f5ab234c0be84ec168a52f95` |
-| `loader-phone.efi`（172,032 B） | `8da7b59eebd7fe13f4ee8a96319db7b09a0efd1a1391207dbc5547de2bdf4d72` |
+| `Mu-haotian-dsu-persist.img`（2,373,632 B，loader `dsu-persist-02`，新增只读 `oem partread`） | `f18ca580188facafc2a67e0e136b97aa5ff829b6b80aa5c3138982ad3e981859` |
+| `loader-phone.efi`（173,568 B） | `13cd9859b8b95eeb976e5ca4d4f22e5b7c5d1d939fd942f9d31906b31be55163` |
 | 内核 `mach.development.bcm2837`（20,964,680 B） | `1e237a595ef003bed38d205da08a9bbe6c3b593dac7c6c382a8b885976dc0823` |
 | `ramdisk-persist.apfs`（6,414,336 B，脚本重建） | `6325b45d4248544f254b6bfb7acf8959a09c17c16a2e4eec32d2cdc6ab27816b` |
 | `run-payload-persist.bin`（31,574,168 B，脚本重建） | `411fb4a8216ef5ed3487df61e17f00fa72951e85921c99119c501302ac661da3` |
@@ -89,7 +89,7 @@ XNUP 里的 `loader.efi` 重新装配，BootShim/FD 前缀与 DTB 尾保持不�
 ```sh
 # 1. 构建加载器（VM：clang 21 + lld-link）
 cd loader
-EXTRA_CFLAGS="-DDIRECT_PHONE_PLAT -DPHONE_PLAT_HAOTIAN" LOADER_VERSION=dsu-persist-01 bash build.sh
+EXTRA_CFLAGS="-DDIRECT_PHONE_PLAT -DPHONE_PLAT_HAOTIAN" LOADER_VERSION=dsu-persist-02 bash build.sh
 clang -std=c11 -Wall -Wextra -Werror -Wno-unused-function -fsanitize=address,undefined \
       test_extent_write.c -o /tmp/test_extent_write && /tmp/test_extent_write
 

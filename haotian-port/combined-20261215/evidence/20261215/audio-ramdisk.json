@@ -1,0 +1,31 @@
+{
+  "source_ramdisk_sha256": "6325b45d4248544f254b6bfb7acf8959a09c17c16a2e4eec32d2cdc6ab27816b",
+  "ramdisk": "/home/tomid/haotian-tests/20261215-combined/ramdisk-combined.apfs",
+  "bytes": 6430720,
+  "sha256": "b82c4d1b4f4f863f8744c1990a078b0e925abfec1836a3b81d0cd7fa32ab6a7b",
+  "original_entries_verified": 162,
+  "audio_jobs": [
+    {
+      "label": "com.apple.audiomxd",
+      "program": "/usr/libexec/audiomxd",
+      "sha256": "ca23d3340b2d38756aa42366dab1d4a4996f3501789d86c8c3e318a61a51d05f",
+      "source_sha256": "5e3c3af27679e7b48076d15aac8115a339b13f7dc33e6c6b3286bf0b792d4fe6",
+      "mach_services": 40
+    },
+    {
+      "label": "com.apple.mediaremoted",
+      "program": "/System/Library/PrivateFrameworks/MediaRemote.framework/Support/mediaremoted",
+      "sha256": "4e2bf6c316d9bcdf56d8b6fd7a88d368088d5c1b4a7bc5773e8942fd01b32573",
+      "source_sha256": "6e4a3bb1d2aa3e5a8187a34173dec74ca5ba92a99b08d84125713c2bccf95636",
+      "mach_services": 4
+    }
+  ],
+  "stock_build": "23G90",
+  "launchd_cache_updated": true,
+  "hal_restricted_before_launchd": true,
+  "persistence_init": true,
+  "mount_helper_sha256": "fe1b293d6257f91924c9ae540d3f5e02c8afe4d0ff56231046c9dcea6fe0b04c",
+  "audio_identity_sha256": "d3989cf8c8b96bf906d001e19b6a5bcda9b77e086be67b30c389cfd3101cad02",
+  "artwork_probe_sha256": "a97c6b68b903c0864844eb11bfeaf8ba04c90bd0be1b202a920ecaf60af4712e",
+  "microphone_recording": false
+}

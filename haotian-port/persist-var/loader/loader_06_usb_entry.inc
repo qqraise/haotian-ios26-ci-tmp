@@ -1003,6 +1003,8 @@ fb_command(char *cmd)
 		} else if (str_eq(cmd, "oem recovery")) {
 			const char *err = menu_enter_fastboot();
 			fb_reply(err == NULL ? "OKAY" : "FAIL", err == NULL ? "" : err);
+		} else if (starts_with(cmd, "oem partread ")) {
+			dsu_part_stage_read(cmd + 13);
 		} else if (starts_with(cmd, "oem dsu demand ")) {
 			dsu_demand_command(cmd + 15);
 		} else if (starts_with(cmd, "oem dsu read ")) {

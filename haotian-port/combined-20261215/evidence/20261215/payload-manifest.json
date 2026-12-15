@@ -1,0 +1,13 @@
+{
+  "payload": "run-payload-combined.bin",
+  "bytes": 31590664,
+  "sha256": "8e22d4a2a38dfd52813a86673cb8a8ef9b078639e4c42ce04d89a815a7ea9353",
+  "kernel_sha256": "e4e4478948798695f50440c9cd3c70d014047305d3838d6186921a50d6575a9a",
+  "ramdisk_sha256": "b82c4d1b4f4f863f8744c1990a078b0e925abfec1836a3b81d0cd7fa32ab6a7b",
+  "rdimage_sha256": "4bf011b5fea3ab60775960379f8d9d026321640fc00fa2d8d852166c91bc981e",
+  "cmdline": "launchd_unsecure_cache=1 metal=1 adreno8=23 adreno8_keep=1 adreno8_return=0 adreno8_speed=3 adreno8_secure_preflight=4 adreno8_pause=0 adreno8_fine=0 adreno8_watch=0 rec_mb=0 rec_scanout=0 rec_ring=1 rec_secs=0 root_apfs=ufs_dsu_system ufs=2 ufs_native=0 bootcpu=1 haotiantouch=1 cpus=8 cpufreq=1 gpu_coherent=1 fb_threads=2 fb_hz=120 fb_ca_hz=120 fb_flip=2 fb_beat=0 fb_idle_probe=3 fbwidth=1320 fbheight=2868 loader_return_after=0 fb_mode=120 epoch=1797325492 fb_haotian=1 fb_haotian_clock_trace=1 fb_rate_trace=0 fb_haotian_stock_pclk=1 fb_host_ab=0 fb_host_manual=1 battery=1 battery_readonly=1 buttons=1 buttons_hv_steps=5 buttons_volup_pullup=1 buttons_trace=1 haotian_audio_play=1 annibale_speaker=1 haotian_audio_pm_verify=0 haotian_audio_tone=0 haotian_audio_diag=0",
+  "loader_version": "dsu-persist-02",
+  "dsu_ramvar": false,
+  "loader_return_after": 0,
+  "audio_play": true
+}
