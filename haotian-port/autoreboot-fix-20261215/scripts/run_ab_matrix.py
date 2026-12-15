@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Run the 120 Hz / battery A/B matrix on the phone and read the panic text back afterwards.
+
+For each variant this script:
+  1. calls boot_autolock_monitor.py with the matching payload and the diagnostic loader image,
+     which does a temporary `fastboot boot` (no flashing, Android slot B is untouched);
+  2. waits for Android to come back (the reboot path always lands on slot B);
+  3. calls paniclog/read_part.py to read the first 256 KiB of `rawdump`, where the
+     diagnostic kernel persisted the panic text at offset 0;
+  4. extracts the printable panic text and writes a per-variant report.
+
+Usage:
+    python3 run_ab_matrix.py                      # all three variants
+    python3 run_ab_matrix.py --variants ab-both  # one variant
+    python3 run_ab_matrix.py --seconds 420
+
+Requires: phone on adb (a871bbf), diagnostic image .tmp/paniclog/Mu-haotian-dsu-diag.img,
+three payloads in .tmp/autolock/ from build_ab_variants.py.
+"""
+import argparse
+import json
+import pathlib
+import subprocess
+import sys
+import time
+
+ROOT = pathlib.Path(r'C:/Users/28130/WorkBuddy/spaces/2026_12_07_10-01-55')
+HERE = ROOT / 'haotian-port/autoreboot-fix-20261215/scripts'
+MONITOR = HERE / 'boot_autolock_monitor.py'
+READ_PART = ROOT / 'haotian-port/paniclog/read_part.py'
+PAYLOADS = ROOT / '.tmp/autolock'
+DIAG = ROOT / '.tmp/paniclog/Mu-haotian-dsu-diag.img'
+MANIFEST = PAYLOADS / 'ab-variants.json'
+ALL = ['ab-both', 'ab-nomanual', 'ab-nobatt']
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--variants', nargs='+', default=ALL)
+ap.add_argument('--seconds', type=int, default=420)
+ap.add_argument('--step', type=float, default=1.0)
+ap.add_argument('--out', type=pathlib.Path, default=None)
+ap.add_argument('--skip-read', action='store_true', help='do not read rawdump (loader already re-read)')
+a = ap.parse_args()
+
+OUT = a.out or (PAYLOADS / time.strftime('abmatrix-%Y%m%d-%H%M%S'))
+OUT.mkdir(parents=True, exist_ok=False)
+
+manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+report = {'out': str(OUT), 'started_wall': time.time(), 'image': str(DIAG), 'variants': {}}
+(OUT / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
+
+
+def save():
+    (OUT / 'summary.json').write_text(json.dumps(report, indent=2, ensure_ascii=False) + '\n')
+
+
+def printable(data):
+    """Extract the panic text from the rawdump diagnostic area."""
+    # The panic writer stores a NUL/whitespace padded text blob at offset 0.
+    text = data.split(b'\0')[0].decode('utf-8', 'replace')
+    return text
+
+
+for name in a.variants:
+    if name not in ALL:
+        print('unknown variant', name, flush=True)
+        continue
+    payload = PAYLOADS / f'run-payload-{name}.bin'
+    vdir = OUT / name
+    vdir.mkdir(exist_ok=True)
+    if not payload.exists():
+        print('missing payload', payload, flush=True)
+        continue
+    expected = manifest.get('variants', {}).get(name, {}).get('sha256')
+    print(f'=== {name} ===', flush=True)
+    entry = {'payload': str(payload), 'expected_sha256': expected}
+    report['variants'][name] = entry
+    save()
+
+    cmd = [sys.executable, str(MONITOR), '--payload', str(payload), '--image', str(DIAG),
+           '--seconds', str(a.seconds), '--step', str(a.step), '--out', str(vdir / 'monitor')]
+    t = time.time()
+    p = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+    (vdir / 'monitor.stdout.log').write_text((p.stdout or '') + '\n=== STDERR ===\n' + (p.stderr or ''))
+    entry['monitor_rc'] = p.returncode
+    entry['monitor_seconds'] = round(time.time() - t, 1)
+    state = vdir / 'monitor/state.json'
+    if state.exists():
+        st = json.loads(state.read_text())
+        entry['survived_seconds'] = st.get('survived_seconds')
+        entry['result_after_stop'] = st.get('result_after_stop')
+        entry['android_restored'] = st.get('android_restored')
+        entry['android_boot_reason_head'] = st.get('android_boot_reason_head')
+        entry['after'] = len(st.get('after') or [])
+        entry['failure'] = st.get('failure')
+    print(name, 'rc=', p.returncode, 'survived=', entry.get('survived_seconds'), flush=True)
+    save()
+
+    if a.skip_read:
+        continue
+    # The reboot lands on Android B; give it a short settle time before booting the loader again.
+    for _ in range(30):
+        try:
+            r = subprocess.run(
+                [r'C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/adb.exe',
+                 '-s', 'a871bbf', 'shell', 'getprop sys.boot_completed'],
+                capture_output=True, text=True, timeout=8)
+            if '1' in (r.stdout or '').strip().splitlines():
+                break
+        except subprocess.TimeoutExpired:
+            pass
+        time.sleep(2)
+    raw = vdir / 'rawdump.bin'
+    cmd = [sys.executable, str(READ_PART), '--part', 'rawdump', '--offset', '0',
+           '--length', '0x40000', '--out', str(raw)]
+    q = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
+    (vdir / 'read_part.log').write_text((q.stdout or '') + '\n=== STDERR ===\n' + (q.stderr or ''))
+    entry['read_part_rc'] = q.returncode
+    if raw.exists():
+        data = raw.read_bytes()
+        text = printable(data)
+        (vdir / 'rawdump-text.log').write_text(text)
+        entry['rawdump_bytes'] = len(data)
+        entry['panic_text_bytes'] = len(text)
+        entry['panic_markers'] = {k: text.count(k) for k in
+                                  ('panic', 'Panic', 'Debugger', 'Backtrace', 'Kernel', 'rawdump')}
+        entry['panic_head'] = text[:2000].splitlines()[:25]
+    print(name, 'read_part rc=', q.returncode,
+          'panic bytes=', entry.get('panic_text_bytes'), flush=True)
+    save()
+
+report['finished_wall'] = time.time()
+save()
+print('DONE', OUT, flush=True)
+print(json.dumps({k: {kk: vv for kk, vv in v.items() if kk in
+                      ('survived_seconds', 'panic_text_bytes', 'panic_markers')}
+                  for k, v in report['variants'].items()}, indent=2), flush=True)

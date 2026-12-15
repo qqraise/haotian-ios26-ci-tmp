@@ -1,0 +1,59 @@
+// Extracted from haotian.dtb (dtc -I dtb -O dts); node /soc/qcom,cnss-peach@b0000000
+
+		qcom,cnss-peach@b0000000 {
+			phandle = <0x785>;
+			wlan-txrx-intr-cpumask = <0x03 0x30>;
+			qcom,pdc_init_table = "{class: wlan_pdc, ss: rf, res: s5f.m, enable: 1}", "{class: wlan_pdc, ss: rf, res: s5f.v, enable: 1}", "{class: wlan_pdc, ss: rf, res: s5f.v, upval: 876}", "{class: wlan_pdc, ss: rf, res: s5f.v, dwnval: 876}";
+			qcom,pmu_vreg_map = "VDDD_AON_0P9", "s5f", "VDDA_RFA_1P9", "s3g", "VDDA_RFA_1P3", "s7i", "VDDA_RFA_0P9", "s5f", "VDDD_WLMX_0P9", "s4d", "VDDD_WLCX_0P9", "s5f", "VDDD_BTCX_0P9", "s5f", "VDDD_BTCMX_0P9", "s5f", "VDDA_PCIE_1P2", "s7i", "VDDA_PCIE_0P9", "s7i";
+			qcom,vreg_pdc_map = "s5f", "rf", "s4d", "bb", "s3g", "rf", "s7i", "rf";
+			qcom,bus-bw-cfg = <0x00 0x00 0x8ca 0xc3500 0x1d4c 0xc3500 0x7530 0xc3500 0x186a0 0xc3500 0x2ab98 0x3131c0 0x4c4b4 0x3131c0 0x8f6ec 0x411040 0x1d4c 0x186a00 0x00 0x00 0x8ca 0x216600 0x1d4c 0x216600 0x7530 0x216600 0x186a0 0x216600 0x2ab98 0x5eec00 0x4c4b4 0x7faf80 0x8f6ec 0xc35000 0x1d4c 0x216600>;
+			qcom,bus-bw-cfg-count = <0x09>;
+			qcom,icc-path-count = <0x02>;
+			interconnect-names = "pcie_to_memnoc", "memnoc_to_ddr";
+			interconnects = <0x26d 0x2f 0x26d 0x231 0x7f 0x1b 0x49 0x201>;
+			qcom,vdd-wlan-ant-share-config = <0x1b7740 0x1c61a0 0x00 0x00 0x01>;
+			vdd-wlan-ant-share-supply = <0x41d>;
+			qcom,vdd-wlan-rfa2-config = <0x140500 0x147260 0x00 0x00 0x01>;
+			vdd-wlan-rfa2-supply = <0x40f>;
+			qcom,vdd-wlan-rfa1-config = <0x1c61a0 0x1e8480 0x00 0x00 0x01>;
+			vdd-wlan-rfa1-supply = <0x40a>;
+			qcom,vdd-wlan-dig-config = <0xd5de0 0xf4240 0x00 0x00 0x01>;
+			vdd-wlan-dig-supply = <0x404>;
+			qcom,vdd-wlan-aon-config = <0xd5de0 0xfcee0 0x00 0x00 0x01>;
+			vdd-wlan-aon-supply = <0x400>;
+			qcom,vdd-wlan-io12-config = <0x124f80 0x124f80 0x7530 0x00 0x01>;
+			vdd-wlan-io12-supply = <0x407>;
+			qcom,vdd-wlan-io-config = <0x1b7740 0x1b7740 0x7530 0x00 0x01>;
+			vdd-wlan-io-supply = <0x408>;
+			msix-match-addr = <0x3000>;
+			qcom,qmp = <0x19>;
+			qcom,same-dt-multi-dev;
+			use-pm-domain;
+			qcom,wlan-cbc-enabled;
+			cnss-enable-self-recovery;
+			qcom,wlan-ramdump-dynamic = <0x780000>;
+			qcom,wlan-rc-num = <0x00>;
+			qcom,wlan;
+			pinctrl-4 = <0x77f>;
+			pinctrl-3 = <0x77e>;
+			pinctrl-2 = <0x77d>;
+			pinctrl-1 = <0x77c>;
+			pinctrl-0 = <0x77b>;
+			pinctrl-names = "wlan_en_active", "wlan_en_sleep", "sw_ctrl", "sw_ctrl_wl_cx", "sol_default";
+			mpm_wake_set_gpios = <0x12 0x13>;
+			wlan-dev-sol-gpio = <0x27 0xcb 0x00>;
+			wlan-host-sol-gpio = <0x27 0xca 0x00>;
+			qcom,sw-ctrl-gpio = <0x27 0x12 0x00>;
+			qcom,bt-en-gpio = <0x6e8 0x03 0x00>;
+			wlan-en-gpio = <0x27 0x10 0x00>;
+			supported-ids = <0x110e>;
+			qcom,wlan-sw-ctrl-gpio = <0x27 0x13 0x00>;
+			reg-names = "smmu_iova_ipa";
+			reg = <0xb0000000 0x10000>;
+			compatible = "qcom,cnss-peach";
+		};
+
+		qcom,cnss-direct-link {
+			phandle = <0x781>;
+			dma-coherent;
+			memory-region = <0x780>;

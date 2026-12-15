@@ -1,6 +1,33 @@
-# 当前状态：2026-12-15 完整合并包留机 + 自动回 Android 排查
+# 当前状态：2026-12-15 自动重启根因隔离 + WiFi PEACH 内核候选
 
-**最新（18:10）**：合并包（CS35L43 音频 + 数据固化 + 120 Hz host-manual + 触控 + 电量 + 按键）可在 iOS 正常启动并留机，但设备约 3–5 分钟后自动重启回 Android B 槽。最新 `sleepd` XPC stub 试验（`haotian-port/sleepd-stub-20261215/`）确认：stub 已由 launchd 拉起并监听 `com.apple.sleepd.sleepserver`（`sleepd-stub: starting/listening`，pid 37），SpringBoard 的 sleepd 连接报错从单快照 1742 条降到 0；**但重启依旧**。1 秒轮询日志显示掉线前统一出现 `[Backlight] Setting minimum brightness level: 0.000000`、`[IdleTimer] attention client ... cannot reset`、`[TouchEvents] canceling paths ... locked`，随后约 1–10 秒静默复位，无 panic / `THE KERNEL HUNG` / watchdog 超时文本 → 下一步验证空闲自动锁屏/睡眠路径（禁用自动锁屏或持有 idle sleep 断言）。
+**最新（22:30）**：按用户给出的关键线索「120 Hz 修复与电池驱动同时启用才触发重启，单独不触发」，
+自动重启排查已从用户态/睡眠方向收敛到两个内核驱动的运行时交互；WiFi 则从资料梳理推进到
+**可编译的 PEACH/WCN7861 ath12k 内核补丁与 CI 构建**。本轮没有使用常亮/常唤醒作为修复手段。
+
+- **自动重启**：已排除 loader 超时、电量、系统睡眠、单纯熄屏、sleepd XPC 缺失、内核心跳停。
+  代码核对：`annibale_battery.c` 原样来自 K90/SM8750，`driver-bringup/apply_kernel.py` 只做
+  `battery=1 battery_readonly=1` 只读采样封装；`battery=0/1` 之间唯一的运行时差异是
+  `battery_thread`（GPIO52/53 位操作 I2C + `delay_for_interval` 忙等，最长 50 ms `clock_high()`
+  与 100 ms `bus_reinit()`），而 120 Hz `fb_host_manual=1` 的 presenter 每 8.33 ms 提交一次
+  `FLIP_CTL_START`。最可能是 CPU/中断时序或 TLMM/SPMI 通道争抢，静态分析不能定案。
+- **实证载荷已就绪**：CI run `49556410709` 的新内核把 panic 文本落到 `rawdump` 前 2 MiB
+  （`haotian-port/paniclog/`，配套诊断加载器 `dsu-diag-03`）；VM 上用 `pack_kernel.py` 打入
+  CS35L43 固件/校准后得到 `kernel-rawdump-packed` SHA256 `c4735256…`；用同一内核、同一 ramdisk
+  生成只改 cmdline 的三个变体 `ab-both` / `ab-nomanual` / `ab-nobatt`
+  （`14567e91…` / `13b4211a…` / `32005ade…`），见
+  [autoreboot-fix-20261215/README.md](haotian-port/autoreboot-fix-20261215/README.md)。
+  `scripts/run_ab_matrix.py` 会依次启动、1 秒轮询日志到掉线、再读回 `rawdump` 的 panic 文本并汇总。
+- **WiFi**：`codex/haotian-wifi-peach-20261215`（提交 `c27789d4`）落地了完整的
+  `sensor-wifi` overlay：`PEACH_DEVICE 0x110e` 与 K90 `0x1107` 并入 WCN7850 家族，BAR0/MSI、
+  MHI 固件与 BDF 查找接受两者，经 `lx_os_radio_device()` 把实测 PCI ID 传给 ath12k，
+  并加 Android/Linux 固件名回退（`bd_p81.elf`、`m3.bin` 等）；附 5 项源码变换自测。
+  已 `workflow_dispatch` 触发 `wifi=yes` 构建（run `49563477102`），产物待验证。
+  固件清单 `.tmp/wifi/ref/firmware-manifest.tsv` 记录 `ath12k/PEACH/hw2.0/` 8 个 vendor 文件及 SHA256。
+- **待实机**：本轮手机未连到 adb/fastboot（`adb devices` 与 `fastboot devices` 为空），
+  因此 A/B 矩阵与 WiFi 上机验证尚未执行；内核、加载器、三个载荷、监控/读回脚本均已备好，
+  设备一接上即可直接跑，无需重新构建内核。
+
+**18:10（历史）**：合并包（CS35L43 音频 + 数据固化 + 120 Hz host-manual + 触控 + 电量 + 按键）可在 iOS 正常启动并留机，但设备约 3–5 分钟后自动重启回 Android B 槽。最新 `sleepd` XPC stub 试验（`haotian-port/sleepd-stub-20261215/`）确认：stub 已由 launchd 拉起并监听 `com.apple.sleepd.sleepserver`（`sleepd-stub: starting/listening`，pid 37），SpringBoard 的 sleepd 连接报错从单快照 1742 条降到 0；**但重启依旧**。1 秒轮询日志显示掉线前统一出现 `[Backlight] Setting minimum brightness level: 0.000000`、`[IdleTimer] attention client ... cannot reset`、`[TouchEvents] canceling paths ... locked`，随后约 1–10 秒静默复位，无 panic / `THE KERNEL HUNG` / watchdog 超时文本 → 下一步验证空闲自动锁屏/睡眠路径（禁用自动锁屏或持有 idle sleep 断言）。
 
 **已验证（临时启动，无刷写/改槽，Android B 槽每次恢复）**：
 
