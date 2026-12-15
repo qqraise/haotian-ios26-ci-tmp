@@ -1,0 +1,154 @@
+{
+  "date": "2026-12-15",
+  "summary": "Built a minimal XPC sleepd stub, put it in the combined ramdisk with a com.apple.sleepd launchd job, and ran temporary fastboot boots with 1-5 s kernel-log capture. The stub now starts and listens (pid 37) and SpringBoard's sleepd.sleepserver connection error flood is gone (1742 lines in one pre-stub snapshot -> 0), but the phone still silently resets back to Android after ~3-5 minutes. Captured logs show the reset immediately after the display/backlight is turned off by the idle lock path ([Backlight] Setting minimum brightness level 0.000000, SpringBoard [IdleTimer], backboardd [TouchEvents] canceling paths ... locked); no panic, THE KERNEL HUNG or watchdog-timeout text is present.",
+  "device_state": "Every run was a temporary fastboot boot; no flash, erase or slot change. Each run ended with the phone resetting into Android slot B (persist.sys.boot.reason.history newest entry bootloader,1797329440 = 2026-12-15 18:10:40 CST).",
+  "problem_investigated": "After the combined audio/persistence build was left in iOS, the phone returned to Android by itself after about 5 minutes (seen 17:14:07 after a 17:08:49 boot). This work tests whether the SpringBoard sleepd XPC failure loop was the cause of that automatic return.",
+  "artifacts": {
+    "loader_image": {
+      "path": "haotian-port/persist-var/Mu-haotian-dsu-persist.img",
+      "bytes": 2373632,
+      "sha256": "f18ca580188facafc2a67e0e136b97aa5ff829b6b80aa5c3138982ad3e981859",
+      "loader_version": "dsu-persist-02"
+    },
+    "kernel_audio_packed": {
+      "sha256": "e4e4478948798695f50440c9cd3c70d014047305d3838d6186921a50d6575a9a",
+      "bytes": 20964680
+    },
+    "rdimage": {
+      "sha256": "4bf011b5fea3ab60775960379f8d9d026321640fc00fa2d8d852166c91bc981e",
+      "bytes": 4194304
+    },
+    "ramdisk_sleepd": {
+      "file": "ramdisk-sleepd.apfs (not committed; rebuilt by scripts/build_sleepd_ramdisk.py)",
+      "bytes": 6434816,
+      "sha256": "e60df76b1947cfb3cc63aff9f8d401b5a12d4d80720701a1b1c452be54c4f311",
+      "source_combined_ramdisk_sha256": "b82c4d1b4f4f863f8744c1990a078b0e925abfec1836a3b81d0cd7fa32ab6a7b"
+    },
+    "sleepd_stub": {
+      "file": "src/sleepd_stub.c -> /annibale/bin/sleepd-stub",
+      "bytes": 68320,
+      "sha256": "b58b154e7e312e158b4fdc5285b66dc7747894c5250a70f8ba97e6151a20bb8e",
+      "arch": "arm64 Mach-O executable, ad-hoc signed (ldid -S -Cadhoc, CodeDirectory flags=0x2)",
+      "load_dylibs": [
+        "/usr/lib/libSystem.B.dylib"
+      ],
+      "entry": "__start -> stub_start -> dispatch_main()"
+    },
+    "sleepd_job": {
+      "file": "job/com.apple.sleepd.plist",
+      "sha256": "c5f693e022cf730381cb6c4806fc621a179751724b822792d11d1e83329bb2a6",
+      "label": "com.apple.sleepd",
+      "program": "/annibale/bin/sleepd-stub",
+      "user": "mobile",
+      "mach_services": [
+        "com.apple.sleepd.sleepserver",
+        "com.apple.private.alloy.sleep.classd-idswake"
+      ],
+      "cached_in": "/xpc/launchd.plist LaunchDaemons[/System/Library/LaunchDaemons/com.apple.sleepd.plist]"
+    },
+    "payload_sleepd": {
+      "file": "run-payload-sleepd.bin (not committed; rebuilt by scripts/build_sleepd_payload.py)",
+      "bytes": 31594760,
+      "sha256": "89ac58cf0bd50201010f3aa9f2b0f0611a3702dd326c91f3d14b28131a9428e4",
+      "loader_return_after": 0,
+      "dsu_ramvar": false,
+      "audio_play": true,
+      "sleepd_stub": true
+    }
+  },
+  "stub_build_history": [
+    {
+      "attempt": 1,
+      "stub_sha256": "13a7daa5df2f05acfa7c241db29f34af58585b5dfddd9be1cd989e27cd9bdd68",
+      "ramdisk_sha256": "d2031b62bf1d1b9497bb51b89d4019276abd352b0a6b0f867d5af78eefe76f51",
+      "payload_sha256": "1c75b0297e3014cb27e47bcc20ba63b4c3ae7d22f9ccf0ff565f8d05f75a174a",
+      "failure": "dyld[37]: missing LC_UUID load command in /annibale/bin/sleepd-stub",
+      "fix": "removed -Wl,-no_uuid from the link so ld emits LC_UUID"
+    },
+    {
+      "attempt": 2,
+      "stub_sha256": "c3fed391e64bacac6a3d3010742b50c60f37176e8c4b3fc814c02f2ca43dc1b9",
+      "ramdisk_sha256": "5c379249d02d2570b1bbf007f27a59aed9bb6c607c1318e5735691adf5f93e39",
+      "payload_sha256": "1fb7204439ca1862cbb3452e15d6dd682e5245bee4e48c435dd1a99d55ace104",
+      "failure": "dyld[37]: Library not loaded: /usr/lib/libxpc.dylib ... not in dyld cache",
+      "fix": "iOS 26 has no /usr/lib/libxpc.dylib; XPC C API symbols are exported by /usr/lib/libSystem.B.dylib, so declare them in the libSystem tbd and link -lSystem only"
+    },
+    {
+      "attempt": 3,
+      "stub_sha256": "6f0e0b7e59f7f591d7fb6299c662ca792b897f0268b47732e2cd0bd6b8a1d991",
+      "ramdisk_sha256": "f86fcb94cd8149902a617636be0d5f5ea06726140006e917cf7ea81a5027585f",
+      "payload_sha256": "8272c1a2d54b1a42610fc0d6e78bb64255ae32963505f6869ec785473b1d8c57",
+      "result": "stub started and listened (logs below); main thread used pause() loop"
+    },
+    {
+      "attempt": 4,
+      "stub_sha256": "b58b154e7e312e158b4fdc5285b66dc7747894c5250a70f8ba97e6151a20bb8e",
+      "ramdisk_sha256": "e60df76b1947cfb3cc63aff9f8d401b5a12d4d80720701a1b1c452be54c4f311",
+      "payload_sha256": "89ac58cf0bd50201010f3aa9f2b0f0611a3702dd326c91f3d14b28131a9428e4",
+      "result": "final; replaced pause loop with dispatch_main() so the XPC event-handler blocks can run; same observed outcome as attempt 3"
+    }
+  ],
+  "runs": [
+    {
+      "label": "pre-stub monitor-20261215-172301",
+      "payload": "run-payload-combined.bin sha256 8e22d4a2a38dfd52813a86673cb8a8ef9b078639e4c42ce04d89a815a7ea9353",
+      "step_s": 10,
+      "left_loader_elapsed_s": 290,
+      "observation": "SpringBoard flooded HKSPSleepStore sleepd.sleepserver connection errors (1742 lines in final t0280 snapshot); rebooted to Android (bootloader,1797326952 = 17:29:12)."
+    },
+    {
+      "label": "monitor-20261215-173649",
+      "attempt": 1,
+      "step_s": 5,
+      "left_loader_elapsed_s": 265,
+      "observation": "stub failed to load (missing LC_UUID); sleepd.sleepserver lines 0 in final snapshot; reset to Android (bootloader,1797327760 = 17:42:40)."
+    },
+    {
+      "label": "monitor2-20261215-174356",
+      "attempt": 2,
+      "step_s": 3,
+      "left_loader_elapsed_s": 225,
+      "observation": "stub failed to load (libxpc.dylib missing); reset to Android (bootloader,1797328148 = 17:49:08)."
+    },
+    {
+      "label": "monitor3-20261215-174951",
+      "attempt": 3,
+      "step_s": 3,
+      "left_loader_elapsed_s": 186,
+      "observation": "stub started/listening (pid 37); sleepd.sleepserver lines 0; reset to Android (bootloader,1797328465 = 17:54:25)."
+    },
+    {
+      "label": "monitor4-20261215-180501",
+      "attempt": 4,
+      "step_s": 1,
+      "left_loader_elapsed_s": 251,
+      "observation": "stub started/listening (pid 37); sleepd.sleepserver lines 0; last snapshot t0250 (10:10:24.820) shows backlight->0, IdleTimer attention client failures and TouchEvents canceling 'locked' contacts, then device left loader; Android bootloader,1797329440 = 18:10:40."
+    }
+  ],
+  "observed_final_monitor4_snapshot_t0250": [
+    "sleepd-stub: starting, service com.apple.sleepd.sleepserver",
+    "sleepd-stub: listening",
+    "bootdiag: pid=37 name=sleepd-stub",
+    "SpringBoard sleepd.sleepserver lines: 0 (the only substring match is the stub's own start line)",
+    "2026-12-15 10:10:22.627247+0000 backboardd[33:798] [Backlight] Setting minimum brightness level: 0.000000 with fade duration 0.400000",
+    "2026-12-15 10:10:22.645673+0000 SpringBoard[28:893] [IdleTimer] attention client com.apple.SpringBoard.HomeGrabberView-6 cannot reset; error:Error Domain=NSPOSIXErrorDomain Code=57 \"Socket is not connected\"",
+    "2026-12-15 10:10:23.354738+0000 backboardd[33:799] [TouchEvents] canceling paths contacts: [pathIndex: 1; touchIdentifier: 16; touching; locked; destinations: ...]",
+    "2026-12-15 10:10:24.370394+0000 backboardd[33:887] [Backlight] Setting minimum brightness level: 0.000000 with fade duration 0.400000",
+    "last line 10:10:24.820665 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.",
+    "no panic / Panic / THE KERNEL HUNG / watchdog timeout lines; kernel heartbeat remained active until the log ended"
+  ],
+  "android_boot_reasons_observed": [
+    "bootloader,1797326047 (2026-12-15 17:14:07)",
+    "bootloader,1797326952 (17:29:12)",
+    "bootloader,1797327760 (17:42:40)",
+    "bootloader,1797328148 (17:49:08)",
+    "bootloader,1797328465 (17:54:25)",
+    "bootloader,1797329440 (18:10:40)"
+  ],
+  "conclusion": "The sleepd stub is working: it is launched by launchd, binds com.apple.sleepd.sleepserver, prints starting/listening, and eliminates SpringBoard's HKSPSleepStore sleepd.sleepserver error flood. However it does not prevent the automatic return to Android: temporary iOS runs still silently reset after roughly 3-5 minutes (left-loader at 186/225/251/265/290 s across runs; Android boot reason always 'bootloader'). In the 1 s log capture the reset consistently follows the idle display-off/lock path (backlight minimum 0.0, SpringBoard IdleTimer attention-client failures, backboardd TouchEvents contacts canceled as locked) with no panic or hung-kernel text. Next hypothesis to test: auto-lock/idle sleep path (disable auto-lock or hold a display/idle-sleep assertion).",
+  "limitations": [
+    "Only a minimal log tail was captured in the final seconds (device disappeared between 1 s polls); no NVRAM/panic log persistence (no darwin_nvram in DSU demand mode).",
+    "The stub returned an error reply for sleep requests; it does not implement real sleep state. No SpringBoard connection/request reached the stub handler (only starting/listening lines), which was sufficient to stop the lookup-error loop.",
+    "Full 1 s snapshots, ramdisk-sleepd.apfs and run-payload-sleepd.bin are kept on the build host/VM only; hashes above allow rebuild verification."
+  ]
+}

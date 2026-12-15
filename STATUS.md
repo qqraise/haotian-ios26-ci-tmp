@@ -1,4 +1,18 @@
-# 当前状态：2026-12-11 第26轮
+# 当前状态：2026-12-15 完整合并包留机 + 自动回 Android 排查
+
+**最新（18:10）**：合并包（CS35L43 音频 + 数据固化 + 120 Hz host-manual + 触控 + 电量 + 按键）可在 iOS 正常启动并留机，但设备约 3–5 分钟后自动重启回 Android B 槽。最新 `sleepd` XPC stub 试验（`haotian-port/sleepd-stub-20261215/`）确认：stub 已由 launchd 拉起并监听 `com.apple.sleepd.sleepserver`（`sleepd-stub: starting/listening`，pid 37），SpringBoard 的 sleepd 连接报错从单快照 1742 条降到 0；**但重启依旧**。1 秒轮询日志显示掉线前统一出现 `[Backlight] Setting minimum brightness level: 0.000000`、`[IdleTimer] attention client ... cannot reset`、`[TouchEvents] canceling paths ... locked`，随后约 1–10 秒静默复位，无 panic / `THE KERNEL HUNG` / watchdog 超时文本 → 下一步验证空闲自动锁屏/睡眠路径（禁用自动锁屏或持有 idle sleep 断言）。
+
+**已验证（临时启动，无刷写/改槽，Android B 槽每次恢复）**：
+
+- **完整合并包**：`haotian-port/combined-20261215/`（说明、脚本、脱敏日志）——内核 `kernel-audio-packed` SHA256 `e4e44789…`（CI run `49480344111` / commit `43ab9f0` + 本地 CS35L43 固件与校准）；启动载荷 `run-payload-combined.bin` SHA256 `8e22d4a2…`；加载器镜像 `haotian-port/persist-var/Mu-haotian-dsu-persist.img`（`dsu-persist-02`，SHA256 `f18ca580…`）。日志确认 T/B HALO ready/校准校验、`AUDIO_PLAY accepted`、`dual protected amplifiers playing`、PCM 周期完成、HAL 只读挂载、`artwork_probe` 四项 `verified=1`、`annibale: audio identity: iPhone16,2 / D84AP ready`、`PERSIST-MARKER = 4`、`HOST_MANUAL enabled`、`haotian-syna ready`、电量采样与按键上拉回读。
+- **sleepd stub 试验**：`haotian-port/sleepd-stub-20261215/`——最小 XPC stub（源码/构建脚本/job plist/verification/摘录日志）；最终 stub SHA256 `b58b154e…`、`ramdisk-sleepd.apfs` `e60df76b…`、`run-payload-sleepd.bin` `89ac58cf…`。失败尝试与修复记录：`-Wl,-no_uuid` 导致缺 `LC_UUID`；iOS 26 无 `/usr/lib/libxpc.dylib`（XPC 符号在 libSystem）；主循环改 `dispatch_main()`。
+- **用户数据目录固化**（沿用并已验证）：DSU `userdata_gsi`（2 GiB / 315 extents）→ 可写 `darwin_var` → APFS `/private/var`，启动计数 `/private/var/db/.haotian-persist-boots` 连续三次完整重启 `1 → 2 → 3`；说明见 [persist-var/README.md](haotian-port/persist-var/README.md)。
+- **自动回 Android 观察**：本轮多次运行（含 pre-stub 对照）kernel 启动后 186–290 s 离开 loader；Android `persist.sys.boot.reason.history` 最新条目全部为 `bootloader,...`（17:14:07 / 17:29:12 / 17:42:40 / 17:49:08 / 17:54:25 / 18:10:40）。不是 loader 超时、不是电量；怀疑 idle 锁屏/睡眠路径，尚待修复。
+- **未完成/未验证**：音频听感、设置页机型显示、实体按键/120 Hz 活动窗口交互仍需人工确认；`darwin_nvram` 不存在（NVRAM/panic log 不落盘）；真实 `darwin_var` 分区与长期稳定性（越过自动重启）未完成。
+
+---
+
+## 2026-12-11 第26轮
 
 已完成 XNU Synaptics S3910 驱动接入并通过iOS真实触控验收。物理手指操作可翻SpringBoard页面、打开设置并滚动，用户确认“正常了”；截图独立显示桌面和设置/关于本机。
 

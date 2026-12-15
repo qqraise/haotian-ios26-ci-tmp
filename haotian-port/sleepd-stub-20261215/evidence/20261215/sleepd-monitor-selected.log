@@ -1,0 +1,265 @@
+# sleepd-stub monitor selected excerpts, 2026-12-15
+# Temporary fastboot boot only; no flash, no slot change. Full 1s snapshots are not committed.
+
+## Before the stub: combined run monitor-20261215-172301 (no sleepd job in launchd cache)
+# t0280.log (09:28:53): 1742 SpringBoard HKSPSleepStore/sleepd.sleepserver lines in one snapshot
+2026-12-15 09:28:53.924099+0000 SpringBoard[28:623] [client] [HKSPSleepStore.SpringBoard.0x13ec34700] failed to connect: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.sleepd.sleepserver was invalidated: Connection init fa
+2026-12-15 09:28:53.924172+0000 SpringBoard[28:623] [client] [HKSPSleepStore.SpringBoard.0x13ec34700] failed to connect: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.sleepd.sleepserver was invalidated: Connection init fa
+
+## Attempt 1 stub (compiled with -Wl,-no_uuid): monitor-20261215-173649
+dyld[37]: missing LC_UUID load command in /annibale/bin/sleepd-stub
+dyld[37]: missing LC_UUID load command
+
+## Attempt 2 stub (linked against /usr/lib/libxpc.dylib): monitor2-20261215-174356
+dyld[37]: Library not loaded: /usr/lib/libxpc.dylib
+  Referenced from: <C88185A6-D178-354D-8666-CF8CF4585F77> /annibale/bin/sleepd-stub
+  Reason: tried: '/usr/lib/libxpc.dylib' (no such file), '/System/Cryptexes/OS/usr/lib/libxpc.dylib' (no such file), '/usr/lib/libxpc.dylib' (no such file, not in dyld cache)
+Failed to send exception EXC_CORPSE_NOTIFY. error code: 5 for pid 37
+
+## Attempt 3/4 stub (libSystem-only): monitor3-20261215-174951 and monitor4-20261215-180501
+sleepd-stub: starting, service com.apple.sleepd.sleepserver
+sleepd-stub: listening
+bootdiag: pid=37 name=sleepd-stub
+# In the final snapshot of monitor4-20261215-180501: SpringBoard sleepd.sleepserver errors = 0
+
+## Final window: monitor4-20261215-180501 t0250.log (1s polls; device left the loader at the next poll)
+# 239 timestamped lines from 10:10:22 onward: backlight->0, IdleTimer attention client failures, TouchEvents "locked", then log ends.
+2026-12-15 10:10:22.556414+0000 backboardd[33:887] [TouchEvents] contact 1 presence: touching
+2026-12-15 10:10:22.556479+0000 backboardd[33:887] [TouchEvents] Touch entered (insideExclusive) <BKSHitTestRegion: 0x1319f0b60; {{0, 0}, {440, 956}}; exclusive: {{0, 0}, {440, 956}}>
+2026-12-15 10:10:22.607984+0000 backboardd[33:786] [TouchEvents] contact 1 presence: none
+2026-12-15 10:10:22.608111+0000 backboardd[33:786] [TouchEvents] not removing destination (external): <BKTouchDestination: 0x12083b060; (touchStream|filterDetachedTouches); contextID: 0x1714C436; clientPort: 0x
+2026-12-15 10:10:22.626772+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:22.627247+0000 backboardd[33:798] [Backlight] Setting minimum brightness level: 0.000000 with fade duration 0.400000
+2026-12-15 10:10:22.627274+0000 backboardd[33:798] [Backlight] Set BrightnessSystem property:DisplayBrightnessFadePeriod to:0.4
+2026-12-15 10:10:22.627321+0000 backboardd[33:798] [Backlight] Set BrightnessSystem property:BrightnessMinPhysicalWithFade to:0
+2026-12-15 10:10:22.627358+0000 backboardd[33:798] [TouchEvents] soft cancel on display:<main>
+2026-12-15 10:10:22.628273+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.628353+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.628478+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.628539+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.628659+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.628720+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.628817+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.628861+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.629340+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.629390+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.629605+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.629651+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.629788+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.629839+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.629995+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.630036+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.630151+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.630180+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.630295+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.630335+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.630456+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.630499+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.634093+0000 SpringBoard[28:253] [Common] Live host view super view[(null)] not matching container view[<UIView: 0x14849b640; frame = (0 0; 440 956); clipsToBounds = YES; layer = <CALayer: 0x
+2026-12-15 10:10:22.635060+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.635119+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.636374+0000 SpringBoard[28:253] [Common] Live host view super view[(null)] not matching container view[<UIView: 0x14849b640; frame = (0 0; 440 956); clipsToBounds = YES; layer = <CALayer: 0x
+2026-12-15 10:10:22.637120+0000 SpringBoard[28:253] [Common] Live host view super view[(null)] not matching container view[<UIView: 0x14849b640; frame = (0 0; 440 956); clipsToBounds = YES; layer = <CALayer: 0x
+2026-12-15 10:10:22.637381+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:22.637411+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:22.637828+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.637878+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.638424+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.638464+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.640441+0000 backboardd[33:798] [EventDelivery] cycle detected between [28-B] -> [28-3]
+2026-12-15 10:10:22.640569+0000 backboardd[33:798] [EventDelivery] cycle detected between [28-B] -> [28-3]
+2026-12-15 10:10:22.641409+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.641457+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.641562+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.641604+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.641704+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.641750+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.641843+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.641883+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.642605+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.642648+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.643732+0000 SpringBoard[28:893] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.643771+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.645673+0000 SpringBoard[28:893] [IdleTimer] attention client com.apple.SpringBoard.HomeGrabberView-6 cannot reset; error:Error Domain=NSPOSIXErrorDomain Code=57 "Socket is not connected" Use
+2026-12-15 10:10:22.646141+0000 SpringBoard[28:893] [IdleTimer] attention client com.apple.SpringBoard.HomeGrabberView-6 cannot reset; error:Error Domain=NSPOSIXErrorDomain Code=57 "Socket is not connected" Use
+2026-12-15 10:10:22.646442+0000 SpringBoard[28:895] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.646492+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.646676+0000 SpringBoard[28:895] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.646722+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.651169+0000 SpringBoard[28:253] [Common] Live host view super view[(null)] not matching container view[<UIView: 0x14849b640; frame = (0 0; 440 956); clipsToBounds = YES; layer = <CALayer: 0x
+2026-12-15 10:10:22.652982+0000 SpringBoard[28:895] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.653025+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.655658+0000 SpringBoard[28:806] [default] No active persona/ system persona detected for system persona app
+2026-12-15 10:10:22.655679+0000 SpringBoard[28:806] [default] No active persona/ system persona detected for system persona app
+2026-12-15 10:10:22.658304+0000 backboardd[33:887] [EventDelivery] cycle detected between [28-B] -> [28-3]
+2026-12-15 10:10:22.658426+0000 backboardd[33:887] [EventDelivery] cycle detected between [28-B] -> [28-3]
+2026-12-15 10:10:22.667114+0000 SpringBoard[28:253] [SpringBoard] copyImageBlockSetImp:3046: p: IIO-ERROR: img: {1320 x 2868}  blockGeoRB: 5312   tempRB: 5280   unadjRB: 5312   subSample: 0
+2026-12-15 10:10:22.690077+0000 SpringBoard[28:253] [MC] Could not read data from path /private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles/Public
+2026-12-15 10:10:22.690198+0000 SpringBoard[28:253] [Common] CTServerConnection returned error: (2, 5). Destroying connection. (Callstack: (0x232d770ac 0x23258c3f8 0x2323aa154 0x2323a9e40 0x2323a748c 0x2323a867
+2026-12-15 10:10:22.693985+0000 SpringBoard[28:253] [MC] Could not read data from path /private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles/Public
+2026-12-15 10:10:22.694096+0000 SpringBoard[28:253] [Common] CTServerConnection returned error: (2, 5). Destroying connection. (Callstack: (0x232d770ac 0x23258c3f8 0x2323aa154 0x2323a9e40 0x2323a748c 0x2323a713
+2026-12-15 10:10:22.695445+0000 backboardd[33:798] [TouchEvents] new scene host settings: contextID:E12A2238 <sceneID:com.apple.Preferences-default> unspecified -> foreground
+2026-12-15 10:10:22.696975+0000 SpringBoard[28:892] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:22.697052+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:22.748712+0000 SpringBoard[28:253] [Common] Live host view super view[<SBCrossfadeView: 0x17e0179c0; frame = (0 0; 440 956); clipsToBounds = YES; layer = <CALayer: 0x1124d1da0>>] not matching c
+2026-12-15 10:10:22.751460+0000 backboardd[33:798] [EventDelivery] cycle detected between [28-B] -> [28-3]
+2026-12-15 10:10:22.751657+0000 backboardd[33:798] [EventDelivery] cycle detected between [28-B] -> [28-3]
+2026-12-15 10:10:23.101125+0000 backboardd[33:798] [TouchDeliveryPolicy] TDPS server received policy invalidation <share; hostContextID: 0x55FE3EC7; childContextID: 0xB01F88C1>
+2026-12-15 10:10:23.103788+0000 backboardd[33:798] [TouchDeliveryPolicy] TDPS server received policy invalidation <share; hostContextID: 0x55FE3EC7; childContextID: 0xD161759E>
+2026-12-15 10:10:23.104679+0000 SpringBoard[28:610] [XPCClient] The connection invalidated: Connection invalid.
+2026-12-15 10:10:23.105611+0000 SpringBoard[28:892] [BiomeStorage] Data type not yet set for stream blendingUIHomeScreen, please switch to APIs that take eventDataClass as a parameter.
+2026-12-15 10:10:23.105687+0000 SpringBoard[28:892] [BiomeGeneral] Event class 'ATXUIEvent' missing from NSKeyedUnarchiver allowedClasses
+2026-12-15 10:10:23.106059+0000 SpringBoard[28:892] [BiomeStorage] Data type not yet set for stream blendingUIHomeScreen, please switch to APIs that take eventDataClass as a parameter.
+2026-12-15 10:10:23.106100+0000 SpringBoard[28:892] [BiomeGeneral] Event class 'ATXUIEvent' missing from NSKeyedUnarchiver allowedClasses
+2026-12-15 10:10:23.106481+0000 SpringBoard[28:892] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.106564+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.106690+0000 SpringBoard[28:892] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.106720+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.106826+0000 SpringBoard[28:892] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.106865+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.106950+0000 SpringBoard[28:892] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.106997+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.107130+0000 SpringBoard[28:892] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.107167+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.107251+0000 SpringBoard[28:892] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.107268+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.107355+0000 SpringBoard[28:892] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.107393+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.107471+0000 SpringBoard[28:892] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.107515+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.114022+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114083+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114107+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114129+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114151+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114181+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114201+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114222+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114253+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114283+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114306+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114325+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114344+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.114362+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.122530+0000 SpringBoard[28:253] [MC] Could not read data from path /private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles/Public
+2026-12-15 10:10:23.122646+0000 SpringBoard[28:253] [Common] CTServerConnection returned error: (2, 5). Destroying connection. (Callstack: (0x232d770ac 0x23258c3f8 0x2323aa154 0x2323a9e40 0x2323a748c 0x2323a867
+2026-12-15 10:10:23.147039+0000 backboardd[33:343] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.147094+0000 backboardd[33:343] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.186018+0000 SpringBoard[28:895] [IdleTimer] attention client com.apple.SpringBoard.HomeGrabberView-6 cannot reset; error:Error Domain=NSPOSIXErrorDomain Code=57 "Socket is not connected" Use
+2026-12-15 10:10:23.314957+0000 backboardd[33:786] [TouchEvents] contact 1 presence: touching
+2026-12-15 10:10:23.315006+0000 backboardd[33:786] [TouchEvents] Touch entered (insideExclusive) <BKSHitTestRegion: 0x1319f33a0; {{0, 0}, {440, 956}}; exclusive: {{0, 0}, {440, 956}}>
+2026-12-15 10:10:23.342150+0000 SpringBoard[28:892] [BiomeStorage] Data type not yet set for stream blendingUIHomeScreen, please switch to APIs that take eventDataClass as a parameter.
+2026-12-15 10:10:23.342236+0000 SpringBoard[28:892] [BiomeGeneral] Event class 'ATXUIEvent' missing from NSKeyedUnarchiver allowedClasses
+2026-12-15 10:10:23.348262+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348347+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348380+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348412+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348446+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348474+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348509+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348543+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348593+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348638+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348675+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348708+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348738+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.348769+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.354233+0000 SpringBoard[28:892] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.354326+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.354642+0000 backboardd[33:799] [TouchEvents] cancel clients due to system gesture stealing the touches
+2026-12-15 10:10:23.354738+0000 backboardd[33:799] [TouchEvents] canceling paths contacts: [pathIndex: 1; touchIdentifier: 16; touching; locked; destinations: ((hitTest); contextID: 0xE12A2238; clientPort: 0xA7
+2026-12-15 10:10:23.354799+0000 backboardd[33:799] [TouchEvents] not removing destination (external): <BKTouchDestination: 0x12d821770; (hitTest); contextID: 0xE12A2238; clientPort: 0xA77F; inheritedSceneHostSe
+2026-12-15 10:10:23.354827+0000 backboardd[33:799] [TouchEvents] not removing destination (external): <BKTouchDestination: 0x12d820240; (hitTest); contextID: 0xD339C2E3; clientPort: 0x6F07; externalReferences: 
+2026-12-15 10:10:23.354850+0000 backboardd[33:799] [TouchEvents] not removing destination (external): <BKTouchDestination: 0x12d823e40; (hitTest); contextID: 0x6C329685; clientPort: 0x6F07; externalReferences: 
+2026-12-15 10:10:23.358859+0000 SpringBoard[28:253] [Widgets] <SBHWidgetViewController:0x14b285500> Error waiting for non-placeholder content to appear: Widget was background
+2026-12-15 10:10:23.359008+0000 SpringBoard[28:253] [Widgets] <SBHWidgetViewController:0x14b284e00> Error waiting for non-placeholder content to appear: Widget was background
+2026-12-15 10:10:23.394392+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:23.394450+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:23.397000+0000 backboardd[33:343] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.397084+0000 backboardd[33:343] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.397119+0000 backboardd[33:343] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:23.397138+0000 backboardd[33:343] [Motion] [FastPath] Failed to open because of null service ref
+2026-12-15 10:10:23.418138+0000 SpringBoard[28:253] [SpringBoard] copyImageBlockSetImp:3046: p: IIO-ERROR: img: {923 x 2007}  blockGeoRB: 3712   tempRB: 3696   unadjRB: 3712   subSample: 0
+2026-12-15 10:10:23.429023+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.Music
+2026-12-15 10:10:23.430675+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.mobileslideshow
+2026-12-15 10:10:23.444798+0000 SpringBoard[28:253] [SpringBoard] copyImageBlockSetImp:3046: p: IIO-ERROR: img: {923 x 2007}  blockGeoRB: 3712   tempRB: 3696   unadjRB: 3712   subSample: 0
+2026-12-15 10:10:23.486752+0000 backboardd[33:799] [TouchEvents] contact 1 presence: none
+2026-12-15 10:10:23.486867+0000 backboardd[33:799] [TouchEvents] not removing destination (external): <BKTouchDestination: 0x12083b060; (touchStream|filterDetachedTouches); contextID: 0x1714C436; clientPort: 0x
+2026-12-15 10:10:23.495595+0000 SpringBoard[28:889] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.495698+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.495852+0000 SpringBoard[28:889] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.495963+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.496108+0000 SpringBoard[28:889] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.496172+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.496311+0000 SpringBoard[28:889] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:23.496366+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:23.506289+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:23.506359+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:23.506718+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:23.506738+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:23.516013+0000 backboardd[33:798] [TouchEvents] new scene host settings: contextID:E12A2238 <sceneID:com.apple.Preferences-default> foreground -> inactive
+2026-12-15 10:10:23.522561+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:23.522750+0000 SpringBoard[28:253] [Common] No ContinuousUserLaunchEventTime
+2026-12-15 10:10:23.702302+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.mobileslideshow
+2026-12-15 10:10:23.704756+0000 SpringBoard[28:253] [MC] Could not read data from path /private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles/Public
+2026-12-15 10:10:23.704902+0000 SpringBoard[28:253] [Common] CTServerConnection returned error: (2, 5). Destroying connection. (Callstack: (0x232d770ac 0x23258c3f8 0x2323aa154 0x2323a9e40 0x2323a748c 0x2323a867
+2026-12-15 10:10:23.707348+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.Music
+2026-12-15 10:10:23.965266+0000 SpringBoard[28:610] [IdleTimer] attention client com.apple.SpringBoard.HomeGrabberView-6 cannot reset; error:Error Domain=NSPOSIXErrorDomain Code=57 "Socket is not connected" Use
+2026-12-15 10:10:24.321172+0000 backboardd[33:886] [TouchEvents] contact 1 presence: touching
+2026-12-15 10:10:24.321248+0000 backboardd[33:886] [TouchEvents] Touch entered (insideExclusive) <BKSHitTestRegion: 0x1319f2ca0; {{0, 0}, {440, 956}}; exclusive: {{0, 0}, {440, 956}}>
+2026-12-15 10:10:24.354160+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.Music
+2026-12-15 10:10:24.355846+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.mobileslideshow
+2026-12-15 10:10:24.358409+0000 SpringBoard[28:610] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:24.358509+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:24.358629+0000 SpringBoard[28:610] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:24.358704+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:24.358848+0000 SpringBoard[28:610] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:24.358891+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:24.358985+0000 SpringBoard[28:610] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:24.359023+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:24.361534+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:24.361705+0000 SpringBoard[28:253] [Common] No ContinuousUserLaunchEventTime
+2026-12-15 10:10:24.362036+0000 backboardd[33:799] [Backlight] Setting minimum brightness level: 0.000000 with fade duration 0.400000
+2026-12-15 10:10:24.362068+0000 backboardd[33:799] [Backlight] Set BrightnessSystem property:DisplayBrightnessFadePeriod to:0.4
+2026-12-15 10:10:24.362117+0000 backboardd[33:799] [Backlight] Set BrightnessSystem property:BrightnessMinPhysicalWithFade to:0
+2026-12-15 10:10:24.367366+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.Music
+2026-12-15 10:10:24.369538+0000 SpringBoard[28:253] [IconStyle] [_postersStyleStateDidChange] still nil; bailing
+2026-12-15 10:10:24.369685+0000 SpringBoard[28:253] [Common] No ContinuousUserLaunchEventTime
+2026-12-15 10:10:24.370394+0000 backboardd[33:887] [Backlight] Setting minimum brightness level: 0.000000 with fade duration 0.400000
+2026-12-15 10:10:24.370420+0000 backboardd[33:887] [Backlight] Set BrightnessSystem property:DisplayBrightnessFadePeriod to:0.4
+2026-12-15 10:10:24.370451+0000 backboardd[33:887] [Backlight] Set BrightnessSystem property:BrightnessMinPhysicalWithFade to:0
+2026-12-15 10:10:24.371522+0000 SpringBoard[28:895] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:24.371596+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:24.371726+0000 SpringBoard[28:895] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:24.371771+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:24.371873+0000 SpringBoard[28:895] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:24.371913+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:24.372008+0000 SpringBoard[28:895] [framework] connection to com.apple.appprotectiond.read invalidated
+2026-12-15 10:10:24.372055+0000 SpringBoard[28:253] [framework] ServerBackedClientPolicyStore could not refresh state: Error Domain=NSCocoaErrorDomain Code=4099 "The connection to service named com.apple.apppro
+2026-12-15 10:10:24.378557+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.mobileslideshow
+2026-12-15 10:10:24.387107+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.mobileslideshow
+2026-12-15 10:10:24.388033+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.Music
+2026-12-15 10:10:24.407230+0000 SpringBoard[28:893] [hcln]         AVHapticClient.mm:1246  -[AVHapticClient getSyncDelegateForMethod:errorHandler:]_block_invoke: ERROR: Sync XPC call for 'setupConnectionWithOpt
+2026-12-15 10:10:24.415473+0000 backboardd[33:799] [TouchEvents] contact 1 presence: none
+2026-12-15 10:10:24.415594+0000 backboardd[33:799] [TouchEvents] not removing destination (external): <BKTouchDestination: 0x12083b060; (touchStream|filterDetachedTouches); contextID: 0x1714C436; clientPort: 0x
+2026-12-15 10:10:24.417228+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.Music
+2026-12-15 10:10:24.418242+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.mobileslideshow
+2026-12-15 10:10:24.519857+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.Music
+2026-12-15 10:10:24.520654+0000 SpringBoard[28:253] [Capture] Snapshot generation resulted in an error with code: 9 for app bundleID: com.apple.mobileslideshow
+2026-12-15 10:10:24.706131+0000 SpringBoard[28:253] [MC] Could not read data from path /private/var/containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles/Public
+2026-12-15 10:10:24.706239+0000 SpringBoard[28:253] [Common] CTServerConnection returned error: (2, 5). Destroying connection. (Callstack: (0x232d770ac 0x23258c3f8 0x2323aa154 0x2323a9e40 0x2323a748c 0x2323e924
+2026-12-15 10:10:24.707235+0000 SpringBoard[28:253] [Common] background CTServerConnection returned error: (2, 5) in void _updateLocale(SBTelephonyManager *__strong, CTError (^__strong)(CTServerConnectionRef, C
+2026-12-15 10:10:24.820068+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820140+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820214+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820259+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820330+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820372+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820407+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820444+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820487+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820525+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820567+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820597+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820627+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.
+2026-12-15 10:10:24.820665+0000 SpringBoard[28:525] [Motion] [CLIoHidInterface] Could not set all properties after too many retries. Giving up.

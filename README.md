@@ -5,11 +5,23 @@
 本仓库是**交接仓库**：文档、自研驱动源码、构建与上机工具、各版镜像全在这里，目标是**换个人也能在一天内把链路跑起来**。
 真正的代码树（UEFI、xnu、userland）不在这里，它们分别在虚拟机与 GitHub 上，见 [SETUP.md](SETUP.md)。
 
-> 最后更新：2026-12-11 第26轮实机验收 ｜ 当前进度与阻塞点见 **[STATUS.md](STATUS.md)**
+> 最后更新：2026-12-15 完整合并包留机 + 自动回 Android 排查（sleepd stub 试验） ｜ 当前进度与阻塞点见 **[STATUS.md](STATUS.md)**
 
 ---
 
-## 当前进度：iOS桌面与物理触控已实机通过
+## 2026-12-15 当前进度
+
+- **用户数据目录固化已验证**：DSU `userdata_gsi`（2 GiB）经加载器暴露为可写 `darwin_var`，helper init 将 APFS 数据卷挂到 `/private/var`；连续 3 次完整重启启动计数 `1 → 2 → 3`（不再使用 `dsu_ramvar=1`）。详见 **[persist-var/README.md](haotian-port/persist-var/README.md)**。
+- **完整合并包已实机启动并留机**：本地 CS35L43 固件 + 工厂校准打入内核，同一启动内启用音频播放、持久化 `/private/var`、120 Hz host-manual 呈现、Synaptics 触控、只读电量采样与电源/音量键（含音量加 GPIO6 上拉）。日志确认 `dual protected amplifiers playing`、PCM 周期完成、`artwork_probe verified=1`、音频身份 `iPhone16,2/D84AP`、`PERSIST-MARKER=4`。说明、脚本与日志摘录见 **[combined-20261215/README.md](haotian-port/combined-20261215/README.md)**；加载器/启动镜像为 `haotian-port/persist-var/Mu-haotian-dsu-persist.img`（`dsu-persist-02`，新增只读 `oem partread`）。
+- **留机后自动回 Android 的排查（未解决）**：连续带日志监控确认，临时启动的 iOS 运行约 3–5 分钟后会静默重启回 Android B 槽（Android `persist.sys.boot.reason.history` 最新始终为 `bootloader,...`）。已排除 loader 超时（`loader_return_after=0` 不设时限）与电池/接触问题；`sleepd` XPC stub 已放入 ramdisk 并验证工作（`sleepd-stub: starting/listening`，SpringBoard 的 `sleepd.sleepserver` 报错归零），但重启依旧。1 秒轮询抓到的最后日志显示：背光降到 0（`[Backlight] Setting minimum brightness level: 0.000000`）+ `[IdleTimer]` + `[TouchEvents] canceling paths ... locked` 之后立即掉线，无 panic/HUNG 输出。根因怀疑指向空闲自动锁屏/睡眠路径；源码、脚本、失败经验与摘录日志见 **[sleepd-stub-20261215/README.md](haotian-port/sleepd-stub-20261215/README.md)**。
+- **边界**：仍是 `fastboot boot` 临时启动（无刷写、不改槽，实验后重启即回 Android B 槽）；`darwin_nvram` 尚不存在（NVRAM/panic log 不落盘）；2 GiB `userdata_gsi` 数据卷是过渡方案，最终 `darwin_var` 分区仍需用户确认与备份；音频实际听感、按键交互与 120 Hz 活动窗口帧率仍需人工确认。
+- 各分支进展：120 Hz 修复见 [display-host-manual/RESULTS-20261214.md](haotian-port/display-host-manual/RESULTS-20261214.md)，音频候选/证据见 [audio/STATUS.md](haotian-port/audio/STATUS.md) 与 [audio/evidence/20261215/README.md](haotian-port/audio/evidence/20261215/README.md)。
+
+下面保留 12 月 11 日第 26 轮及更早的接手资料。
+
+---
+
+## 2026-12-11 第26轮：iOS桌面与物理触控已实机通过
 
 第26轮通过 Synaptics S3910 内核驱动，在小米15 Pro上真实点按/滑动操作 SpringBoard 和设置，用户已确认正常。系统盘采用**只读DSU demand按需读取**，RAM var临时；不再全量预加载约11GB系统镜像。当前仍是 `fastboot boot` 临时测试，600秒自动返回loader。
 

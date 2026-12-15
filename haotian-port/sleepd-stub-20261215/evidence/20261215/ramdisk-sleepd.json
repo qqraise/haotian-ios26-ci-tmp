@@ -1,0 +1,34 @@
+{
+  "ramdisk": "/home/tomid/haotian-tests/20261215-sleepd/ramdisk-sleepd.apfs",
+  "bytes": 6434816,
+  "sha256": "e60df76b1947cfb3cc63aff9f8d401b5a12d4d80720701a1b1c452be54c4f311",
+  "source_ramdisk_sha256": "b82c4d1b4f4f863f8744c1990a078b0e925abfec1836a3b81d0cd7fa32ab6a7b",
+  "stub_sha256": "b58b154e7e312e158b4fdc5285b66dc7747894c5250a70f8ba97e6151a20bb8e",
+  "stub_bytes": 68320,
+  "job_sha256": "c5f693e022cf730381cb6c4806fc621a179751724b822792d11d1e83329bb2a6",
+  "job": {
+    "Label": "com.apple.sleepd",
+    "ProgramArguments": [
+      "/annibale/bin/sleepd-stub"
+    ],
+    "UserName": "mobile",
+    "MachServices": {
+      "com.apple.sleepd.sleepserver": true,
+      "com.apple.private.alloy.sleep.classd-idswake": true
+    },
+    "RunAtLoad": true,
+    "EnableTransactions": true,
+    "StandardOutPath": "/dev/console",
+    "StandardErrorPath": "/dev/console"
+  },
+  "checks": {
+    "stub_matches": true,
+    "job_plist_matches": true,
+    "cache_has_sleepd": true,
+    "persistence_init_present": true,
+    "audio_hal_mount_present": true,
+    "audio_identity_present": true,
+    "audiomxd_job_present": true,
+    "artwork_probe_present": true
+  }
+}
