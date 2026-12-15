@@ -1,0 +1,17 @@
+{
+  "candidate": "model-dsp-v6-manual",
+  "settings_display_string": "iPhone 15 Pro Max",
+  "preferences_injection_configured": true,
+  "settings_page_visually_verified": false,
+  "va_initialization_success": true,
+  "speaker_route_verified": true,
+  "audioqueue_start_success": true,
+  "acoustic_id": 8023,
+  "microphone_recording": false,
+  "physical_hearing_verified": false,
+  "control_center_manually_verified": false,
+  "temporary_boot": true,
+  "test_window_seconds": 600,
+  "flashed_partitions": false,
+  "evidence": "boot-test/audio-fix-20261214/device-model-dsp-v6-manual/050.log"
+}

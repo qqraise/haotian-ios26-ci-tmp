@@ -1,0 +1,143 @@
+# Selected audio diagnostics; line numbers refer to the local source log.
+# Unrelated OS/app messages, register dumps and device identifiers are omitted.
+# Source SHA256: 1b77db1ac49f4b62fd4b4a02c6e5c04d23474bbe094501483952d80ac05af076
+152: haudio: validated local bundle; full PM readback=0
+169: haudio: T CS35L43 identity=0x35a42/0xa1; loading protection firmware
+509: haudio: T HALO checkpoint before start irq3=0x190000 core=0x80 transport=1
+510: haudio: T HALO checkpoint after start irq3=0x190000 core=0x81 transport=1
+513: haudio: T HALO checkpoint after tuning irq3=0x190000 core=0x81 transport=1
+514: haudio: T HALO checkpoint after serial clock irq3=0x190000 core=0x81 transport=1
+515: haudio: T HALO ready, calibration verified; TDM slot 0, output muted
+516: haudio: B CS35L43 identity=0x35a42/0xa1; loading protection firmware
+633: haudio: B HALO checkpoint before start irq3=0x190000 core=0x80 transport=1
+634: haudio: B HALO checkpoint after start irq3=0x190000 core=0x81 transport=1
+637: haudio: B HALO checkpoint after tuning irq3=0x190000 core=0x81 transport=1
+640: haudio: B HALO checkpoint after serial clock irq3=0x190000 core=0x81 transport=1
+641: haudio: B HALO ready, calibration verified; TDM slot 1, output muted
+642: daudio: initializing haotian protected secondary TDM playback...
+643: daudio: stream 0x1001 configured for SMMU bypass: slot 7, context bank 82
+644: daudio: stream 0x1081 configured for SMMU bypass: slot 8, context bank 82
+645: daudio: stream 0x1061 configured for SMMU bypass: slot 9, context bank 82
+646: daudio: 64 KiB contiguous DMA buffer ready at PA 0xcf66f000 (DSP 0x1cf66f000)
+647: daudio: I2S1 TLMM pins GPIO121-124 configured for secondary MI2S (func 1)
+648: annibale-audio: sound goes to annibale-reach
+649: daudio: ADSP AudioReach initialization completed
+650: daudio: feeder thread running, waiting for LPASS ADdmic:SP G initPR ialichannzing LePl...
+656: daudio: APM command 'GET_SPF_STATE' (len 24, token 101) -> ok 1 rsp 0x2001007 first 0x1 second 0xffffffff
+657: daudio: APM command 'MEM_MAP' (len 44, token 102) -> ok 1 rsp 0x2001001 first 0xb0b83f18 second 0
+658: daudio: OP_MEM_MAP_DONE: dsp_address=0x1cf66f000 size=0x10000 map_handle=0xb0b83f18
+659: daudio: APM command 'OPEN SG_SPEAKER (0x4005)' (len 296, token 103) -> ok 1 rsp 0x2001005 first 0x1001000 second 0
+660: daudio: APM command 'SET_CFG HAOTIAN TDM SINK' (len 200, token 104) -> ok 1 rsp 0x2001005 first 0x1001006 second 0
+669: daudio: APM command 'Oadreno8: 1: bin 232: the 3D core has 14 speeds, to 1100000000 Hz; levels 0x32..0x1c0
+678: daudio: APM command 'SET_CFG WR_SHMEM PCM input' (len 88, token 106) -> ok 1 rsp 0x2001005 first 0x1001006 second 0
+724: daudio: APM command 'SEadreno8: 1: apps-rsc-drv2 tcs wait (0x16521f80) = 0
+791: daudio: APM command 'PREPARE SG_SPEAKER' (len 64, token 108) -> ok 1 rsp 0x2001005 first 0x1001001 second 0
+792: daudio: APM command 'START SG_SPEAKER' (len 64, token 109) -> ok 1 rsp 0x2001005 first 0x1001002 second 0
+793: daudio: APM command 'PREPARE SG_PLAY' (len 64, token 110) -> ok 1 rsp 0x2001005 first 0x1001001 second 0
+794: daudio: APM command 'START SG_PLAY' (len 64, token 111) -> ok 1 rsp 0x2001005 first 0x1001002 second 0
+1025: haudio: T power preflight irq1=0x40000000 irq3=0x190000 transport=1
+1092: daudio: PCM periods: slot 0 sent 4 done 1
+1407: haudio: T AUDIO_PLAY state=0x2 transport=1 accepted=1
+1498: haudio: B power preflight irq1=0x40000000 irq3=0x190000 transport=1
+1504: haudio: B AUDIO_PLAY state=0x2 transport=1 accepted=1
+1509: haudio: dual protected amplifiers playing
+1613: haudio: dual protected amplifiers standby
+1614: daudio: AudioReach graphs SG_PLAY (0x4001) & SG_SPEAKER (0x4005) initialized and started
+1877: annibale: audio identity: constructor entered
+1878: annibale: audio config: donor AcousticID 8023 enabled
+1879: annibale: audio identity: iPhone16,2 / D84AP / MG 0xaf4ede83 ready
+1880: mg_test: ProductType = <CFString 0x1013d7f70 [0x20d2d4d00]>{contents = "iPhone16,2"}
+1881: mg_test: HWModelStr = D84AP
+1882: mg_test: marketing-name = <CFString 0x1013d80d0 [0x20d2d4d00]>{contents = "iPhone 15 Pro Max"}
+1883: mg_test: AcousticID = <CFNumber 0xa394c852812a9d2d [0x20d2d4d00]>{value = +8023, type = kCFNumberSInt32Type}
+1884: mg_test: MGGetProductType() = 0xaf4ede83
+1887: sound_test: pid=45 start_us=69450456
+1888: sound_test: phase=wait event=begin us=69450469 status=0
+2039: annibale: audio identity: constructor entered
+2040: annibale: audio config: donor AcousticID 8023 enabled
+2041: annibale: audio identity: iPhone16,2 / D84AP / MG 0xaf4ede83 ready
+2183: annibale: audio: the speaker is with the HAL (/dev/annibale-audio: open)
+2184: annibale-audio: the volume: 0.000 dB under the loudest
+2185: annibale: audio: the volume is 1.000: 0.0 dB under the loudest
+2186: annibale: audio: asked of object 1 (-) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2187: annibale: audio: asked of object 3 (Speaker) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2188: annibale: audio: asked of object 4 (Speaker) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2189: annibale: audio: asked of object 11 (-) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2190: annibale: audio: asked of object 2 (Speaker) what it does not have: 'siso' (0x7369736f), scope 'glob', element 0
+2191: annibale: audio: asked of object 2 (Speaker) what it does not have: 'clok' (0x636c6f6b), scope 'glob', element 0
+2192: annibale: audio: asked of object 2 (Speaker) what it does not have: 'cstb' (0x63737462), scope 'glob', element 0
+2193: annibale: audio: asked of object 4 (Speaker) what it does not have: 'taps' (0x74617073), scope 'glob', element 0
+2194: annibale: audio: asked of object 2 (Speaker) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2195: annibale: audio: asked of object 2 (Speaker) what it does not have: 'accs' (0x61636373), scope 'glob', element 0
+2196: annibale: audio: asked of object 2 (Speaker) what it does not have: 'exsm' (0x6578736d), scope 'glob', element 0
+2197: annibale: audio: asked of object 6 (Hawking) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2198: annibale: audio: asked of object 5 (Hawking) what it does not have: 'siso' (0x7369736f), scope 'glob', element 0
+2199: annibale: audio: asked of object 5 (Hawking) what it does not have: 'clok' (0x636c6f6b), scope 'glob', element 0
+2200: annibale: audio: asked of object 5 (Hawking) what it does not have: 'cstb' (0x63737462), scope 'glob', element 0
+2201: annibale: audio: asked of object 6 (Hawking) what it does not have: 'taps' (0x74617073), scope 'glob', element 0
+2202: annibale: audio: asked of object 5 (Hawking) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2203: annibale: audio: asked of object 5 (Hawking) what it does not have: 'accs' (0x61636373), scope 'glob', element 0
+2204: annibale: audio: asked of object 5 (Hawking) what it does not have: 'exsm' (0x6578736d), scope 'glob', element 0
+2205: annibale: audio: asked of object 8 (Actuator) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2206: annibale: audio: asked of object 7 (Actuator) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2207: annibale: audio: asked of object 10 (Codec) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2208: annibale: audio: asked of object 12 (-) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2209: annibale: audio: asked of object 9 (Codec) what it does not have: 'siso' (0x7369736f), scope 'glob', element 0
+2210: annibale: audio: asked of object 9 (Codec) what it does not have: 'clok' (0x636c6f6b), scope 'glob', element 0
+2211: annibale: audio: asked of object 9 (Codec) what it does not have: 'cstb' (0x63737462), scope 'glob', element 0
+2212: annibale: audio: asked of object 10 (Codec) what it does not have: 'taps' (0x74617073), scope 'glob', element 0
+2213: annibale: audio: asked of object 9 (Codec) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2214: annibale: audio: asked of object 9 (Codec) what it does not have: 'accs' (0x61636373), scope 'glob', element 0
+2215: annibale: audio: asked of object 9 (Codec) what it does not have: 'exsm' (0x6578736d), scope 'glob', element 0
+2216: annibale: audio: asked of object 1 (-) what it does not have: 'clk#' (0x636c6b23), scope 'glob', element 0
+2217: annibale: audio: asked of object 2 (Speaker) what it does not have: 'drte' (0x64727465), scope 'glob', element 0
+2218: annibale: audio: asked of object 2 (Speaker) what it does not have: 'auto' (0x6175746f), scope 'glob', element 0
+2219: annibale: audio: asked of object 5 (Hawking) what it does not have: 'drte' (0x64727465), scope 'glob', element 0
+2220: annibale: audio: asked of object 5 (Hawking) what it does not have: 'auto' (0x6175746f), scope 'glob', element 0
+2221: annibale: audio: asked of object 9 (Codec) what it does not have: 'drte' (0x64727465), scope 'glob', element 0
+2222: annibale: audio: asked of object 9 (Codec) what it does not have: 'auto' (0x6175746f), scope 'glob', element 0
+2515: annibale: audio config: missing audio node bridged to product entry
+2517: annibale: audio config: missing audio node bridged to product entry
+3743: [... the log between the first 256 KB and the last 1 MB was dropped ...]
+7229: --- loader_return_after expired ---
+7260: [   87.567518]: daudio: PCM periods: slot 1 sent 151 done 150
+7309: [   88.603959]: annibale-audio: 2.75 s written at 48020 frames a second, 0.64 s of it sound, peak 7% of full scale
+7317: [   88.778228]: daudio: PCM periods: slot 3 sent 201 done 200
+7360: [   90.111664]: daudio: PCM periods: slot 5 sent 251 done 250
+7369: [   91.125308]: daudio: PCM drained: sent 290 done 290 backlog 0 inflight 0 completion_error 0
+7370: [   91.210010]: haudio: dual protected amplifiers standby
+8050: [  110.312582]: haudio: T power preflight irq1=0x40018000 irq3=0x190720 transport=1
+8051: [  110.341010]: haudio: T AUDIO_PLAY state=0x2 transport=1 accepted=1
+8052: [  110.359890]: haudio: B power preflight irq1=0x40018000 irq3=0x190720 transport=1
+8053: [  110.389623]: haudio: B AUDIO_PLAY state=0x2 transport=1 accepted=1
+8054: [  110.406196]: haudio: dual protected amplifiers playing
+8055: [  110.406209]: daudio: damp: smart amplifier powered on
+8056: [  110.524855]: daudio: PCM periods: slot 7 sent 303 done 300
+8060: [  111.525015]: daudio: PCM periods: slot 1 sent 353 done 350
+8064: [  112.525316]: daudio: PCM periods: slot 3 sent 403 done 400
+8066: [  113.525294]: daudio: PCM periods: slot 5 sent 451 done 450
+8097: [  114.524422]: daudio: PCM periods: slot 7 sent 502 done 500
+8150: [  115.524264]: daudio: PCM periods: slot 1 sent 550 done 550
+8245: [  116.285425]: annibale-audio: 5.14 s written at 48013 frames a second, 0.85 s of it sound, peak 9% of full scale
+8248: [  116.798290]: daudio: PCM periods: slot 3 sent 601 done 600
+8253: [  118.082282]: daudio: PCM periods: slot 5 sent 651 done 650
+8260: [  119.094320]: daudio: PCM drained: sent 689 done 689 backlog 0 inflight 0 completion_error 0
+8261: [  119.189678]: haudio: dual protected amplifiers standby
+8302: [  129.874930]: haudio: T power preflight irq1=0x40018000 irq3=0x190720 transport=1
+8303: [  129.904226]: haudio: T AUDIO_PLAY state=0x2 transport=1 accepted=1
+8304: [  129.924501]: haudio: B power preflight irq1=0x40018000 irq3=0x190720 transport=1
+8305: [  129.953783]: haudio: B AUDIO_PLAY state=0x2 transport=1 accepted=1
+8306: [  129.968859]: haudio: dual protected amplifiers playing
+8307: [  129.968872]: daudio: damp: smart amplifier powered on
+8308: [  130.066245]: daudio: PCM periods: slot 7 sent 703 done 700
+8309: [  131.066926]: daudio: PCM periods: slot 1 sent 753 done 750
+8310: [  132.066520]: daudio: PCM periods: slot 3 sent 803 done 800
+8311: [  133.066423]: daudio: PCM periods: slot 5 sent 852 done 850
+8312: [  134.067227]: daudio: PCM periods: slot 7 sent 903 done 900
+8322: [  135.066457]: daudio: PCM periods: slot 1 sent 953 done 950
+8323: [  136.066272]: daudio: PCM periods: slot 3 sent 1003 done 1000
+8326: [  137.232170]: daudio: PCM periods: slot 5 sent 1051 done 1050
+8327: [  137.811174]: annibale-audio: 6.63 s written at 48013 frames a second, 3.60 s of it sound, peak 30% of full scale
+8328: [  138.508190]: daudio: PCM periods: slot 7 sent 1101 done 1100
+8329: [  139.132264]: daudio: PCM drained: sent 1125 done 1125 backlog 0 inflight 0 completion_error 0
+8330: [  139.223014]: haudio: dual protected amplifiers standby

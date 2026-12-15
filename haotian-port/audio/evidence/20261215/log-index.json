@@ -1,0 +1,38 @@
+[
+  {
+    "local_source": "device-model-dsp-v5/050.log",
+    "source_sha256": "599a8b78c10c3a8ccbe477c31778572787453520df494c19d81bebac271d765d",
+    "published": "device-model-dsp-v5--050.audio.log",
+    "selected_lines": 188
+  },
+  {
+    "local_source": "device-model-dsp-v5/kernel-full.log",
+    "source_sha256": "1b77db1ac49f4b62fd4b4a02c6e5c04d23474bbe094501483952d80ac05af076",
+    "published": "device-model-dsp-v5--kernel-full.audio.log",
+    "selected_lines": 140
+  },
+  {
+    "local_source": "device-model-dsp-v6-manual/050.log",
+    "source_sha256": "44945ad1b450d7ea14c53310f5c8a0f9617b14ed68716ea9862d6be84ec55309",
+    "published": "device-model-dsp-v6-manual--050.audio.log",
+    "selected_lines": 188
+  },
+  {
+    "local_source": "device-model-dsp-v6-manual/kernel-full.log",
+    "source_sha256": "1aa1595cde0aff355085d9796213e951c385bbc5f156e3b24955ee2ddae2f9a0",
+    "published": "device-model-dsp-v6-manual--kernel-full.audio.log",
+    "selected_lines": 99
+  },
+  {
+    "local_source": "device-artwork-silent-v8-retry-bootloader/050.log",
+    "source_sha256": "cb22cf77a7653da1262fec1a22c3b0bc3b0e8aaf243f5f9d05699f5dff0c27ea",
+    "published": "device-artwork-silent-v8-retry-bootloader--050.audio.log",
+    "selected_lines": 125
+  },
+  {
+    "local_source": "device-artwork-silent-v8-retry-bootloader/kernel-full.log",
+    "source_sha256": "423f52733b15583a53a56749fd32b5a539560ddea4c598742f4c978765ae7240",
+    "published": "device-artwork-silent-v8-retry-bootloader--kernel-full.audio.log",
+    "selected_lines": 102
+  }
+]

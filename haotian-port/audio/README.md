@@ -161,7 +161,20 @@ completion error, and both amplifiers return to standby. Optional EDT properties
 still produce missing-data diagnostics, without preventing initialization or
 playback. Physical audibility and Control Center interaction need human review.
 
-Preferences is now included in the identity allowlist and marketing-name returns
-iPhone 15 Pro Max. Its existing sb26 injection remains. SpringBoard is left out
-of this added identity shim to retain its established feature choices. Probe
-answers verify the display string; the actual Settings page needs visual review.
+Preferences is included in the identity allowlist. User review confirmed that
+volume adjustment now works, but physical audio remains silent and Settings still
+shows iPhone X. A marketing-name answer alone did not fix that page.
+The new candidate patches ArtworkTraits (including its obfuscated question name)
+at ArtworkDeviceProductDescription through both individual and bulk query APIs.
+It copies the dictionaries and preserves every other artwork field. This path
+does not depend on constructor globals, so early UIKit queries are covered.
+`build_audio_identity.py --probe --output FILE` builds a local probe that checks
+the exact nested string through all four combinations of question name/API.
+Preferences retains its existing sb26 injection; SpringBoard is not added.
+
+`haotian_audio_diag=1` enables bounded read-only amplifier snapshots during
+protected playback and peak-only post-guard PCM diagnostics (no sample capture).
+Optional firmware control addresses are resolved by name from validated WMFW
+metadata and the live algorithm table. Diagnostics do not increase gain, disable
+protection, or change the serial format. Physical audibility remains unverified
+until an actual listening test passes.

@@ -1,0 +1,24 @@
+{
+  "run": "device-artwork-silent-v8-retry-bootloader",
+  "kernel_log_sha256": "423f52733b15583a53a56749fd32b5a539560ddea4c598742f4c978765ae7240",
+  "full_kernel_log_captured": true,
+  "va_init_status_0": true,
+  "artwork_description_direct_verified": true,
+  "independent_artwork_probe_completed": null,
+  "post_guard_diagnostic_observed": false,
+  "amp_playback_diagnostic_observed": false,
+  "physical_audibility_verified": false,
+  "android_recovered_after_script_timeout": true,
+  "android_identity": [
+    "1",
+    "haotian",
+    "_b"
+  ],
+  "next_payload": "artwork-v9-kernel-tone.bin",
+  "next_payload_sha256": "52acf844b2ff9e6d3bdc02edaec8986271f520e56c85d37860e77810c13ed7bb",
+  "partitions_flashed": false,
+  "va_init_evidence": "device-artwork-silent-v8-retry-bootloader/050.log",
+  "kernel_log_middle_dropped": true,
+  "automatic_test_completion": "unknown: middle of console log discarded",
+  "short_sound_test_last_observed_phase": "wait begin"
+}

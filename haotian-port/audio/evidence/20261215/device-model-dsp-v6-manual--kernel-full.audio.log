@@ -1,0 +1,102 @@
+# Selected audio diagnostics; line numbers refer to the local source log.
+# Unrelated OS/app messages, register dumps and device identifiers are omitted.
+# Source SHA256: 1aa1595cde0aff355085d9796213e951c385bbc5f156e3b24955ee2ddae2f9a0
+152: haudio: validated local bundle; full PM readback=0
+169: haudio: T CS35L43 identity=0x35a42/0xa1; loading protection firmware
+508: haudio: T HALO checkpoint before start irq3=0x190000 core=0x80 transport=1
+510: haudio: T HALO checkpoint after start irq3=0x190000 core=0x81 transport=1
+512: haudio: T HALO checkpoint after tuning irq3=0x190000 core=0x81 transport=1
+515: haudio: T HALO checkpoint after serial clock irq3=0x190000 core=0x81 transport=1
+516: haudio: T HALO ready, calibration verified; TDM slot 0, output muted
+517: haudio: B CS35L43 identity=0x35a42/0xa1; loading protection firmware
+634: haudio: B HALO checkpoint before start irq3=0x190000 core=0x80 transport=1
+635: haudio: B HALO checkpoint after start irq3=0x190000 core=0x81 transport=1
+638: haudio: B HALO checkpoint after tuning irq3=0x190000 core=0x81 transport=1
+639: haudio: B HALO checkpoint after serial clock irq3=0x190000 core=0x81 transport=1
+640: haudio: B HALO ready, calibration verified; TDM slot 1, output muted
+641: daudio: initializing haotian protected secondary TDM playback...
+642: daudio: stream 0x1001 configured for SMMU bypass: slot 7, context bank 82
+643: daudio: stream 0x1081 configured for SMMU bypass: slot 8, context bank 82
+644: daudio: stream 0x1061 configured for SMMU bypass: slot 9, context bank 82
+645: daudio: 64 KiB contiguous DMA buffer ready at PA 0xcf66f000 (DSP 0x1cf66f000)
+646: daudio: I2S1 TLMM pins GPIO121-124 configured for secondary MI2S (func 1)
+647: annibale-audio: sound goes to annibale-reach
+648: daudio: ADSP AudioReach initialization completed
+649: daudio: feeder thread running, waiting for LPASS dADmicSP : inGPRit chanialinzeil...ng
+655: daudio: APM command 'GET_SPF_STATE' (len 24, token 101) -> ok 1 rsp 0x2001007 first 0x1 second 0xffffffff
+656: daudio: APM command 'MEM_MAP' (len 44, token 102) -> ok 1 rsp 0x2001001 first 0xb0b83f38 second 0
+657: daudio: OP_MEM_MAP_DONE: dsp_address=0x1cf66f000 size=0x10000 map_handle=0xb0b83f38
+658: daudio: APM command 'OPEN SG_SPEAKER (0x4005)' (len 296, token 103) -> ok 1 rsp 0x2001005 first 0x1001000 second 0
+659: daudio: APM command 'SET_CFG HAOTIAN TDM SINK' (len 200, token 104) -> ok 1 rsp 0x2001005 first 0x1001006 second 0
+665: daudio: APM command 'OPEN SG_PLAY (0x400adreno8: step 1: read the GPU speed bin at qfprom 0x221c8138, bits 8:0
+677: daudio: APM command 'SET_CFG WR_SHMEM PCM input' (len 88, token 106) -> ok 1 rsp 0x2001005 first 0x1001006 second 0
+770: daudio: APM command 'SET_CFG PCM_DEC & CNV' (len 136, token 107) -> ok 1 rsp 0x2001005 first 0x1001006 second 0
+790: daudio: APM command 'PREPARE SG_SPEAKER' (len 64, token 108) -> ok 1 rsp 0x2001005 first 0x1001001 second 0
+791: daudio: APM command 'START SG_SPEAKER' (len 64, token 109) -> ok 1 rsp 0x2001005 first 0x1001002 second 0
+792: daudio: APM command 'PREPARE SG_PLAY' (len 64, token 110) -> ok 1 rsp 0x2001005 first 0x1001001 second 0
+793: daudio: APM command 'START SG_PLAY' (len 64, token 111) -> ok 1 rsp 0x2001005 first 0x1001002 second 0
+958: haudio: T power preflight irq1=0x40000000 irq3=0x190000 transport=1
+1091: daudio: PCM periods: slot 0 sent 4 done 1
+1405: haudio: T AUDIO_PLAY state=0x2 transport=1 accepted=1
+1498: haudio: B power preflight irq1=0x40000000 irq3=0x190000 transport=1
+1505: haudio: B AUDIO_PLAY state=0x2 transport=1 accepted=1
+1506: haudio: dual protected amplifiers playing
+1613: haudio: dual protected amplifiers standby
+1614: daudio: AudioReach graphs SG_PLAY (0x4001) & SG_SPEAKER (0x4005) initialized and started
+1878: annibale: audio identity: constructor entered
+1879: annibale: audio config: donor AcousticID 8023 enabled
+1880: annibale: audio identity: iPhone16,2 / D84AP / MG 0xaf4ede83 ready
+1881: mg_test: ProductType = <CFString 0x14e002c80 [0x201a30d00]>{contents = "iPhone16,2"}
+1882: mg_test: HWModelStr = D84AP
+1883: mg_test: marketing-name = <CFString 0x10139c210 [0x201a30d00]>{contents = "iPhone 15 Pro Max"}
+1884: mg_test: AcousticID = <CFNumber 0x8d238d8abf9b0606 [0x201a30d00]>{value = +8023, type = kCFNumberSInt32Type}
+1885: mg_test: MGGetProductType() = 0xaf4ede83
+1889: sound_test: pid=45 start_us=69466255
+1890: sound_test: phase=wait event=begin us=69466268 status=0
+2049: annibale: audio identity: constructor entered
+2050: annibale: audio config: donor AcousticID 8023 enabled
+2051: annibale: audio identity: iPhone16,2 / D84AP / MG 0xaf4ede83 ready
+2187: annibale: audio: the speaker is with the HAL (/dev/annibale-audio: open)
+2188: annibale-audio: the volume: 0.000 dB under the loudest
+2189: annibale: audio: the volume is 1.000: 0.0 dB under the loudest
+2190: annibale: audio: asked of object 1 (-) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2191: annibale: audio: asked of object 3 (Speaker) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2192: annibale: audio: asked of object 4 (Speaker) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2193: annibale: audio: asked of object 11 (-) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2194: annibale: audio: asked of object 2 (Speaker) what it does not have: 'siso' (0x7369736f), scope 'glob', element 0
+2195: annibale: audio: asked of object 2 (Speaker) what it does not have: 'clok' (0x636c6f6b), scope 'glob', element 0
+2196: annibale: audio: asked of object 2 (Speaker) what it does not have: 'cstb' (0x63737462), scope 'glob', element 0
+2197: annibale: audio: asked of object 4 (Speaker) what it does not have: 'taps' (0x74617073), scope 'glob', element 0
+2198: annibale: audio: asked of object 2 (Speaker) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2199: annibale: audio: asked of object 2 (Speaker) what it does not have: 'accs' (0x61636373), scope 'glob', element 0
+2200: annibale: audio: asked of object 2 (Speaker) what it does not have: 'exsm' (0x6578736d), scope 'glob', element 0
+2201: annibale: audio: asked of object 6 (Hawking) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2202: annibale: audio: asked of object 5 (Hawking) what it does not have: 'siso' (0x7369736f), scope 'glob', element 0
+2203: annibale: audio: asked of object 5 (Hawking) what it does not have: 'clok' (0x636c6f6b), scope 'glob', element 0
+2204: annibale: audio: asked of object 5 (Hawking) what it does not have: 'cstb' (0x63737462), scope 'glob', element 0
+2205: annibale: audio: asked of object 6 (Hawking) what it does not have: 'taps' (0x74617073), scope 'glob', element 0
+2206: annibale: audio: asked of object 5 (Hawking) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2207: annibale: audio: asked of object 5 (Hawking) what it does not have: 'accs' (0x61636373), scope 'glob', element 0
+2208: annibale: audio: asked of object 5 (Hawking) what it does not have: 'exsm' (0x6578736d), scope 'glob', element 0
+2209: annibale: audio: asked of object 8 (Actuator) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2210: annibale: audio: asked of object 7 (Actuator) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2211: annibale: audio: asked of object 10 (Codec) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2212: annibale: audio: asked of object 12 (-) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2213: annibale: audio: asked of object 9 (Codec) what it does not have: 'siso' (0x7369736f), scope 'glob', element 0
+2214: annibale: audio: asked of object 9 (Codec) what it does not have: 'clok' (0x636c6f6b), scope 'glob', element 0
+2215: annibale: audio: asked of object 9 (Codec) what it does not have: 'cstb' (0x63737462), scope 'glob', element 0
+2216: annibale: audio: asked of object 10 (Codec) what it does not have: 'taps' (0x74617073), scope 'glob', element 0
+2217: annibale: audio: asked of object 9 (Codec) what it does not have: 'cust' (0x63757374), scope 'glob', element 0
+2218: annibale: audio: asked of object 9 (Codec) what it does not have: 'accs' (0x61636373), scope 'glob', element 0
+2219: annibale: audio: asked of object 9 (Codec) what it does not have: 'exsm' (0x6578736d), scope 'glob', element 0
+2220: annibale: audio: asked of object 1 (-) what it does not have: 'clk#' (0x636c6b23), scope 'glob', element 0
+2221: annibale: audio: asked of object 2 (Speaker) what it does not have: 'drte' (0x64727465), scope 'glob', element 0
+2222: annibale: audio: asked of object 2 (Speaker) what it does not have: 'auto' (0x6175746f), scope 'glob', element 0
+2223: annibale: audio: asked of object 5 (Hawking) what it does not have: 'drte' (0x64727465), scope 'glob', element 0
+2224: annibale: audio: asked of object 5 (Hawking) what it does not have: 'auto' (0x6175746f), scope 'glob', element 0
+2225: annibale: audio: asked of object 9 (Codec) what it does not have: 'drte' (0x64727465), scope 'glob', element 0
+2226: annibale: audio: asked of object 9 (Codec) what it does not have: 'auto' (0x6175746f), scope 'glob', element 0
+2519: annibale: audio config: missing audio node bridged to product entry
+2521: annibale: audio config: missing audio node bridged to product entry
+3739: [... the log between the first 256 KB and the last 1 MB was dropped ...]
+7214: --- loader_return_after expired ---

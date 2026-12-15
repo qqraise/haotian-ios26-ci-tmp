@@ -170,3 +170,43 @@ marketing-name=iPhone 15 Pro Max、AcousticID=8023、VA Init Status=0，Speaker
 输出及输出上下文均为 1，AudioQueueStart=0。采集会话 33367 继续运行到测试窗口
 结束并执行 Android 恢复；此时设置实际页面、控制中心操作及听感等待用户反馈。
 汇总 model-dsp-v6-device-result.json。v5 恢复超时后也已单独通过 ADB 确认启动完成。
+
+## ArtworkTraits 与物理无声诊断候选（2026-12-15）
+
+用户确认音量控制已恢复，扬声器仍无声，设置仍显示 X。新增 ArtworkTraits
+及混淆键的 ArtworkDeviceProductDescription 覆盖，包含单独/批量查询，
+不改屏幕几何字段；独立 artwork_probe 检查四种查询结果。兼容库和探针已
+编译、签名，本地 RAM 原有 162 条内容/权限检查通过，尚未实机运行。
+
+诊断内核 43ab9f01 / 49480344111 完整编译成功；12 个功放状态机模式、TDM
+包和失败路径回归通过。haotian_audio_diag=1 只读采集播放时功放/PLL/ASP
+状态及从固件元数据解析的 CLOCK_OK、ERROR、ABNORMAL_MUTE；另记录
+保护处理后左右声道峰值，不保存音频样本，不增加增益或关闭保护。
+
+本地包 artwork-silent-diagnostic.bin SHA256：
+01c5d4cb5ad30d40da373a970581b6ebed2060f1bc139d1b086fcc5801ae890f。
+启动前检查未发现 ADB；Fastboot 也为空。USB 仍枚举本机 Xiaomi 15 Pro，
+adb reconnect 后未恢复调试接口，因此此次未执行重启、临时启动或分区刷写。
+下一步待设备重新提供 ADB 或 Fastboot 后继续，不可宣布机型页面/实际出声修复。
+汇总：boot-test/audio-fix-20261214/artwork-silent-diagnostic-result.json。
+
+## v8 实机与下一轮短测试
+
+用户再次进入 Fastboot 后，device-artwork-silent-v8-retry-bootloader 已成功
+临时启动并取回完整日志。两颗功放初始化、暖机启停正常；VA Init Status=0，
+明文及混淆 ArtworkTraits 查询均记录 ArtworkDeviceProductDescription =
+iPhone 15 Pro Max (verified)。设置实际页面仍需用户验收。
+
+完整日志明确标记首 256 KB 与末 1 MB 之间内容已丢弃；只能观察到
+sound_test 的 wait begin，不能据此断言测试停住、未产生 PCM 或探针未执行。
+本轮未保留 post-guard/播放寄存器和四项独立机型验证结果，物理无声原因仍未知。
+已将探针移到短音之前，并准备 150 秒驱动测试音候选 artwork-v9-kernel-tone.bin，
+SHA256 52acf844b2ff9e6d3bdc02edaec8986271f520e56c85d37860e77810c13ed7bb。
+
+v8 恢复脚本超时后，ADB 已另行确认 Android/haotian/B 槽/boot_completed=1；
+准备下一轮时 ADB 又消失，Fastboot 也未枚举。v9 尚未实际启动。
+汇总：boot-test/audio-fix-20261214/artwork-v8-device-result.json。
+
+更正：前述短音停住的初步判断已撤回，证据不足来自日志中段丢弃。
+VA Init Status=0 的本轮保留证据是 050.log；完整日志中该行亦被裁去。
+下一轮把独立探针与驱动测试音前移以保留证据。USB 短暂等待后仍无 ADB/Fastboot。

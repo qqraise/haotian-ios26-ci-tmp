@@ -1,0 +1,38 @@
+{
+  "candidate": "model-dsp-v5",
+  "settings_display_string": "iPhone 15 Pro Max",
+  "preferences_injection_configured": true,
+  "settings_page_visually_verified": false,
+  "va_initialization_success": true,
+  "speaker_route_verified": true,
+  "output_context_one_device": true,
+  "audioqueue_start_success": true,
+  "dsp_chains_created": 29,
+  "nonzero_system_pcm_verified": true,
+  "pcm_drains": [
+    [
+      290,
+      290,
+      0,
+      0,
+      0
+    ],
+    [
+      689,
+      689,
+      0,
+      0,
+      0
+    ],
+    [
+      1125,
+      1125,
+      0,
+      0,
+      0
+    ]
+  ],
+  "physical_hearing_verified": false,
+  "control_center_manually_verified": false,
+  "flashed_partitions": false
+}
