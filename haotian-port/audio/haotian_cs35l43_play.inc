@@ -20,6 +20,63 @@ static bool haotian_play_verify_program;
 static bool haotian_play_muted=false;
 static uint64_t haotian_health_time;
 static uint32_t haotian_heartbeat[2],haotian_stagnant[2];
+static uint32_t haotian_diagnostic_enabled,haotian_diagnostic_ticks,haotian_diagnostic_count;
+
+/* Resolve optional read-only diagnostics from validated WMFW metadata and the
+ * live algorithm table. Never guess firmware addresses or write these controls. */
+static bool haotian_diagnostic_control(struct hh_device *d,const char *wanted,uint32_t *address) {
+    struct hh_image f=haotian_bundle.image[0];
+    for (uint32_t at=40;at<f.size;) {
+        const uint8_t *region=f.data+at;uint32_t n=hh_le32(region+4);
+        if (n>f.size-at-8) return false;
+        if (region[3]==0xf2) {
+            const uint8_t *p=region+8;uint32_t cursor=4;
+            if (n<4 || !hh_string(p,n,&cursor,1,NULL,NULL) ||
+                !hh_string(p,n,&cursor,2,NULL,NULL) || cursor>n || n-cursor<4) return false;
+            uint32_t id=hh_le32(p),count=hh_le32(p+cursor);cursor+=4;
+            for (uint32_t c=0;c<count;c++) {
+                if (cursor>n || n-cursor<8) return false;
+                uint32_t offset=hh_le16(p+cursor),type=hh_le16(p+cursor+2),size=hh_le32(p+cursor+4);
+                cursor+=8;
+                if (size>n-cursor) return false;
+                const uint8_t *body=p+cursor,*name;uint32_t b=0,len=0;
+                if (!hh_string(body,size,&b,1,&name,&len) ||
+                    !hh_string(body,size,&b,1,NULL,NULL) || !hh_string(body,size,&b,2,NULL,NULL) ||
+                    b>size || size-b<8) return false;
+                if (type==5 && hh_le32(body+b+4)==4 && len==strlen(wanted) && !memcmp(name,wanted,len)) {
+                    for (uint32_t i=0;i<d->count;i++)
+                        if (d->alg[i].id==id && offset<d->alg[i].xs) {
+                            *address=0x2800000+4*(d->alg[i].xb+offset);return true;
+                        }
+                    return false;
+                }
+                cursor+=size;
+            }
+        }
+        at+=8+n;
+    }
+    return false;
+}
+
+static void haotian_play_diagnostic(void) {
+    const uint32_t regs[]={0x2014,0x2018,0x2c04,0x2d10,0x4800,0x4804,0x4808,
+        0x4820,0x4840,0x4c00,0x4c40,0x4c44,0x6000,0x6808,0x6c04,
+        0x10014,0x10090,0x10094,0x10098};
+    const char *const controls[]={"AUDIO_EN_STATUS","CLOCK_OK","ERROR","LAST_CMD","ABNORMAL_MUTE"};
+    for (unsigned i=0;i<2;i++) {
+        struct hh_device *d=&haotian_halo[i];
+        for (unsigned r=0;r<sizeof(regs)/sizeof(regs[0]);r++) {
+            uint32_t value=0;bool ok=d->read(d->context,regs[r],&value);
+            printf("haudio: %c playback diagnostic reg=%#x value=%#x read=%u\n",i?'B':'T',regs[r],value,ok);
+        }
+        for (unsigned c=0;c<sizeof(controls)/sizeof(controls[0]);c++) {
+            uint32_t address=0,value=0;bool found=haotian_diagnostic_control(d,controls[c],&address);
+            bool ok=found && d->read(d->context,address,&value);
+            printf("haudio: %c playback diagnostic %s reg=%#x value=%#x found=%u read=%u\n",
+                i?'B':'T',controls[c],address,value,found,ok);
+        }
+    }
+}
 
 static bool haotian_halo_read(void *context,uint32_t reg,uint32_t *value) {
     uint8_t a[4]={(uint8_t)(reg>>24),(uint8_t)(reg>>16),(uint8_t)(reg>>8),(uint8_t)reg},r[4];
@@ -227,6 +284,7 @@ static bool haotian_play_init(void) {
     uint32_t verify_program=0;
     (void)PE_parse_boot_argn("haotian_audio_pm_verify",&verify_program,sizeof(verify_program));
     haotian_play_verify_program=verify_program!=0;
+    (void)PE_parse_boot_argn("haotian_audio_diag",&haotian_diagnostic_enabled,sizeof(haotian_diagnostic_enabled));
     printf("haudio: validated local bundle; full PM readback=%u\n",haotian_play_verify_program);
     for (unsigned i=0;i<2;i++) {
         haotian_halo[i].context=&haotian_addresses[i];
@@ -306,6 +364,7 @@ static bool haotian_play_power(bool on) {
     if (ok) {
         lck_mtx_lock(amp_lock);gpio_push_pull(67,on);lck_mtx_unlock(amp_lock);
         haotian_play_powered=on;
+        haotian_diagnostic_ticks=0;
         printf("haudio: dual protected amplifiers %s\n",on?"playing":"standby");
     } else {
         printf("haudio: %c power transition failed on=%u phase=%s\n",channel?'B':'T',on,phase);
@@ -350,6 +409,11 @@ bool haotian_audio_health(void) {
             }
         }
         if (!ok) haotian_play_fault("fault monitor");
+        /* Bounded snapshots only after protection checks pass during playback. */
+        if (ok && haotian_play_powered && haotian_diagnostic_enabled &&
+            haotian_diagnostic_count<4 && ++haotian_diagnostic_ticks==3) {
+            haotian_diagnostic_count++;haotian_play_diagnostic();
+        }
     }
     lck_mtx_unlock(&haotian_play_lock);return ok;
 }

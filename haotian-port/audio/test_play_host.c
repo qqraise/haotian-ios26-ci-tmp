@@ -19,6 +19,9 @@ static bool heartbeat_stalled;
 static bool program_corrupted;
 static uint32_t test_program_verify,program_reads;
 static bool PE_parse_boot_argn(const char *name,void *value,unsigned size) {
+    if (!strcmp(name,"haotian_audio_diag")) {
+        assert(size==sizeof(uint32_t));*(uint32_t *)value=1;return true;
+    }
     assert(!strcmp(name,"haotian_audio_pm_verify") && size==sizeof(test_program_verify));
     memcpy(value,&test_program_verify,size);return true;
 }
@@ -153,6 +156,10 @@ int main(int argc,char **argv) {
         unsigned n=transactions;assert(!haotian_play_init() && transactions==n);
     } else {
         assert(haotian_play_init() && haotian_play_probe());
+        uint32_t diagnostic_address=0;
+        assert(haotian_diagnostic_control(&haotian_halo[0],"CLOCK_OK",&diagnostic_address));
+        assert(diagnostic_address>=0x2800000 && diagnostic_address<0x2808000);
+        assert(!haotian_diagnostic_control(&haotian_halo[0],"missing_control",&diagnostic_address));
         assert(program_reads==(test_program_verify?9950u:0u));
         assert(global_enables==0 && !haotian_play_powered);
         assert((test_read(&chips[0],0x6000)&0x3ff8)==0 &&

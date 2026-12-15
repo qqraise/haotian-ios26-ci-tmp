@@ -69,3 +69,99 @@ Full physical PM readback costs about a minute and is now opt-in with
 `haotian_audio_tone=1` opts into one 0.6-second, faded, low-level 1500 Hz
 sequence (T, B, both), through the ordinary ring, guard and feeder. Both switches
 default to zero. The tone does not overwrite queued system audio.
+
+## iOS 26 system audio services
+
+The baseline RAM image includes AnnibaleAudio.driver but only 29 launchd jobs.
+On the target's iOS 26.6.2 (23G90), `/usr/libexec/audiomxd` serves AudioSession,
+SystemSoundServer-iOS, driver registration and the volume controller. Its stock
+definition is in `/System/Library/xpc/launchd.plist` under `LaunchDaemons`; the
+standalone LaunchDaemons directory on the prepared system image is empty.
+`mediaremoted` supplies the corresponding media control services. Both executables
+were verified present on the target, but both jobs were absent from the RAM image.
+
+`restore_audio_jobs.py STOCK_DIRECTORY DESTINATION --cache RAM_XPC_CACHE` restores
+just those two jobs from a locally extracted stock-launchd.plist and
+features-{AirPlay,CoreAudioServices,SoundAnalysis}.plist. It resolves the stock
+feature conditions as the upstream job generator does, keeps the executable,
+user and Mach service attributes, and directs diagnostics to the console. The
+existing cached jobs and all other cache sections are preserved. Both the
+standalone plist and its entry in the RAM image's xpc/launchd.plist are required
+for this launchd_unsecure_cache=1 boot. Apple plists remain local.
+
+Rebuilding the test RAM image verified all 162 original entries, including
+unchanged bytes and mode/ownership except for two intentional edits: the
+launchd cache gains the two jobs, and rc.jobs runs a bounded AudioToolbox test
+(session activation, route, low-level AudioQueue tone and a lock sound).
+No microphone recording is requested.
+
+Kernel 6ed67fdf compiled in run 49441602201. The first on-device tone test
+queued 28800 frames through the normal guard and feeder, completed all 288
+periods including stabilization and silence drain, and returned both amplifiers
+to standby without a protection stop. This verifies PCM transport, not audible
+output. Its RAM image contained the two standalone jobs but had not yet updated
+the central cache; consequently it did not start the audio mixer. The follow-up
+RAM image updates both and is under target verification.
+
+The target's bindfs explicitly allows PID 1 (or its private entitlement).
+`audio_hal_mount.c` therefore replaces init as PID 1, performs one read-only
+bind of `/annibale/hal` over the system HAL directory, and execs the original
+`/sbin/launchd.ios` when present (the prepared image's original Apple binary),
+falling back to `/sbin/launchd` only on ENOENT, with init's same PATH/HOME/TERM environment. The RAM HAL directory
+contains only a link to AnnibaleAudio.driver. Compile and ad-hoc sign it with
+`build_audio_hal_mount.py --output FILE`, put it at bin/audio_hal_mount in the
+RAM image, and make etc/rc's final command `exec /annibale/bin/audio_hal_mount`.
+It uses only getpid, mount, write and execve/exit syscalls and has no SDK library
+dependencies. A failed mount is logged before handing control to launchd.
+
+This restriction is necessary on this target image: after cached jobs were
+restored, audiomxd successfully opened the kernel audio device and delivered the
+initial volume ioctl, but also loaded Apple's other HAL drivers. The BTAudio
+plugin repeatedly retried an unavailable service (2881 captured errors), and no
+system PCM reached the driver. A child-process mount attempt was rejected by
+the existing PID 1 restriction; the PID 1 handoff is the corrected candidate.
+
+The PID 1 mount and corrected launchd handoff both passed on the target. The
+following session activation, 28800-frame AudioQueue tone and system sound 1100
+all returned success. However, AVAudioSession reported zero outputs and the
+system AVOutputContext had zero devices; the HAL did not start PCM I/O. This is
+a null-route result, not proof of audible system playback. The routing layer
+is still under investigation. Five sanitizer-backed handoff regression cases
+cover prepared and untouched roots, ENOENT fallback, other exec errors, mount
+failure and refusal to run outside PID 1.
+
+The verbose routing capture identifies the current profile as iPhone10,3 /
+D22AP. VirtualAudio discovers the connected Speaker HAL port, but reports
+unsupported product ID 16 and cannot construct a routing database. The user's
+selected compatibility experiment is iPhone 15 Pro Max (iPhone16,2 / D84AP).
+`audio_identity.c` interposes identity string getters, read-only hardware
+model sysctls, and MGGetProductType within audiomxd and the mg_test diagnostic
+process. The numeric D84 value 0xaf4ede83 was resolved by matching the official
+23G90 D84 device tree's /product/product-id to this phone's MobileGestalt table.
+The observed D22 value 0x669eebc5 and its device-tree ID validate the table layout.
+Apple device-tree and cache bytes are kept only in the local boot-test directory.
+`build_audio_identity.py --output FILE` builds and signs the arm64e library
+against locally authored symbol interfaces; no Apple binary or SDK is bundled.
+The test RAM builder adds it to inject.conf only for those two processes.
+The first candidate crashed; explicit library dependencies and removal of an
+early numeric query allowed the second candidate to pass its string identity
+probe. The second candidate still returned the D22 enum and had a null route.
+The third candidate passed all three identity probes, and VirtualAudio reported
+product ID 41 instead of 16 without unsupported-product errors. It exposed a
+second problem: the loader's default identity had no AcousticID/audio node,
+although this system image contains AID8023 tunings. In audio/probe processes,
+the shim supplies AcousticID 8023 through MobileGestalt. For the missing audio
+IORegistry path it obtains a real product entry and supplies acoustic-id CFData
+only for that bridged entry; ordinary paths and non-audio processes pass through.
+
+Target v5 reports VA Init Status 0, one Speaker output, one system output-context
+device and AudioQueueStart 0. Nonzero system PCM reaches the protected feeder;
+the final drain completes 1125/1125 periods with no backlog, inflight periods or
+completion error, and both amplifiers return to standby. Optional EDT properties
+still produce missing-data diagnostics, without preventing initialization or
+playback. Physical audibility and Control Center interaction need human review.
+
+Preferences is now included in the identity allowlist and marketing-name returns
+iPhone 15 Pro Max. Its existing sb26 injection remains. SpringBoard is left out
+of this added identity shim to retain its established feature choices. Probe
+answers verify the display string; the actual Settings page needs visual review.

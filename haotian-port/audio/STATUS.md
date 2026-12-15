@@ -1,6 +1,6 @@
 # 音频状态（2026-12-14）
 
-**核心实现已接入，实际出声尚未通过；当前卡点为 HALO 开始执行时即触发 MPU 错误。**
+**用户实测：控制中心音量已可调节，但扬声器仍无声，设置仍显示 iPhone X。DSP 初始化与系统路由已通过（VA Init Status=0，1 个 Speaker 输出，非零系统 PCM 完成 DMA），这些证据不代表物理出声成功。正在补齐 ArtworkTraits 内的 ArtworkDeviceProductDescription，并定位保护处理之后的 PCM 和功放时钟/静音状态。以下早期段落为历史记录。**
 
 已实现：WMFW HALO 加载、运行时算法表/WMDR 调音解析，T/B 基础调音和 music delta，本机校准应用/回读，secondary TDM（48 kHz、4×32 位、6.144 MHz、T/B 槽 0/1），双功放启停/静音，软件音量衰减，DSP 邮箱消费/心跳检查，故障复位、GPR 完成超时及播放图清理。云编译只放固件槽，原厂固件和校准在本地封装；五个固件文件的 SHA256 固定到本机硬件配置。
 
@@ -45,3 +45,128 @@
 从实际 ramdisk 提取确认 AnnibaleAudio HAL 的设备路径是 /dev/annibale-audio，
 但 LaunchDaemons 仅 29 个，未包含 mediaserverd/coreaudiod。正在补查系统服务
 启动定义；不可把功放启动成功当作系统声音修复完成。
+
+## iOS 26.6.2 系统音频服务修复候选（2026-12-15）
+
+从已校验指纹的只读 loader 按需读取本机系统 APFS，确认 23G90，并从原始
+/System/Library/xpc/launchd.plist 的 LaunchDaemons 字典取回 audiomxd 和
+mediaremoted 定义及三个功能开关域。当前版本音频主服务是 audiomxd，不能
+套用旧版 mediaserverd/coreaudiod 名称。已确认两个程序存在。
+restore_audio_jobs.py 只添加两个服务，保留原厂用户、程序和 Mach 属性。
+本地重建 ramdisk 验证原有 162 条目录/文件的内容和权限；另加一次系统锁屏音
+测试，无麦克风访问。原厂配置、固件、校准均未上传。
+
+6ed67fdf 已通过完整编译（49441602201），12 个功放状态机模式和 TDM/测试音
+用例通过 ASan/UBSan。audio-system.bin SHA256 为
+ebc93fb5b49115ef942851bc9edc1763fcc1cd9ae7f8665bcc88718ea0665f11，
+包含本机音频服务配置。该候选尚未真正启动：首次辅助脚本重复 DSU demand
+被 loader 拒绝；已修正 --from-loader 的重绑逻辑。随后 loader 重启确认返回
+OKAY，但 USB 仅枚举不响应。需重新进入 Fastboot 后继续临时启动和听音验证。
+
+## 实机进展：PCM 完成、中央缓存与 HAL 插件隔离
+
+- device-audio-system-live-bootloader：显式测试音入队 28800 帧，包含
+  稳定/尾静音在内的 288 个 PCM 周期全部完成，backlog/inflight/error=0，
+  双功放重新待机，无保护停止；这不是系统提示音或物理听音的证明。
+- device-audio-cache-live：RAM xpc/launchd.plist 中加回 audiomxd 和
+  mediaremoted 后，audiomxd 打开 /dev/annibale-audio 并成功发出初始
+  音量 ioctl。原厂其他 HAL 插件仍被扫描，BTAudio 缺服务重试 2881 行，
+  尚无系统 PCM。该轮确认 Android/B 槽恢复。
+- device-audio-hal-live：子进程挂载被拒绝。官方 bindfs 规则及本内核
+  补丁确认只有专用 entitlement 或 PID 1 可以挂载。当前修正版改为
+  PID 1 通过 exec 进入小助手，只读绑定单一 Annibale HAL 目录后再
+  exec 原厂 launchd；保持原 init 的 PATH/HOME/TERM。助手已本地编译
+  并 ad-hoc 签名验证，无 SDK 动态库依赖。
+
+当前待验证包 audio-system-pid1.bin，SHA256
+936246f519db60a42a84c030f6db424991b4e5f894a48215fb8d6ed559b95eb9。
+内核仍是已完整编译的 6ed67fdf，关闭内核测试音，系统测试用 AudioQueue
+低幅度短音及锁屏音。仍不可宣布铃声、控制中心或实际出声已修好。
+
+## 启动交接已通过；剩余问题是系统空路由
+
+device-audio-pid1-live 证明 PID 1 只读 HAL 挂载成功，但该准备镜像的
+原厂 launchd 在 /sbin/launchd.ios，直接执行 /sbin/launchd 会回到 stage0。
+助手已照原 init 规则优先 launchd.ios，仅 ENOENT 回退，并通过 5 项 ASan/UBSan
+启动交接测试。device-audio-handoff-live 中挂载、原厂 launchd、audiomxd
+均成功；AudioSession active=1/error=0，AudioQueue accepted=28800/28800，
+锁屏音 1100 完成回调均正常。仍为 outputs=0、output-context devices=0，
+没有系统 PCM。不可把 API 成功当作已出声。该轮恢复窗口后 ADB 已重新出现。
+
+当前路由诊断包 audio-routes-diagnostic.bin，SHA256
+10f9e6eea8c54ddabefedd4adf760a05b7660d10c07c9845031256656ab3d2eb。
+开启已隔离插件环境下的 audiomxd 日志，采集实际机型，并间隔两次检查路由。
+只读 loader 同时提取原始音频插件目录与配置以定位必要的路由组件。
+
+## iPhone 15 Pro Max 音频兼容身份候选
+
+device-audio-routes-live 的日志确认 ProductType=iPhone10,3、HWModelStr=D22AP。
+VirtualAudio 的 RoutingSettingsFactory 报 Unknown product ID (16)，未创建有效
+RoutingDatabase；Speaker HAL 端口本身已经 connected/routable。此处 16 是日志中的
+内部产品编号，不能直接当成 MobileGestalt 的数值枚举。
+
+按用户选择添加 audio_identity.c / build_audio_identity.py，兼容值为 iPhone16,2 /
+D84AP，只注入 audiomxd 和 mg_test。覆盖 ProductType/HWModelStr 的字符串接口
+及进程内 hw.machine/hw.model 查询，保留原 MGGetProductType 数值接口，避免猜测。
+不改全局内核身份，不持久修改 DSU。
+
+第一轮 device-iphone15promax-v1-usb 中 mg_test 和 audiomxd 出现异常退出，未证明
+身份切换成功。v2 改为明确链接 libSystem/MobileGestalt/CoreFoundation 的符号，
+移除构造函数中的数值机型查询并加入直接控制台诊断。v2 本地编译、arm64e ABI、
+签名及 162 个原 RAM 文件检查通过；待实机验证，不能作为已修好版本。
+临时包 audio-iphone15promax-v2.bin SHA256：
+9d5a52e7d9735fb2135cb1a5275eeca9c657fbf48c8c588b7ca94a96edfeddd0。
+
+v2 实机 device-iphone15promax-v2/050.log 已确认两个进程的兼容层构造成功；
+mg_test 返回 ProductType=iPhone16,2、HWModelStr=D84AP，但原数值接口仍为
+0x669eebc5，VirtualAudio 仍报 ProductID 16 和无 RoutingDatabase。因此字符串
+切换已通过，数值识别尚未切换，系统声音仍未修复。两轮均通过 ADB 验证回到
+Android、haotian、B 槽、boot_completed=1。正在只读核对本机 MobileGestalt 表。
+
+v3 已完成机型识别实机验证：匹配 23G90 的官方 D84 设备树通过范围请求仅取回
+约 70 KB，解析 /device-tree/product/product-id 后，与本机 MobileGestalt 表
+对应得到 0xaf4ede83；使用已实测的 D22 product-id / 0x669eebc5 校验记录布局。
+原始 Apple 数据全部留在本地。复现脚本 resolve_d84_identity.py；完整证据在
+boot-test/audio-fix-20261214/stock-d84-device-tree/identity-evidence.json。
+
+device-iphone15promax-v3-loader/050.log：ProductType=iPhone16,2，HWModelStr=D84AP，
+MGGetProductType=0xaf4ede83；VirtualAudio ProductID 从 16 改为 41，已无上述
+Unknown product / Invalid Product Type 错误。随后 DSPGraphConfig_Utilities.cpp:51
+报 Could not construct，初始化未完成，输出仍为 0，AudioQueueStart=-66680。
+这是已验证的机型兼容修改，尚未修复实际声音和控制中心音量。
+v3 临时包 SHA256：a7d44f36a4b6f94f916b700be6221b5580a82b109f9af79e9aee09a2797a8812。
+该轮完整日志取回，脚本确认 Android、haotian、B 槽、boot_completed=1 恢复成功。
+汇总证据：boot-test/audio-fix-20261214/iphone15promax-device-result.json。
+
+## DSP 初始化修复与设置机型显示
+
+用户反馈“设置”仍显示 iPhone X 后，新增 marketing-name=iPhone 15 Pro Max，
+修正 HWModelStr 混淆键，补齐 MGCopyAnswerWithError 接口，并把兼容库加入
+Preferences。SpringBoard 曾参与 v4 测试，收敛版移除该注入，避免改变其功能选择。
+现有 SpringBoard/Preferences 的 sb26 库保留；内核注入规则支持同一进程多个库。
+
+原 loader 默认 D22 身份缺少 /product/audio 节点及 AcousticID，而本机 23G90
+系统已有 AID8023 配置。音频进程和诊断进程的 AcousticID 兼容接口返回 8023，
+其他进程不改该值。v4 解析了 27 个 DSPChainConfig，原先 DSPGraphConfig 的
+空路径构建失败消失；系统 HAL 开始交付非零 PCM。三次完整播放/排空，最终
+sent=done=1180，backlog/inflight/completion_error 均为 0，双功放正常待机。
+完整日志 device-model-dsp-v4/kernel-full.log。恢复超时后 ADB 已另行确认
+Android、haotian、B 槽、boot_completed=1。
+
+v5 在音频进程内将缺失的 IODeviceTree:/product/audio 查询桥接到有效 product
+entry，并为 acoustic-id 提供四字节 CFData；保留正常 IOKit 查询/所有权及非音频
+进程行为。device-model-dsp-v5/050.log 已有 VA Init Status=0，route=1 Speaker，
+系统输出上下文 1 个设备，AudioQueueStart=0，共创建 29 个 DSPChainConfig。
+完整日志记录非零 PCM，最终 sent=done=1125，无 DMA 错误，双功放正常待机。
+可选 EDT 属性仍有缺失诊断，未阻止插件初始化、路由或系统播放。
+
+v6 将 acoustic-id 属性兼容进一步限定到实际桥接的非零 entry，保留 v5 路径。
+设置和音频的临时人工验收包 model-dsp-v6-manual.bin，返回窗口 600 秒；
+SHA256：0485fcfdcca5ad047698c676a84c13f89076f5f95401f7c117de3435119aaef7。
+所有操作仍为临时启动，无分区刷写；Apple 配置、固件、校准不上传。
+
+v6 人工验收包已临时启动。device-model-dsp-v6-manual/050.log 再次确认
+marketing-name=iPhone 15 Pro Max、AcousticID=8023、VA Init Status=0，Speaker
+输出及输出上下文均为 1，AudioQueueStart=0。采集会话 33367 继续运行到测试窗口
+结束并执行 Android 恢复；此时设置实际页面、控制中心操作及听感等待用户反馈。
+汇总 model-dsp-v6-device-result.json。v5 恢复超时后也已单独通过 ADB 确认启动完成。

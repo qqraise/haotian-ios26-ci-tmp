@@ -165,6 +165,24 @@ def transform_reach(text):
         '\tgpr_put32(&p, 4); gpr_put32(&p, 0); gpr_param_end(&p, at);')
     replace('"SET_CFG I2S SINK"', '"SET_CFG HAOTIAN TDM SINK"')
     replace('vol_below = cur_below;', 'vol_below = cur_below < 18u * 8u ? 18u * 8u : cur_below;')
+    replace('\tannibale_guard_process(local, PERIOD_FRAMES);', '''\tannibale_guard_process(local, PERIOD_FRAMES);
+    /* Report only amplitudes, never audio samples; bounded to avoid log load. */
+    static unsigned diagnostic_count;
+    if (has_audio && diagnostic_count<8) {
+        uint32_t enabled=0;
+        (void)PE_parse_boot_argn("haotian_audio_diag",&enabled,sizeof(enabled));
+        if (enabled) {
+            unsigned left=0,right=0;
+            for (unsigned i=0;i<PERIOD_FRAMES;i++) {
+                int l=local[2*i],r=local[2*i+1];
+                unsigned al=l<0?(unsigned)-l:(unsigned)l,ar=r<0?(unsigned)-r:(unsigned)r;
+                if (al>left) left=al;
+                if (ar>right) right=ar;
+            }
+            diagnostic_count++;
+            say("haotian post-guard DMA peak L=%u R=%u muted=%u\\n",left,right,muted);
+        }
+    }''')
     replace('annibale_guard_configure(true, 18 * 8);',
         '/* CS35L43 hardware gain stays fixed; apply user attenuation in PCM. */\n'
         '\tannibale_guard_configure(true, 0);\n\tannibale_guard_pcm_volume();')
