@@ -21,8 +21,13 @@
   `sensor-wifi` overlay：`PEACH_DEVICE 0x110e` 与 K90 `0x1107` 并入 WCN7850 家族，BAR0/MSI、
   MHI 固件与 BDF 查找接受两者，经 `lx_os_radio_device()` 把实测 PCI ID 传给 ath12k，
   并加 Android/Linux 固件名回退（`bd_p81.elf`、`m3.bin` 等）；附 5 项源码变换自测。
-  已 `workflow_dispatch` 触发 `wifi=yes` 构建（run `49563477102`），产物待验证。
-  固件清单 `.tmp/wifi/ref/firmware-manifest.tsv` 记录 `ath12k/PEACH/hw2.0/` 8 个 vendor 文件及 SHA256。
+  `wifi=yes` 云构建 **run `49563477102` 已 success**（artifact `16893363064`）：内核
+  `b85bf0b0…`（21,532,896 B），`ath12k` 字符串 936 处、`lx: BAR0`、`bd_p81.elf`、`PEACH`
+  均在，确认 ath12k 对象已链入。本地打入 CS35L43 固件/校准得 `kernel-wifi-packed` `bb88bc2c…`，
+  并生成基线 cmdline 的 `run-payload-wifi.bin` `94254bba…`（尚未含 `pcie=10` 与 PEACH 固件）。
+  固件入口/文件名与 vendor 取证见
+  [wifi-peach-20261215/README.md](haotian-port/wifi-peach-20261215/README.md)；
+  参考设备 PEACH 固件清单 `.tmp/wifi/ref/firmware-manifest.tsv`（8 个 vendor 文件及 SHA256）。
 - **待实机**：本轮手机未连到 adb/fastboot（`adb devices` 与 `fastboot devices` 为空），
   因此 A/B 矩阵与 WiFi 上机验证尚未执行；内核、加载器、三个载荷、监控/读回脚本均已备好，
   设备一接上即可直接跑，无需重新构建内核。

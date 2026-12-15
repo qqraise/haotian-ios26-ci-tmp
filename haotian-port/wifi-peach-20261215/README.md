@@ -29,7 +29,15 @@
 
 自测 `haotian-port/sensor-wifi/test_apply_kernel.py`：5 项全部通过（含幂等性）；
 在干净的 `hackios-xnu-kernel-k90-port` 副本上实地应用，所有锚点唯一命中。
-CI 已用 `wifi=yes`（`NO_WIFI` 不置位）触发 run `49563477102`，构建 ath12k 对象并链进内核。
+CI `wifi=yes` 构建 **run `49563477102` 已 success**（artifact `16893363064`）：
+内核 `b85bf0b0680c5a931c7af058cd3069c6a00efdcb77bd7fe9286a3d3ab71c5f55`（21,532,896 B），
+`ath12k` 出现 936 次、`lx: BAR0` / `bd_p81.elf` / `board-2.bin` / `PEACH` 均在，
+确认 ath12k 对象已链入内核。
+本地用 `pack_kernel.py` 打入 CS35L43 固件/校准 → `kernel-wifi-packed`
+`bb88bc2c44dab294b2bcf67e79ecb051db2adcdc66e970420cd12782658d77ce`，
+并生成基线 cmdline 的候选 `run-payload-wifi.bin`
+`94254bba7fc2827fd1b314c66137906f4bd96acf13a950e9a297aa1cc373411b`
+（本机 `.tmp/autolock/`，VM `~/haotian-tests/20261215-autolock/`；尚未含 `pcie=10` 与 PEACH 固件）。
 
 ## 固件入口与所需文件
 
@@ -72,5 +80,6 @@ CI 已用 `wifi=yes`（`NO_WIFI` 不置位）触发 run `49563477102`，构建 a
 
 ## 状态
 
-内核补丁已合入分支并触发 `wifi=yes` 云构建（run `49563477102`），
+内核补丁已合入分支，`wifi=yes` 云构建成功，固件打包的内核与基线候选 payload 已就绪，
 固件入口/文件名/取证路径已明确；**实机未验证**，因为本轮手机未连 adb/fastboot。
+还差两步：从设备 `firmware_mnt` 分区取 PEACH 固件放进 ramdisk `fw/`，再加 `pcie=10` 重建 payload。

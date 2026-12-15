@@ -1,0 +1,13 @@
+{
+  "PEACH": 3,
+  "0x110e": 0,
+  "ath12k": 936,
+  "wcn7850_family_device": 0,
+  "lx_os_radio_device": 1,
+  "bd_p81.elf": 1,
+  "qdss_trace_config": 0,
+  "board-2.bin": 1,
+  "rawdump": 0,
+  "kernel_bytes": 21532896,
+  "kernel_sha256": "b85bf0b0680c5a931c7af058cd3069c6a00efdcb77bd7fe9286a3d3ab71c5f55"
+}
