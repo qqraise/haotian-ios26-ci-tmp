@@ -17,6 +17,11 @@ static bool gpio_state[300];
 static int dsp_failure=-1;
 static bool heartbeat_stalled;
 static bool program_corrupted;
+static uint32_t test_program_verify,program_reads;
+static bool PE_parse_boot_argn(const char *name,void *value,unsigned size) {
+    assert(!strcmp(name,"haotian_audio_pm_verify") && size==sizeof(test_program_verify));
+    memcpy(value,&test_program_verify,size);return true;
+}
 struct test_chip {
     uint8_t xp[24576],yp[6144];
     uint8_t pm[20460];
@@ -52,6 +57,7 @@ static uint32_t test_read(struct test_chip *c,uint32_t reg) {
     if (reg==0) return 0x35a42;
     if (reg==4) return 0xa1;
     if (reg>=0x3800000 && reg<0x3804fec) {
+        program_reads++;
         uint32_t value=hh_be32(c->pm+(reg-0x3800000));
         return value ^ (program_corrupted && reg==0x3800040 ? 1u : 0u);
     }
@@ -129,6 +135,7 @@ static bool haotian_amp_identity_xfer(uint8_t address,const uint8_t *w,size_t wn
 
 int main(int argc,char **argv) {
     assert(argc==3);
+    test_program_verify=!strcmp(argv[2],"normal-verify") || !strcmp(argv[2],"program-corruption");
     FILE *f=fopen(argv[1],"rb");assert(f);
     assert(fread(haotian_fw_slot,1,HH_CAPACITY,f)==HH_CAPACITY);fclose(f);
     if (!strcmp(argv[2],"bad-bundle")) {
@@ -137,6 +144,7 @@ int main(int argc,char **argv) {
     } else if (!strcmp(argv[2],"program-corruption")) {
         program_corrupted=true;
         assert(!haotian_play_init() && haotian_play_failed && global_enables==0);
+        assert(program_reads==17);
         assert(!gpio_state[107] && !gpio_state[108]);
     } else if (!strcmp(argv[2],"load-failure")) {
         fail_transaction=70;
@@ -145,6 +153,7 @@ int main(int argc,char **argv) {
         unsigned n=transactions;assert(!haotian_play_init() && transactions==n);
     } else {
         assert(haotian_play_init() && haotian_play_probe());
+        assert(program_reads==(test_program_verify?9950u:0u));
         assert(global_enables==0 && !haotian_play_powered);
         assert((test_read(&chips[0],0x6000)&0x3ff8)==0 &&
                (test_read(&chips[1],0x6000)&0x3ff8)==0);

@@ -54,3 +54,18 @@ Protocol references: MiCode `vendor_qcom_opensource_audio-kernel` commit
 `pcm_tdm_api.h`, `hw_intf_cmn_api.h`, `audio_hw_clk_api.h`. Pin mappings, clocks,
 identities and calibration order were checked against the actual haotian stock
 device tree, logs, resource manager and ALSA controls.
+
+## Cold-start evidence and diagnostic switches
+
+Build 81c10c01 on the target verified 4975 PM words per amplifier and used the
+vendor cold-load CORE_CONTROL values (0x80 before loading, 0x281 to start).
+Both AUDIO_PLAY acknowledgements reached state 2, without the prior MPU bit,
+and both returned to standby. This establishes amplifier startup, not audible
+system playback: ringtone and Control Center still failed and no userspace PCM
+or volume ioctl appeared in the captured kernel log.
+
+Full physical PM readback costs about a minute and is now opt-in with
+`haotian_audio_pm_verify=1`. Firmware validation and fault checks remain mandatory.
+`haotian_audio_tone=1` opts into one 0.6-second, faded, low-level 1500 Hz
+sequence (T, B, both), through the ordinary ring, guard and feeder. Both switches
+default to zero. The tone does not overwrite queued system audio.

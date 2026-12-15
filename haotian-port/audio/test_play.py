@@ -20,6 +20,6 @@ with tempfile.TemporaryDirectory(prefix='haotian-play-test-') as tmp:
     subprocess.run(['clang', '-std=c11', '-Wall', '-Wextra', '-Werror',
                     '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
                     '-I', str(root), str(source), '-o', str(binary)], check=True)
-    for mode in ('normal', 'bad-bundle', 'load-failure', 'program-corruption', 'preflight-mpu', 'second-amp-failure',
+    for mode in ('normal', 'normal-verify', 'bad-bundle', 'load-failure', 'program-corruption', 'preflight-mpu', 'second-amp-failure',
                  'thermal-fault', 'mute-bus-failure', 'mailbox-error', 'mailbox-wrap', 'heartbeat-stall'):
         subprocess.run([str(binary), str(Path(sys.argv[1]).resolve()), mode], check=True)

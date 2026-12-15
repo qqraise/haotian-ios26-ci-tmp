@@ -14,6 +14,7 @@ static struct hh_bundle haotian_bundle;
 static struct hh_device haotian_halo[2]; /* T, B: factory calibration order. */
 static uint8_t haotian_addresses[2]={0x42,0x40};
 static bool haotian_play_ready,haotian_play_failed,haotian_play_powered;
+static bool haotian_play_verify_program;
 /* Match the feeder's initial desired volume even before its first volume ioctl.
  * Hardware stays muted during preparation and the zero-PCM warmup. */
 static bool haotian_play_muted=false;
@@ -176,7 +177,8 @@ static bool haotian_halo_prepare(struct hh_device *d,unsigned index) {
         !hh_write32(d,0x4c48,0x29) || !hh_write32(d,0x4c4c,0x19) ||
         !hh_write32(d,0x4c50,0x18) || !hh_write32(d,0x4c54,0x28)) return false;
     if (!hh_load_fw(d,haotian_bundle.image[0]) ||
-        !haotian_halo_verify_program(d,haotian_bundle.image[0],index) || !hh_algorithms(d) ||
+        (haotian_play_verify_program && !haotian_halo_verify_program(d,haotian_bundle.image[0],index)) ||
+        !hh_algorithms(d) ||
         !hh_load_coefficients(d,haotian_bundle.image[index+1]) ||
         !hh_write32(d,d->ctl[HH_CAL_EN].address,0) || !hh_write32(d,d->ctl[HH_AMBIENT].address,30) ||
         !hh_write32(d,d->ctl[HH_ACT_BOOT].address,1) || !hh_write32(d,0x2900,2) ||
@@ -219,6 +221,13 @@ static bool haotian_play_init(void) {
         printf("haudio: missing or invalid local firmware/calibration bundle; no hardware accessed\n");
         haotian_play_failed=true;goto done;
     }
+    /* Full physical PM readback is a slow, explicit bring-up diagnostic.
+     * Bundle CRCs, firmware validation, bus ACK/error checks, runtime identity,
+     * calibration readback and all live protection checks remain mandatory. */
+    uint32_t verify_program=0;
+    (void)PE_parse_boot_argn("haotian_audio_pm_verify",&verify_program,sizeof(verify_program));
+    haotian_play_verify_program=verify_program!=0;
+    printf("haudio: validated local bundle; full PM readback=%u\n",haotian_play_verify_program);
     for (unsigned i=0;i<2;i++) {
         haotian_halo[i].context=&haotian_addresses[i];
         haotian_halo[i].read=haotian_halo_read;haotian_halo[i].write=haotian_halo_write;

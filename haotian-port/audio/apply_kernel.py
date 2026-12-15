@@ -14,7 +14,8 @@ from pathlib import Path
 import sys
 
 INCLUDE = 'haotian_cs35l43.inc'
-SUPPORT = ('haotian_halo.h', 'haotian_cs35l43_play.inc')
+SUPPORT = ('haotian_halo.h', 'haotian_cs35l43_play.inc',
+           'haotian_test_tone.h', 'haotian_test_tone.inc')
 
 
 def transform_amp(text):
@@ -178,6 +179,9 @@ def transform_reach(text):
         '\t\t\t__atomic_store_n(&in_flight_mask, 0, __ATOMIC_RELEASE);\n\t\t\tbreak;',
         'say("haotian warmup completion timeout; stopping\\n");\n\t\t\treturn false;')
     replace('build_audioreach_graphs(void)', 'haotian_build_audioreach_graphs(void)')
+    replace('/* Feeder background thread with 4-slot async GPR pipelining paced by ADSP I2S1 clock */',
+        '#include "haotian_test_tone.inc"\n\n'
+        '/* Feeder background thread with 4-slot async GPR pipelining paced by ADSP TDM clock */')
     anchor='/* Transmit 20 ms PCM period to ADSP */'
     replace(anchor, '''/* Release both subgraphs after partial setup failure. */
 static bool
@@ -194,7 +198,7 @@ build_audioreach_graphs(void)
 
 ''' + anchor)
     replace('for (;;) {\n\t\tif (__atomic_load_n(&reach_write_failed, __ATOMIC_ACQUIRE)) {',
-        'uint32_t watchdog_done = 0;\n\tuint64_t watchdog_time = mach_absolute_time();\n'
+        'haotian_queue_test_tone();\n\tuint32_t watchdog_done = 0;\n\tuint64_t watchdog_time = mach_absolute_time();\n'
         '\textern bool haotian_audio_health(void);\n'
         '\tfor (;;) {\n\t\tif (!haotian_audio_health()) {\n'
         '\t\t\t__atomic_store_n(&reach_write_failed, true, __ATOMIC_RELEASE);\n\t\t}\n'

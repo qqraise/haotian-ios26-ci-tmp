@@ -150,6 +150,7 @@ FEEDER_HARNESS = r'''
 #define __unused __attribute__((unused))
 #endif
 #define PERIOD_FRAMES 960
+#define RATE 48000u
 #define QUIET_PERIODS 250
 #define SLOTS 8
 #define IN_FLIGHT 4
@@ -188,6 +189,11 @@ static bool sim_loud = true;
 static unsigned iterations = 0;
 static uint64_t now;
 static bool health=true,stall=false;
+static uint32_t tone_enabled;
+static bool PE_parse_boot_argn(const char *name,void *value,unsigned size) {
+    assert(!strcmp(name,"haotian_audio_tone") && size==sizeof(tone_enabled));
+    memcpy(value,&tone_enabled,size);return true;
+}
 static uint64_t mach_absolute_time(void) { return now; }
 static void absolutetime_to_nanoseconds(uint64_t x,uint64_t *out) { *out=x; }
 bool haotian_audio_health(void) { return health; }
@@ -259,13 +265,39 @@ static void thread_block(int mode) {
     }
 }
 
+#include "haotian_test_tone.inc"
+
 FEEDER_FUNCTIONS
 
 int main(int argc, char **argv) {
     assert(argc == 2);
     const char *case_name = argv[1];
 
-    if (!strcmp(case_name, "test-warmup-and-poweron")) {
+    if (!strcmp(case_name,"test-tone")) {
+        int16_t sample[2];
+        assert(!ht_tone_frame(0,NULL));
+        assert(!ht_tone_frame(UINT32_MAX,sample) && !sample[0] && !sample[1]);
+        for (uint32_t i=0;i<HT_TONE_FRAMES;i++) {
+            assert(ht_tone_frame(i,sample));
+            for (unsigned ch=0;ch<2;ch++) assert(sample[ch]>=-4096 && sample[ch]<=4096);
+            if (i<HT_TONE_SEGMENT) assert(sample[1]==0);
+            else if(i<2*HT_TONE_SEGMENT) assert(sample[0]==0);
+            else assert(sample[0]==sample[1]);
+            if(i%HT_TONE_SEGMENT==0 || i%HT_TONE_SEGMENT==HT_TONE_SEGMENT-1)
+                assert(!sample[0] && !sample[1]);
+        }
+        assert(ht_tone_frame(264,sample) && sample[0]==4096 && sample[1]==0);
+        assert(ht_tone_frame(HT_TONE_SEGMENT+280,sample) && sample[0]==0 && sample[1]==-4096);
+        ring_head=ring_tail=UINT32_MAX-100u;
+        uint32_t before=ring_head;
+        haotian_queue_test_tone();assert(ring_head==before);
+        tone_enabled=1;haotian_queue_test_tone();assert(ring_head-ring_tail==HT_TONE_FRAMES);
+        uint32_t at=(ring_tail+264u)&RING_MASK;
+        assert(ring_storage[2*at]==4096 && ring_storage[2*at+1]==0);
+        before=ring_head;haotian_queue_test_tone();assert(ring_head==before);
+        assert(amp_on_attempts==0 && amp_off_calls==0 && !locked);
+        puts("PASS: opt-in bounded stereo tone, fades, amplitude, ring wrap and no overwrite");
+    } else if (!strcmp(case_name, "test-warmup-and-poweron")) {
         sim_amp_fail_start = false;
         sim_loud = true;
         ring_head = 960; ring_tail = 0;
@@ -405,14 +437,15 @@ def main():
     feeder=['reach_feeder_thread','reach_audio_sink','annibale_audio_reach_is_active']
     cases=[('graph',constants+'\n'+GRAPH_HARNESS.replace('GRAPH_FUNCTIONS',''.join(function(source,n) for n in graphs)),[[]]),
         ('feeder',FEEDER_HARNESS.replace('FEEDER_FUNCTIONS',''.join(function(source,n) for n in feeder)),
-            [[x] for x in ('test-warmup-and-poweron','test-amp-failure-survival','health-failure','completion-stall')]),
+            [[x] for x in ('test-tone','test-warmup-and-poweron','test-amp-failure-survival','health-failure','completion-stall')]),
         ('init',constants+'\n'+INIT_HARNESS.replace('INIT_FUNCTION',function(source,'annibale_audio_reach_init')),
             [[x] for x in ('off','default','on')])]
     with tempfile.TemporaryDirectory(prefix='haotian-tdm-test-') as tmp:
         for name,body,args in cases:
             src=Path(tmp)/(name+'.c');binary=Path(tmp)/name;src.write_text(body)
             subprocess.run(['clang','-std=gnu11','-Wall','-Wextra','-Werror',
-                '-fsanitize=address,undefined',str(src),'-o',str(binary)],check=True)
+                '-fsanitize=address,undefined','-fno-sanitize-recover=all','-I',str(Path(__file__).resolve().parent),
+                str(src),'-o',str(binary)],check=True)
             for argv in args:subprocess.run([str(binary),*argv],check=True)
     print('TDM golden packets, PCM warmup, init gating, startup/health failures and DMA timeout passed.')
 if __name__=='__main__':main()
