@@ -1,0 +1,11 @@
+{
+  "image": "/home/tomid/haotian-tests/20261215-persist/Mu-haotian-dsu-persist.img",
+  "bytes": 2371584,
+  "sha256": "d2a2a53e1b0fcb1b4e2bc86d63cc00b55c2ef715f5ab234c0be84ec168a52f95",
+  "loader_bytes": 172032,
+  "loader_sha256": "8da7b59eebd7fe13f4ee8a96319db7b09a0efd1a1391207dbc5547de2bdf4d72",
+  "loader_version": "dsu-persist-01",
+  "reference_bootimg_sha256": "a179e659bd9f149a056d2bd6a168f6b896aa9717c412aa9cfd0cc292599b710f",
+  "firmware_prefix_sha256": "ed76bc79bd4ff04a6148e28db5b454c03b3edf8989a25bb214c8c71b28986793",
+  "dtb_sha256": "6857392ecfa98581e9e59404db8f697378eb86d064ad7ef8abedd8ed59ea3168"
+}

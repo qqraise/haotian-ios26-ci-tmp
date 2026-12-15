@@ -1,4 +1,16 @@
-# 当前状态：2026-12-11 第26轮
+# 当前状态：2026-12-15 用户数据目录固化 + 功能合并
+
+**验证通过（2026-12-15，临时启动，无刷写/改槽，Android B 槽每次恢复）**：
+
+- `/private/var` 已固化：DSU `userdata_gsi`（2 GiB / 315 extents）由 `dsu-persist-01` 加载器暴露为可写 `darwin_var` → 内核既有 UFS/disk1s2 路径 → APFS 挂载；启动计数文件 `/private/var/db/.haotian-persist-boots` 连续三次完整重启为 `1 → 2 → 3`。日志见 [persist-var/evidence/20261215/kernel-combined-boot.log](haotian-port/persist-var/evidence/20261215/kernel-combined-boot.log)。
+- 同一次合并启动中：`HOST_MANUAL enabled`（120 Hz host-manual 修复）、`haotian-syna ready`（触控）、`battery: BQ27Z561 SOC=100%`（电量采样）、`GPIO6 bias ... readback verified`（音量加上拉）与 PMIC/按键轮询全部启用；无 panic/early-exception。
+- 组合启动镜像：`haotian-port/persist-var/Mu-haotian-dsu-persist.img`（`dsu-persist-01`，SHA256 `d2a2a53e…`）；内核来自 CI run `49480344111` / commit `43ab9f0`（SHA256 `1e237a59…`），包含触控、120 Hz、电量、按键、CS35L43 音频内核候选。
+- 内部实现、一键重装/首次准备/取证脚本与全部哈希见 **[haotian-port/persist-var/README.md](haotian-port/persist-var/README.md)** 与 `verification.json`。
+- **仍未完成**：`darwin_nvram`（NVRAM/panic log 不落盘）、音频本地固件打包与用户态音频兼容层未进入本组合包（扬声器仍未验证出声）、真实 `darwin_var` 分区/长期稳定性和交互式界面验收。
+
+---
+
+## 2026-12-11 第26轮
 
 已完成 XNU Synaptics S3910 驱动接入并通过iOS真实触控验收。物理手指操作可翻SpringBoard页面、打开设置并滚动，用户确认“正常了”；截图独立显示桌面和设置/关于本机。
 

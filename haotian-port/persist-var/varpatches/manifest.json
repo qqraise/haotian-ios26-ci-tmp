@@ -1,0 +1,31 @@
+{
+  "container_blocks": 524288,
+  "container_bytes": 2147483648,
+  "source_sha256": "2c74a212eaecc4ea456e11c9f5e3ca0c6bb9f41dde25ac5981f02c7a1292e973",
+  "patches": [
+    {
+      "offset": 0,
+      "length": 12288,
+      "file": "varpatch-00-0-3000.bin",
+      "sha256": "cc4b1697a753e873beed03f17315bf00aea2ed42f3053223cb2e12a0b89ea655"
+    },
+    {
+      "offset": 106496,
+      "length": 16384,
+      "file": "varpatch-01-1a000-4000.bin",
+      "sha256": "c5c242e85621a6d68db0e174241f6c94c52fb8c4837658c47237dbe24527a2dd"
+    },
+    {
+      "offset": 9199616,
+      "length": 36864,
+      "file": "varpatch-02-8c6000-9000.bin",
+      "sha256": "46dc25b3791623a14e1bec5910368149bf904fc613ba496501d3a03fa43edac7"
+    },
+    {
+      "offset": 9297920,
+      "length": 8192,
+      "file": "varpatch-03-8de000-2000.bin",
+      "sha256": "1cb87bc5e221521a4364d7840dd726e8a6a3f1e6a5371ef73100bb87e1135109"
+    }
+  ]
+}

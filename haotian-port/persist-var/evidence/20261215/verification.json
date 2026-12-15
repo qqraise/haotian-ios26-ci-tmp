@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-15",
+  "device": "Xiaomi 15 Pro (haotian, SM8750), Android slot B; temporary fastboot boot only, no flash or slot change",
+  "summary": "Combined kernel booted with /private/var backed by an APFS data volume provisioned into the existing DSU userdata_gsi slot; the data volume survived full reboots (boot marker 1 -> 2 -> 3) while touch, 120 Hz host-manual presentation, battery sampling and button paths were active in the same boot.",
+  "artifacts": {
+    "loader_boot_image": {
+      "file": "Mu-haotian-dsu-persist.img",
+      "bytes": 2371584,
+      "sha256": "d2a2a53e1b0fcb1b4e2bc86d63cc00b55c2ef715f5ab234c0be84ec168a52f95",
+      "loader_version": "dsu-persist-01",
+      "loader_bytes": 172032,
+      "loader_sha256": "8da7b59eebd7fe13f4ee8a96319db7b09a0efd1a1391207dbc5547de2bdf4d72",
+      "source": "haotian-port/persist-var/loader (built with EXTRA_CFLAGS='-DDIRECT_PHONE_PLAT -DPHONE_PLAT_HAOTIAN' LOADER_VERSION=dsu-persist-01)",
+      "reference_boot_image_sha256": "a179e659bd9f149a056d2bd6a168f6b896aa9717c412aa9cfd0cc292599b710f"
+    },
+    "kernel": {
+      "commit": "43ab9f0104822bfd9a0dd7d282e8d137fc2fccf8 (codex/haotian-cs35l43-tdm-202614, CI run 49480344111)",
+      "kernel_code_equals": "ddb240f3 (latest audio branch head; only audio compatibility sources/docs changed after 43ab9f0)",
+      "bytes": 20964680,
+      "sha256": "1e237a595ef003bed38d205da08a9bbe6c3b593dac7c6c382a8b885976dc0823",
+      "includes_overlays": [
+        "synaptics touch",
+        "120 Hz DDIC + host-manual presentation",
+        "battery/charging isolation",
+        "volume-up GPIO6 pull-up",
+        "button path trace",
+        "CS35L43 audio candidate (kernel side)"
+      ]
+    },
+    "ramdisk": {
+      "file": "ramdisk-persist.apfs (not committed; rebuilt by scripts/build_helper.py)",
+      "bytes": 6414336,
+      "sha256": "6325b45d4248544f254b6bfb7acf8959a09c17c16a2e4eec32d2cdc6ab27816b",
+      "init_sha256": "a970dc0f91998a6bff65d3f15f107a84097598c45d21130edd971b6f6b6e27e9",
+      "changes": [
+        "fallback to transient ramfs if darwin_var is not APFS or mount fails",
+        "DATA-VOLUME-MODE log line",
+        "PERSIST-MARKER boot counter in /private/var/db/.haotian-persist-boots"
+      ]
+    },
+    "rdimage": {
+      "bytes": 4194304,
+      "sha256": "4bf011b5fea3ab60775960379f8d9d026321640fc00fa2d8d852166c91bc981e",
+      "note": "same bootstrap as the 2026-12-14 display-host-manual evidence"
+    },
+    "payload": {
+      "file": "run-payload-persist.bin (not committed; rebuilt by scripts/build_payload.py)",
+      "bytes": 31574168,
+      "sha256": "411fb4a8216ef5ed3487df61e17f00fa72951e85921c99119c501302ac661da3"
+    },
+    "var_apfs": {
+      "container_bytes": 2147483648,
+      "container_blocks": 524288,
+      "nonzero_blocks": 18,
+      "nonzero_runs": 4,
+      "nonzero_bytes": 73728,
+      "source_sha256": "2c74a212eaecc4ea456e11c9f5e3ca0c6bb9f41dde25ac5981f02c7a1292e973",
+      "patches_dir": "varpatches/",
+      "note": "empty mkapfs Data-role APFS container; only nonzero runs are written after oem dsu varzero"
+    }
+  },
+  "provisioning": {
+    "loader_commands": [
+      "oem dsu demand aefd51cae6dc43a4",
+      "oem dsu varzero",
+      "oem dsu varpatch OFFSET",
+      "oem dsu varread OFFSET LENGTH",
+      "oem dsu varstatus"
+    ],
+    "userdata_gsi": {
+      "extents": 315,
+      "bytes": 2147483648,
+      "all_extents_4k_aligned": true,
+      "overlap_with_system_gsi_rejected": true
+    },
+    "varzero_seconds": 0.772,
+    "patch_stage_and_readback": "all 4 runs written and independently read back by oem dsu varread with matching SHA256; untouched 0x100000..0x110000 region read back all zero"
+  },
+  "boots": [
+    {
+      "label": "boot1",
+      "note": "first boot after provisioning; kernel returned 396503-byte log, recovery to Android verified; full log not captured in that run; boot2 log marker=2 proves boot1 mounted the persistent volume"
+    },
+    {
+      "label": "boot2",
+      "log": "evidence/20261215/kernel-boot2.log",
+      "data_volume_mode": "PERSISTENT APFS",
+      "marker": 2,
+      "flags": "without battery/button flags"
+    },
+    {
+      "label": "combined3",
+      "log": "evidence/20261215/kernel-combined-boot.log",
+      "data_volume_mode": "PERSISTENT APFS",
+      "marker": 3,
+      "flags": "combined feature flags below"
+    }
+  ],
+  "combined_cmdline_key_flags": [
+    "root_apfs=ufs_dsu_system",
+    "ufs=2",
+    "ufs_native=0",
+    "bootcpu=1",
+    "(no dsu_ramvar)",
+    "haotiantouch=1",
+    "fb_host_manual=1",
+    "fb_host_ab=0",
+    "fb_haotian=1",
+    "fb_mode=120",
+    "fb_flip=2",
+    "battery=1",
+    "battery_readonly=1",
+    "buttons=1",
+    "buttons_hv_steps=5",
+    "buttons_volup_pullup=1",
+    "buttons_trace=1",
+    "haotian_audio_play not set"
+  ],
+  "observed_in_combined3_log": {
+    "persistence": [
+      "ufs: darwin_var is an APFS container; no darwin_nvram: NVRAM and panic logs are not kept",
+      "mounted the APFS data volume on /private/var (/dev/disk1s2)",
+      "DATA-VOLUME-MODE: PERSISTENT APFS",
+      "PERSIST-MARKER: /private/var/db/.haotian-persist-boots = 3"
+    ],
+    "display": "HOST_MANUAL enabled ctl=0 intf=1 auto=00000001 vsync=00180031 posted_start_per_present=1 (120 Hz host-manual presentation active; no interaction was driven during this boot)",
+    "touch": "haotian-syna: part S3910VA0A0-15.20 / ready: S3910 1439x3199, max10; posting to annibale-touch",
+    "battery": "battery: gauge sampling without charging writes/QBG fallback; BQ27Z561 SOC=100% V=4354 mV I=60 mA T=30.95 C",
+    "buttons": "buttons: haotian GPIO6 bias: PPID=0x18d APID=610 reg=0x42 05 -> 00 (30uA); readback verified; level=released",
+    "audio": "haudio: haotian dual CS35L43; K90 TFA/MI2S playback path blocked / playback unavailable: HALO firmware, tuning/calibration and transport pending (audio userland/firmware not enabled in this combined candidate)",
+    "userspace": "$ exec /sbin/launchd.ios; launchd boot tasks started; no panic/early-exception/watchdog lines"
+  },
+  "limitations": [
+    "NVRAM and panic logs are not persisted: no darwin_nvram partition in DSU demand mode; /private/var APFS is persisted.",
+    "2 GiB DSU userdata_gsi capacity limits user data growth; it is not a replacement for a carved darwin_var partition.",
+    "Audio speaker remains unverified/silent: the CI kernel carries only the firmware placeholder; audio system HAL/identity ramdisk changes were not part of this rebuild.",
+    "Volume-up pull-up fix is active and verified by register readback; interactive key/display UI acceptance still needs a human pass.",
+    "120 Hz host-manual path is enabled; this boot did not drive interactive UI windows to re-measure frame rate."
+  ]
+}
