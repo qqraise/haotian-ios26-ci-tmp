@@ -19,6 +19,7 @@ static bool heartbeat_stalled;
 static bool program_corrupted;
 static uint32_t test_program_verify,program_reads;
 static uint32_t test_diagnostic_enabled=1;
+static uint32_t test_diagnostic_input_address,test_diagnostic_input_reads;
 static bool PE_parse_boot_argn(const char *name,void *value,unsigned size) {
     if (!strcmp(name,"haotian_audio_diag")) {
         assert(size==sizeof(uint32_t));*(uint32_t *)value=test_diagnostic_enabled;return true;
@@ -58,6 +59,8 @@ static uint32_t *test_register(struct test_chip *c,uint32_t reg) {
     unsigned i=c->reg_count++;c->reg_address[i]=reg;c->reg_value[i]=0;return c->reg_value+i;
 }
 static uint32_t test_read(struct test_chip *c,uint32_t reg) {
+    if (test_diagnostic_input_address && reg==test_diagnostic_input_address)
+        test_diagnostic_input_reads++;
     if (reg==0) return 0x35a42;
     if (reg==4) return 0xa1;
     if (reg>=0x3800000 && reg<0x3804fec) {
@@ -205,12 +208,21 @@ int main(int argc,char **argv) {
                 }
                 assert(haotian_play_failed && !gpio_state[107] && !gpio_state[108]);
             } else if (!strcmp(argv[2],"diagnostic-window") || !strcmp(argv[2],"diagnostic-off")) {
+                const char *const telemetry[]={"AUDIO_IN_MAX","INVALID_STRM_CNT","ACT_BOOT_CNT",
+                    "PM_CUR_STATE","PCL_GAIN_MIN","EXCUR_GAIN_MAX"};
+                for (unsigned c=0;c<sizeof(telemetry)/sizeof(telemetry[0]);c++) {
+                    uint32_t address=0;
+                    assert(haotian_diagnostic_control(&haotian_halo[0],telemetry[c],&address));
+                    assert(address>=0x2800000 && address<0x2808000 && !(address&3));
+                    if (c==0) test_diagnostic_input_address=address;
+                }
                 /* A short first playback must produce a snapshot by its first
                  * health check, rather than waiting until its final segment. */
                 for (unsigned i=0;i<16;i++) {
                     test_time+=100000000;assert(haotian_audio_health());
                     unsigned expected=i<3?1:i<6?2:i<9?3:4;
                     assert(haotian_diagnostic_count==(test_diagnostic_enabled?expected:0));
+                    assert(test_diagnostic_input_reads==(test_diagnostic_enabled?2*expected:0));
                 }
                 assert(haotian_play_power(false));
                 test_time+=100000000;assert(haotian_audio_health());

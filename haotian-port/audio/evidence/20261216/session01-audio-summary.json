@@ -1,0 +1,230 @@
+{
+  "evidence": "review-20261216/device-test-20261216/session01/t040.log",
+  "sha256": "ca67f2c5e65e1db3edf9d9017608881cf843c214ba7cf8cb52e6dec007d77846",
+  "host_model_only": false,
+  "physical_audibility_verified": false,
+  "channels": {
+    "T": {
+      "CLOCK_OK": [
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        }
+      ],
+      "ERROR": [
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        }
+      ],
+      "ABNORMAL_MUTE": [
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        }
+      ],
+      "AUDIO_EN_STATUS": [
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        }
+      ]
+    },
+    "B": {
+      "CLOCK_OK": [
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        }
+      ],
+      "ERROR": [
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        }
+      ],
+      "ABNORMAL_MUTE": [
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 0,
+          "found": 1,
+          "read": 1
+        }
+      ],
+      "AUDIO_EN_STATUS": [
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        },
+        {
+          "value": 1,
+          "found": 1,
+          "read": 1
+        }
+      ]
+    }
+  },
+  "post_guard_peaks": [
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    }
+  ]
+}

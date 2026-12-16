@@ -39,6 +39,18 @@ def transform(text):
             '\t\tstate.usb_voltage_uv = vbus_known ? vbus_uv : 0;\n'
             '\t}\n\tstate.charge_uah = values[4] * 1000;')
     replace('\tspmi_probe();\n', '\tif (!haotian_battery_readonly) { spmi_probe(); }\n')
+    # Keep precise bit edges; only replace long waits on the dedicated gauge
+    # thread. These changes are a watchdog mitigation candidate, not a root-cause claim.
+    wait_helpers = Path(__file__).with_name('haotian_battery_wait.inc').read_text()
+    replace('static bool\nclock_high(void)\n{\n',
+            wait_helpers + '\nstatic bool\nclock_high(void)\n{\n'
+            '\tif (haotian_battery_readonly) { return haotian_battery_clock_high(); }\n')
+    replace('\tdelay_for_interval(100, NSEC_PER_MSEC);\n',
+            '\tif (haotian_battery_readonly) { haotian_battery_sleep_ms(100); }\n'
+            '\telse { delay_for_interval(100, NSEC_PER_MSEC); }\n')
+    replace('\tdelay_for_interval(SAMPLE_GAP_MS, NSEC_PER_MSEC);\n',
+            '\tif (haotian_battery_readonly) { haotian_battery_sleep_ms(SAMPLE_GAP_MS); }\n'
+            '\telse { delay_for_interval(SAMPLE_GAP_MS, NSEC_PER_MSEC); }\n')
     replace('\tbattery_trace_boot();\n',
             '\tuint32_t readonly = 0;\n'
             '\tPE_parse_boot_argn("battery_readonly", &readonly, sizeof(readonly));\n'

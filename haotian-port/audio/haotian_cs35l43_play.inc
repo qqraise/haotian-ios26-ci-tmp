@@ -62,7 +62,11 @@ static void haotian_play_diagnostic(void) {
     const uint32_t regs[]={0x2014,0x2018,0x2c04,0x2d10,0x4800,0x4804,0x4808,
         0x4820,0x4840,0x4c00,0x4c40,0x4c44,0x6000,0x6808,0x6c04,
         0x10014,0x10090,0x10094,0x10098};
-    const char *const controls[]={"AUDIO_EN_STATUS","CLOCK_OK","ERROR","LAST_CMD","ABNORMAL_MUTE"};
+    /* CLOCK_OK only establishes the clock path. Input/stream/PM and protection
+     * telemetry is needed to distinguish silent ASP data from downstream loss.
+     * These are optional, read-only scalar controls resolved from this image. */
+    const char *const controls[]={"AUDIO_EN_STATUS","CLOCK_OK","ERROR","LAST_CMD","ABNORMAL_MUTE",
+        "AUDIO_IN_MAX","INVALID_STRM_CNT","ACT_BOOT_CNT","PM_CUR_STATE","PCL_GAIN_MIN","EXCUR_GAIN_MAX"};
     for (unsigned i=0;i<2;i++) {
         struct hh_device *d=&haotian_halo[i];
         for (unsigned r=0;r<sizeof(regs)/sizeof(regs[0]);r++) {
