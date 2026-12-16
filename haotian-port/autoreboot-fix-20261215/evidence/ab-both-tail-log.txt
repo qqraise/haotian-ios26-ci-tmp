@@ -1,0 +1,49 @@
+# ab-both 掉线前内核日志摘录（最后一次快照 t0377.log）
+# source: .tmp/autolock/abmatrix-20261216-095856/ab-both/monitor/t0377.log
+# 说明：电池采样与 120Hz host-manual presenter 同时运行，随后 387s 掉线
+
+battery: BQ27Z561 SOC=87% V=4151 mV I=-552 mA T=29.35 C
+tl: cf 0 0 384 at 406166982 t0 w0 o0
+HOST_MANUAL present_window elapsed_ns=2013727083 submitted=20 completed=20 rate_millihz=9931 buffer_changes_total=2978 auto=00000001
+HOST_MANUAL present_window elapsed_ns=2000268125 submitted=20 completed=20 rate_millihz=9998 buffer_changes_total=2998 auto=00000001
+battery: BQ27Z561 SOC=87% V=4150 mV I=-521 mA T=29.35 C
+HOST_MANUAL present_window elapsed_ns=2000751375 submitted=20 completed=20 rate_millihz=9996 buffer_changes_total=3018 auto=00000001
+HOST_MANUAL present_window elapsed_ns=2099331250 submitted=21 completed=21 rate_millihz=10003 buffer_changes_total=3039 auto=00000001
+HOST_MANUAL present_window elapsed_ns=2000058541 submitted=20 completed=20 rate_millihz=9999 buffer_changes_total=3059 auto=00000001
+battery: BQ27Z561 SOC=87% V=4153 mV I=-506 mA T=29.35 C
+tl: cf 0 10 2400 at 417108532 t0 w1 o0
+tl: cf 1 6 2438 at 417108576 t0 w1 o0
+tl: cf 0 0 384 at 417362918 t0 w0 o0
+tl: cf 1 0 1017 at 417362975 t0 w0 o0
+HOST_MANUAL present_window elapsed_ns=2099571458 submitted=22 completed=22 rate_millihz=10478 buffer_changes_total=3081 auto=00000001
+HOST_MANUAL present_window elapsed_ns=2000381416 submitted=20 completed=20 rate_millihz=9998 buffer_changes_total=3101 auto=00000001
+battery: BQ27Z561 SOC=87% V=4153 mV I=-490 mA T=29.35 C
+HOST_MANUAL present_window elapsed_ns=2099614208 submitted=21 completed=21 rate_millihz=10001 buffer_changes_total=3122 auto=00000001
+HOST_MANUAL present_window elapsed_ns=2101763750 submitted=21 completed=21 rate_millihz=9991 buffer_changes_total=3143 auto=00000001
+tl: cf 0 1 556 at 424965263 t0 w0 o0
+tl: cf 0 0 384 at 425218437 t0 w0 o0
+HOST_MANUAL present_window elapsed_ns=2097737208 submitted=21 completed=21 rate_millihz=10010 buffer_changes_total=3164 auto=00000001
+battery: BQ27Z561 SOC=87% V=4157 mV I=-475 mA T=29.35 C
+HOST_MANUAL present_window elapsed_ns=2100006875 submitted=21 completed=21 rate_millihz=9999 buffer_changes_total=3185 auto=00000001
+HOST_MANUAL present_window elapsed_ns=2097627208 submitted=21 completed=21 rate_millihz=10011 buffer_changes_total=3206 auto=00000001
+battery: BQ27Z561 SOC=87% V=4156 mV I=-486 mA T=29.45 C
+HOST_MANUAL present_window elapsed_ns=2001818125 submitted=20 completed=20 rate_millihz=9990 buffer_changes_total=3226 auto=00000001
+tl: cf 0 1 556 at 432686185 t0 w0 o0
+tl: cf 0 2 748 at 432941499 t0 w0 o0
+tl: cf 0 3 960 at 432992591 t0 w0 o0
+tl: cf 0 4 1152 at 433043240 t0 w0 o0
+tl: cf 0 6 1555 at 433093568 t0 w0 o0
+tl: cf 0 8 1996 at 433195690 t0 w0 o0
+tl: cf 0 11 2745 at 433297800 t0 w0 o0
+tl: cf 0 13 3072 at 433347875 t0 w0 o0
+HOST_MANUAL present_window elapsed_ns=2086421000 submitted=21 completed=21 rate_millihz=10065 buffer_changes_total=3247 auto=00000001
+tl: cf 0 0 384 at 434366731 t0 w0 o0
+tl: cf 0 1 556 at 435737989 t0 w0 o0
+tl: cf 0 0 384 at 435991307 t0 w0 o0
+HOST_MANUAL present_window elapsed_ns=2013577041 submitted=20 completed=20 rate_millihz=9932 buffer_changes_total=3267 auto=00000001
+battery: BQ27Z561 SOC=87% V=4147 mV I=-504 mA T=29.45 C
+HOST_MANUAL present_window elapsed_ns=2000008833 submitted=20 completed=20 rate_millihz=9999 buffer_changes_total=3287 auto=00000001
+HOST_MANUAL present_window elapsed_ns=2000293791 submitted=20 completed=20 rate_millihz=9998 buffer_changes_total=3307 auto=00000001
+battery: BQ27Z561 SOC=87% V=4152 mV I=-493 mA T=29.55 C
+HOST_MANUAL present_window elapsed_ns=2099723375 submitted=21 completed=21 rate_millihz=10001 buffer_changes_total=3328 auto=00000001
+HOST_MANUAL present_window elapsed_ns=2000111375 submitted=20 completed=20 rate_millihz=9999 buffer_changes_total=3348 auto=00000001

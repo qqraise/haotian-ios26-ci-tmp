@@ -1,0 +1,80 @@
+{
+  "started_wall": 1797386337.2589526,
+  "image": "C:\\Users\\28130\\WorkBuddy\\spaces\\2026_12_07_10-01-55\\.tmp\\paniclog\\Mu-haotian-dsu-diag.img",
+  "payload": "C:\\Users\\28130\\WorkBuddy\\spaces\\2026_12_07_10-01-55\\.tmp\\autolock\\run-payload-ab-both.bin",
+  "seconds": 420,
+  "step": 1.0,
+  "out": "C:\\Users\\28130\\WorkBuddy\\spaces\\2026_12_07_10-01-55\\.tmp\\autolock\\abmatrix-20261216-095856\\ab-both\\monitor",
+  "t0": 1797386410.0823667,
+  "left_loader_at": 1797386797.4980664,
+  "last_result_ok_at": 1797386792.0268438,
+  "survived_seconds": 387,
+  "after": [],
+  "android_restored": true,
+  "android_boot_reason_head": [
+    "bootloader,1797386808",
+    "reboot,userrequested,1797383460",
+    "reboot,userrequested,1797351761"
+  ],
+  "android_uptime": "16.33 65.63",
+  "finished_wall": 1797386816.9564178,
+  "event_count": 65,
+  "last_events": [
+    {
+      "elapsed": 360,
+      "result": "result: running 0 0",
+      "log_bytes": 1317601,
+      "bl0": 0,
+      "locked": 0,
+      "watchdog_recovery": 0,
+      "provision_violated": 0,
+      "stub_listening": true,
+      "tail": [
+        "2026-12-16 02:06:11.675110+0000 SpringBoard[28:252] [Common] CTServerConnection returned error: (2, 5). Destroying connection. (Callstack: (0x233dc30a",
+        "2026-12-16 02:06:11.676837+0000 SpringBoard[28:252] [Common] background CTServerConnection returned error: (2, 5) in void _updateLocale(SBTelephonyMan"
+      ]
+    },
+    {
+      "elapsed": 380,
+      "result": "result: running 0 0",
+      "log_bytes": 1317601,
+      "bl0": 0,
+      "locked": 0,
+      "watchdog_recovery": 0,
+      "provision_violated": 0,
+      "stub_listening": true,
+      "tail": [
+        "2026-12-16 02:06:30.754279+0000 SpringBoard[28:252] [Common] background CTServerConnection returned error: (2, 5) in void _updateLocale(SBTelephonyMan",
+        "annibalemetal[SpringBoard 28]: tl: cnt 0 0 0 0 0 447966000"
+      ]
+    },
+    {
+      "elapsed": 380,
+      "result": "result: running 0 0",
+      "log_bytes": 1317601,
+      "bl0": 0,
+      "locked": 0,
+      "watchdog_recovery": 0,
+      "provision_violated": 0,
+      "stub_listening": true,
+      "tail": [
+        "say 67 WidgetRenderer_Default: annibalemetal[WidgetRenderer_Default 67]: tl: cnt 0 0 0 0 0 448206747",
+        "HOST_MANUAL present_window elapsed_ns=2098846583 submitted=21 completed=21 rate_millihz=10005 buffer_changes_total=3389 auto=00000001"
+      ]
+    },
+    {
+      "elapsed": 382,
+      "result": "TIMEOUT Command '['C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/fastboot.exe', '-s', 'xnuloader', 'getvar', 'result']' timed out after 5 seconds",
+      "log_bytes": 1317601,
+      "bl0": 0,
+      "locked": 0,
+      "watchdog_recovery": 0,
+      "provision_violated": 0,
+      "stub_listening": true,
+      "tail": [
+        "2026-12-16 02:06:32.763833+0000 SpringBoard[28:252] [Common] background CTServerConnection returned error: (2, 5) in void _updateLocale(SBTelephonyMan",
+        "annibalemetal[SpringBoard 28]: tl: cnt 0 0 0 0 0 449987328"
+      ]
+    }
+  ]
+}

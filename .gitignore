@@ -1,6 +1,8 @@
 # 临时/缓存目录
 .tmp/
 .workbuddy/
+__pycache__/
+*.pyc
 Thumbs.db
 .DS_Store
 
