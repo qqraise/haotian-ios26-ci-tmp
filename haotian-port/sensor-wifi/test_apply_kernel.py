@@ -137,6 +137,7 @@ static int probe(void)
 \t}
 \tab->id.vendor = WCN7850_VENDOR;
 \tab->id.device = WCN7850_DEVICE;
+\tversion = bus_read32(ab, TCSR_SOC_HW_VERSION);
 \tprintf("lx: BAR0 at %#llx (%lu KiB); the chip's hardware version %#x\\n", physical, size >> 10, version);
 \tab->hw_rev = ATH12K_HW_WCN7850_HW20;
 }
@@ -192,6 +193,7 @@ class TransformTest(unittest.TestCase):
         self.assertIn("device_id = lx_os_radio_device();", lx_out)
         self.assertIn("ab->id.device = device_id;", lx_out)
         self.assertNotIn("ab->id.device = WCN7850_DEVICE;", lx_out)
+        self.assertIn('PEACH unreadable TCSR', lx_out)
         self.assertEqual(lx_out, apply_kernel.lx_pci(lx_out))
 
     def test_full_apply_tree_is_idempotent(self):
@@ -228,6 +230,67 @@ class TransformTest(unittest.TestCase):
 
 
 class FirmwareResolverTest(unittest.TestCase):
+    def test_actual_peach_probe_diagnostics_are_read_only_and_failure_only(self):
+        cc = shutil.which('clang') or shutil.which('cc')
+        if cc is None:
+            self.skipTest('C compiler unavailable')
+        generated = apply_kernel.lx_probe_window_evidence(
+            '\tversion = bus_read32(ab, TCSR_SOC_HW_VERSION);\n')
+        harness = r'''
+#include <stdint.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+#include <assert.h>
+typedef uint32_t u32;
+#define PEACH_DEVICE 0x110e
+#define TCSR_SOC_HW_VERSION 0x1b00000u
+#define WINDOW_ENABLE_BIT 0x40000000u
+#define WINDOW_VALUE_MASK 0x1f80000u
+#define WCN7850_WINDOW_REG 0x310cu
+static unsigned char memory[0x3200];
+static struct { unsigned char *mem; } bus = { memory };
+static u32 wanted;
+static unsigned reads, logs;
+static char line[512];
+static u32 u32_get_bits(u32 value, u32 mask) { return (value & mask) >> 19; }
+static u32 bus_read32(void *ab, u32 offset) { (void)ab; assert(offset==TCSR_SOC_HW_VERSION); return wanted; }
+static u32 ioread32(unsigned char *address) {
+    ++reads;
+    switch (address - memory) {
+    case 0x310c: return 0x40000036;
+    case 0: return 0x100;
+    case 8: return 0xdeadbeef;
+    case 0x48: return 0;
+    default: assert(0); return 0;
+    }
+}
+static void lx_tell(const char *format, ...) {
+    va_list args; va_start(args, format); vsnprintf(line, sizeof(line), format, args); va_end(args); ++logs;
+}
+static void probe_evidence(unsigned device_id) {
+    void *ab = NULL; u32 version;
+'''
+        main = r'''
+}
+int main(void) {
+    wanted=~0u; probe_evidence(PEACH_DEVICE);
+    assert(logs==1 && reads==4);
+    assert(strstr(line, "selector_expected=0x40000036 selector_read=0x40000036"));
+    assert(strstr(line, "mhi_len=0x100 mhi_ver=0xdeadbeef mhi_status=0 before_firmware_boot=1"));
+    wanted=0x200; probe_evidence(PEACH_DEVICE); assert(logs==1 && reads==4);
+    wanted=~0u; probe_evidence(0x1107); assert(logs==1 && reads==4);
+    puts("PASS real PEACH probe evidence: known-register reads only, expected window, failure-only, K90 unchanged");
+}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'probe.c'
+            binary = Path(directory) / 'probe'
+            source.write_text(harness + generated + main)
+            subprocess.run([cc, '-std=c11', '-Wall', '-Wextra', '-Werror',
+                            '-fsanitize=address,undefined', str(source), '-o', str(binary)], check=True)
+            subprocess.run([str(binary)], check=True)
+
     def test_real_generated_c_resolves_firmware_without_overriding_bdf(self):
         # Compile and execute the actual emitted resolver, rather than checking tokens.
         cc = shutil.which("clang") or shutil.which("cc")

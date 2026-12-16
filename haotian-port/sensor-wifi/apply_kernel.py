@@ -311,9 +311,26 @@ def lx_header(text):
     return replace_once(text, old, new)
 
 
+def lx_probe_window_evidence(text):
+    if 'PEACH unreadable TCSR' in text:
+        return text
+    anchor = '\tversion = bus_read32(ab, TCSR_SOC_HW_VERSION);\n'
+    return replace_once(text, anchor, anchor + '''\t/* An all-ones read is an access failure, not evidence of silicon revision 15.
+\t * Inspect only registers already used by the transport; do not guess PEACH
+\t * reset/wake offsets or bypass the hardware-version guard below. */
+\tif (device_id == PEACH_DEVICE && version == ~0u) {
+\t\tlx_tell("lx: PEACH unreadable TCSR: offset=%#x selector_expected=%#x selector_read=%#x "
+\t\t    "mhi_len=%#x mhi_ver=%#x mhi_status=%#x before_firmware_boot=1\\n",
+\t\t    TCSR_SOC_HW_VERSION, WINDOW_ENABLE_BIT | u32_get_bits(TCSR_SOC_HW_VERSION, WINDOW_VALUE_MASK),
+\t\t    ioread32(bus.mem + WCN7850_WINDOW_REG), ioread32(bus.mem),
+\t\t    ioread32(bus.mem + 8), ioread32(bus.mem + 0x48));
+\t}
+''')
+
+
 def lx_pci(text):
     if "PEACH_DEVICE" in text and "lx_os_radio_device" in text:
-        return text
+        return lx_probe_window_evidence(text)
     old_defs = (
         "#define WCN7850_VENDOR\t\t0x17cb\n"
         "#define WCN7850_DEVICE\t\t0x1107\n"
@@ -364,7 +381,7 @@ def lx_pci(text):
         "\t   and firmware names are selected through ab->id.device and mhi_pcie_radio_file(). */\n"
         "\tab->hw_rev = ATH12K_HW_WCN7850_HW20;\n",
     )
-    return text
+    return lx_probe_window_evidence(text)
 
 
 def apply_tree(root):

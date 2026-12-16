@@ -1,0 +1,161 @@
+{
+  "source": "session02/t050.log",
+  "sha256": "47dc5c013982b01307d96439f8deefcadad744bb7f6c7a4da7b50e02049619ba",
+  "physical_audibility_verified": false,
+  "channels": {
+    "T": {
+      "AUDIO_IN_MAX": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "INVALID_STRM_CNT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ACT_BOOT_CNT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "PM_CUR_STATE": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "PCL_GAIN_MIN": [
+        262120,
+        262120,
+        262120,
+        262120
+      ],
+      "EXCUR_GAIN_MAX": [
+        524288,
+        524288,
+        524288,
+        524288
+      ],
+      "CLOCK_OK": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "ERROR": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ABNORMAL_MUTE": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "B": {
+      "AUDIO_IN_MAX": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "INVALID_STRM_CNT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ACT_BOOT_CNT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "PM_CUR_STATE": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "PCL_GAIN_MIN": [
+        262120,
+        262120,
+        262120,
+        262120
+      ],
+      "EXCUR_GAIN_MAX": [
+        524288,
+        524288,
+        524288,
+        524288
+      ],
+      "CLOCK_OK": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "ERROR": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "ABNORMAL_MUTE": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "post_guard": [
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    },
+    {
+      "left": 518,
+      "right": 0,
+      "muted": 0
+    }
+  ]
+}

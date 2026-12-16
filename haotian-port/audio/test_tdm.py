@@ -79,7 +79,12 @@ static bool annibale_audio_reach_send_cmd(const void *raw, uint32_t len, const c
             assert(h[0]==0x6051 && h[1]==ids[i] && h[2]==sizes[i] && h[3]==0);
             const uint8_t *data=(const uint8_t *)(h+4);
             if(i==0) {
-                static const uint8_t expected[]={0,0,0,0,1,0,0,0,1,0,0,0,3,0,0,0,4,0,32,0,0,0,0,0,1,0,0,0};
+                /* Field offsets follow the external packed TDM API, not the
+                 * old OE=0 golden packet. Leave lane/slots alone. */
+                const uint16_t *tdm=(const uint16_t *)data;
+                assert(tdm[4]==1); /* sync_src: internal */
+                assert(tdm[5]==1); /* ctrl_data_out_enable: ENABLE */
+                static const uint8_t expected[]={0,0,0,0,1,0,0,0,1,0,1,0,3,0,0,0,4,0,32,0,0,0,0,0,1,0,0,0};
                 assert(sizes[i]==sizeof(expected));assert(!memcmp(data,expected,sizeof(expected)));
             }
             if(i==1) assert(data[0]==1 && data[1]==0 && data[2]==0 && data[3]==0);

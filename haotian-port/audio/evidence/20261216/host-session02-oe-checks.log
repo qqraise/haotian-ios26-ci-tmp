@@ -1,0 +1,5 @@
+Host model only; no connected-device commands or physical audibility claim.
+Production transform_reach on fixed K90 source.
+ASan/UBSan: TDM 200-byte request field sync_src=1 / ctrl_data_out_enable=1; golden request passed.
+PASS graph warmup; bounded test tone; feeder poweron; amp failure stop; health failure stop; DMA completion timeout.
+Candidate: OE field 0 to 1 only; lane/slots/clocks/gain/protection unchanged; requires on-device counter and listening comparison.
