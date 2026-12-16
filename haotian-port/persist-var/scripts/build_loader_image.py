@@ -11,13 +11,17 @@ REF_SHA = 'a179e659bd9f149a056d2bd6a168f6b896aa9717c412aa9cfd0cc292599b710f'
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--reference', type=Path, required=True, help='Mu-haotian-dsu.img (SHA256 %s)' % REF_SHA[:16])
+ap.add_argument('--reference-sha256', default=REF_SHA, help='explicitly pinned reference image SHA256')
 ap.add_argument('--loader', type=Path, required=True, help='loader-phone.efi (dsu-persist-01)')
+ap.add_argument('--loader-version', default='dsu-persist-01', help='version recorded in the manifest')
 ap.add_argument('--output', type=Path, required=True)
 ap.add_argument('--manifest', type=Path)
 a = ap.parse_args()
 
 ref = a.reference.read_bytes()
-if hashlib.sha256(ref).hexdigest() != REF_SHA:
+if len(a.reference_sha256) != 64 or any(c not in '0123456789abcdef' for c in a.reference_sha256):
+    raise SystemExit('reference SHA256 must be 64 lowercase hexadecimal characters')
+if hashlib.sha256(ref).hexdigest() != a.reference_sha256:
     raise SystemExit('reference boot image does not match the verified SHA256')
 page = struct.unpack_from('<I', ref, 36)[0]
 ks = struct.unpack_from('<I', ref, 8)[0]
@@ -60,7 +64,8 @@ manifest = {
     'image': a.output.name, 'bytes': len(image),
     'sha256': hashlib.sha256(image).hexdigest(),
     'loader_bytes': len(efi), 'loader_sha256': hashlib.sha256(efi).hexdigest(),
-    'loader_version': 'dsu-persist-01',
+    'loader_version': a.loader_version,
+    'reference_sha256': a.reference_sha256,
     'firmware_prefix_sha256': hashlib.sha256(raw[:at]).hexdigest(),
     'dtb_sha256': hashlib.sha256(tail).hexdigest(),
 }

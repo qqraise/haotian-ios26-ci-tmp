@@ -533,7 +533,7 @@ run_kernel(int have_checkpoint, uint64_t checkpoint)
 	}
 	/* This controls only this run's EFI calls; disabling cannot undo a previous initialize(). */
 	charger_poll_allowed = loader_battery_mode != 0;
-	print("battery: loader policy %s, kernel battery=%u, EFI queries allowed=%u\n",
+	print("battery: loader policy %s, kernel battery=%d, EFI queries allowed=%d\n",
 	    loader_battery_mode < 0 ? "legacy" : loader_battery_mode ? "enabled" : "disabled",
 	    (uint64_t)battery_requested, (uint64_t)charger_poll_allowed);
 	if (loader_battery_start_requested(loader_battery_mode, battery_requested)) {

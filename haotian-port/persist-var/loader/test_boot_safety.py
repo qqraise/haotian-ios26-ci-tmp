@@ -160,7 +160,8 @@ static char last_result[64] = "early-exception 0 0xffffffff0071a42c0";
 #define CTX_LOG_LEN 1
 static uint64_t loader_ctx[2];
 #define READ_SYSREG(reg) (strcmp(#reg, "CNTFRQ_EL0") == 0 ? 19200000ULL : fake_cntvct)
-#define PAYLOAD_BASE 0ULL
+static unsigned char payload_stub[4096];
+#define PAYLOAD_BASE ((uintptr_t)payload_stub)
 #define PAYLOAD_CONTAINER_MAX (55ULL << 20)
 static struct { uintptr_t fb_base; } platform_annibale = { 0xdeadbeefULL };
 static int str_eq(const char *a, const char *b) { return strcmp(a, b) == 0; }
