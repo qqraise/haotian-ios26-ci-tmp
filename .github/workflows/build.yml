@@ -1,168 +1,46 @@
-# GitHub Actions：haotian 移植的三条构建线
-#
-# 放置位置：你 fork 的仓库根目录 .github/workflows/build.yml
-# 说明：这里只放"生成小产物"的三条线。IPSW → 根盘（约 15 GB）不适合走 CI，
-#      放在本机 WSL2/Docker 里跑（见 tools/fetch-ipsw.sh），因为最终要写进手机的也在本机。
-#
-# 磁盘现实：ubuntu-latest 约 14 GB 可用、macos-26 约 14 GB 可用。
-#   - XNU + Mesa 构建会吃满，必须先 free-disk-space，并做 ccache。
-#   - 如果反复失败，别硬扛，开一台 self-hosted runner（你的 PC 就是）。
-#
-# 内核版本固定为 xnu-12377（iOS 26 线）。macos-26 镜像自带 Xcode 26.4/26.5
-# （iOS 26.5 SDK），满足 xnu26/deps-macos.sh 对 `xcrun --sdk iphoneos` 的要求；
-# KDK 26 不是硬依赖，缺它时脚本回落到 github.com/theo-os/xnu 的头文件副本。
-
-name: build-ios26
+name: loader-battery-isolation
 
 on:
   workflow_dispatch:
-    inputs:
-      target:
-        description: "all / kernel / userland / uefi"
-        default: all
-  # 只手动触发：本仓库是交接文档 + 历史产物，日常提交不该跑 20 分钟以上的构建。
-  # 需要时 Actions → build-ios26 → Run workflow。
 
-env:
-  # TODO: 改成你的 fork 与实际目录
-  KERNEL_REPO: https://github.com/iola1999/hackios-xnu-kernel
-  KERNEL_REF: k90-port            # haotian 分支请自建，例如 haotian-port
-  USERLAND_REPO: https://github.com/iola1999/hackios-xnu-userland
-  USERLAND_REF: k90-port
-  UEFI_REPO: https://github.com/7Night-kqx/uefi-dada
-  VERSION: "26.6.2"
-  BUILD: "23G90"
+permissions:
+  contents: read
 
 jobs:
-  kernel:
-    # iOS 26 的内核是 xnu-12377.121.6，只能 macos-26 + Xcode 26 构建。
-    # 容器里那条线（theos + Ubuntu）只编 xnu-8796（iOS 16.5 线），与 26 根盘 ABI 不匹配，不能用作降级方案。
-    if: github.event.inputs.target == 'all' || github.event.inputs.target == 'kernel' || github.event.inputs.target == '' || github.event_name == 'push'
-    runs-on: macos-26
-    timeout-minutes: 120
+  loader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BUILD_ID: ${{ github.sha }}
+      LOADER_VERSION: dsu-batt-ab-01
+      EXTRA_CFLAGS: -DDIRECT_PHONE_PLAT -DPHONE_PLAT_HAOTIAN
+      IOS_SYSTEM_IMAGE: ""
     steps:
       - uses: actions/checkout@v4
 
-      - name: 释放磁盘并装依赖
-        run: |
-          set -eux
-          df -h /
-          # 先清掉 runner 上不用的 SDK/模拟器，能腾出十几 GB
-          sudo rm -rf /Applications/Xcode_16*.app /Applications/Xcode_26.0*.app \
-                      /Library/Developer/CoreSimulator/Profiles/Runtimes/* \
-                      ~/Library/Developer/Xcode/DerivedData || true
-          df -h /
-          brew install ccache lld || true
-
-      - name: 缓存 ccache
-        uses: actions/cache@v4
-        with:
-          path: ~/.ccache
-          key: xnu26-${{ env.BUILD }}-${{ github.sha }}
-          restore-keys: xnu26-${{ env.BUILD }}-
-
-      - name: 取内核源码并打补丁
-        run: |
-          set -eux
-          git clone --depth 1 -b "$KERNEL_REF" "$KERNEL_REPO" work/kernel
-          cd work/kernel
-          # TODO: haotian 分支的板级补丁入口
-          # bash xnu26/apply.sh
-
-      - name: 构建内核
-        run: |
-          set -eux
-          cd work/kernel
-          # TODO: 确认脚本名与产物路径（dada 用 xnu26/build-macos.sh）
-          # bash xnu26/build-macos.sh
-          ls -l out/ || true
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kernel
-          path: work/kernel/out/
-          if-no-files-found: warn
-
-  userland:
-    if: github.event.inputs.target == 'all' || github.event.inputs.target == 'userland' || github.event.inputs.target == '' || github.event_name == 'push'
-    runs-on: macos-26
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: 释放磁盘
-        run: |
-          sudo rm -rf /Applications/Xcode_16*.app /Library/Developer/CoreSimulator/Profiles/Runtimes/* || true
-          df -h /
-
-      - name: 取用户态源码
-        run: |
-          set -eux
-          git clone --depth 1 -b "$USERLAND_REF" "$USERLAND_REPO" work/userland
-
-      - name: 构建 arm64e 用户态
-        run: |
-          set -eux
-          cd work/userland
-          # 必须用 Xcode 自带的 Apple clang：容器 clang 没有 ptrauth
-          xcrun --find clang && xcrun clang --version
-          # TODO: 按 dada 分支的 build 脚本调整
-          # FLASHBOOT=1 FLASHBOOT_ONLY=1 CRYPTEXES=flash bash userland/build.sh
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: userland
-          path: work/userland/out/
-          if-no-files-found: warn
-
-  uefi:
-    if: github.event.inputs.target == 'all' || github.event.inputs.target == 'uefi' || github.event.inputs.target == '' || github.event_name == 'push'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: 释放磁盘
-        uses: jlumbroso/free-disk-space@main
-        with:
-          tool-cache: true
-          android: true
-          dotnet: true
-          haskell: true
-
-      - name: 装 EDK2 依赖
+      - name: Install native LLVM tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential uuid-dev iasl nasm python3 python3-pip
-          df -h /
+          sudo apt-get install -y --no-install-recommends clang lld
+          clang --version
+          lld-link --version
 
-      - name: 取 UEFI 源码并构建
+      - name: Verify loader battery isolation and existing boot safety
         run: |
-          set -eux
-          git clone --depth 1 "$UEFI_REPO" work/uefi
-          cd work/uefi
-          # TODO: uefi-dada 用 apply.sh + Dockerfile 构建；haotian 要先改板级配置
-          # bash apply.sh
+          python3 haotian-port/persist-var/loader/test_battery_policy.py
+          python3 haotian-port/persist-var/loader/test_boot_safety.py
+
+      - name: Build the haotian ARM64 EFI loader
+        run: bash haotian-port/persist-var/loader/build.sh
+
+      - name: Record artifact and source provenance
+        run: |
+          mkdir -p loader-artifact
+          cp haotian-port/persist-var/loader/loader-phone.efi loader-artifact/loader-phone.efi
+          python3 haotian-port/persist-var/loader/build_manifest.py --image loader-artifact/loader-phone.efi --commit "$BUILD_ID" --version "$LOADER_VERSION" --cflags="$EXTRA_CFLAGS" --output loader-artifact/build-manifest.json
 
       - uses: actions/upload-artifact@v4
         with:
-          name: uefi
-          path: work/uefi/out/
-          if-no-files-found: warn
-
-  # 合成 boot-ios.img 建议在本机做：需要的 IPSW 派生文件（辅助盘 / 启动卷）
-  # 体积大且与设备强相关，放 CI 里只会反复搬 15 GB。
-  assemble:
-    needs: [kernel, userland, uefi]
-    if: always() && github.event.inputs.target != 'kernel' && github.event.inputs.target != 'userland' && github.event.inputs.target != 'uefi'
-    runs-on: ubuntu-22.04
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-      - name: 列出产物
-        run: find artifacts -type f -printf '%p %s\n' | sort
-      - uses: actions/upload-artifact@v4
-        with:
-          name: bundle
-          path: artifacts
+          name: loader-dsu-batt-ab-01-${{ github.sha }}
+          path: loader-artifact/
+          if-no-files-found: error

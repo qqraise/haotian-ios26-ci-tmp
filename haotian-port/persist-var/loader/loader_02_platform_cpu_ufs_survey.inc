@@ -416,6 +416,7 @@ static struct loader_battery charger_shared __attribute__((aligned(0x2000))) = {
 static efi_charger_ex *CHARGER_EX;
 static efi_qcom_charger *QCOM_CHARGER;
 static int charger_enabled;
+static int charger_poll_allowed = 1; /* default preserves legacy behaviour; per-run loader_battery=0 overrides */
 
 /* The screen recording the last kernel left in memory, if it made one ("oem recording" stages it). */
 static const char *recording_data;
@@ -553,7 +554,7 @@ charger_poll(void)
 	efi_status s;
 	int have_soc = 0, have_voltage = 0;
 
-	if (!charger_enabled) {
+	if (!charger_enabled || !charger_poll_allowed) {
 		return;
 	}
 	memset(&status, 0, sizeof(status));

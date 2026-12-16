@@ -483,6 +483,11 @@ run_kernel(int have_checkpoint, uint64_t checkpoint)
 	int torch_requested = 0;
 	/* "cam=5" there too: the phone's wide camera is iOS's (bsd/dev/annibale/annibale_camera.c) */
 	int camera_requested = 0;
+	int loader_battery_mode = -1;
+	if (!loader_battery_parse(pi.cmdline, &loader_battery_mode)) {
+		print("battery: invalid or duplicate loader_battery argument; use one loader_battery=0 or =1\n");
+		return 0;
+	}
 	/* (the loader stays for run after run: what the last run's arguments said must not hold for this one) */
 	gamut_p3 = 0;
 	front_cam_rotation_isp = 0;     /* K90's measured mounting angle; frontcamrot= overrides */
@@ -526,7 +531,12 @@ run_kernel(int have_checkpoint, uint64_t checkpoint)
 		print("dsu: demand mode needs ufs=2, native UFS off, and bootcpu on another core\n");
 		return 0;
 	}
-	if (battery_requested) {
+	/* This controls only this run's EFI calls; disabling cannot undo a previous initialize(). */
+	charger_poll_allowed = loader_battery_mode != 0;
+	print("battery: loader policy %s, kernel battery=%u, EFI queries allowed=%u\n",
+	    loader_battery_mode < 0 ? "legacy" : loader_battery_mode ? "enabled" : "disabled",
+	    (uint64_t)battery_requested, (uint64_t)charger_poll_allowed);
+	if (loader_battery_start_requested(loader_battery_mode, battery_requested)) {
 		charger_start();
 	}
 	if (low_dma_requested && low_dma == 0) {
@@ -666,7 +676,7 @@ run_kernel(int have_checkpoint, uint64_t checkpoint)
 		}
 		if (n < BOOT_LINE_LENGTH - 1) ba->commandLine[n++] = ' ';
 	}
-	if (battery_requested) {
+	if (loader_battery_start_requested(loader_battery_mode, battery_requested)) {
 		static const char prefix[] = "battery_shared_pa=0x";
 		static const char hex[] = "0123456789abcdef";
 		uint64_t address = (uint64_t)(uintptr_t)&charger_shared;

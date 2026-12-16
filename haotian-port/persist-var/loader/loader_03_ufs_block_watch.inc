@@ -827,7 +827,7 @@ lc_watch_round(const struct kernel_live *live, uint64_t slide, uint64_t started,
 		*last_pet = READ_SYSREG(CNTVCT_EL0);
 	}
 	/* Qualcomm's UEFI charger stack owns the PMIC/GLINK side; keep XNU's cache live. */
-	if (charger_enabled && seconds_since(*last_battery) >= 5 && hc_list_is_uefis()) {
+	if (charger_poll_allowed && charger_enabled && seconds_since(*last_battery) >= 5 && hc_list_is_uefis()) {
 		/* (not while the kernel's own transfer list is in: Qualcomm's DXEs are not to touch the storage) */
 		charger_poll();
 		*last_battery = READ_SYSREG(CNTVCT_EL0);

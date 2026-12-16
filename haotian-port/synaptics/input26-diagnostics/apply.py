@@ -19,19 +19,45 @@ def apply_text(source):
     once('#include <sys/sysctl.h>', '#include <sys/sysctl.h>\n#include <sys/stat.h>')
     once('static void say(const char *format, ...)', '''/* Enabled only after the exact diagnostic boot argument is parsed. */
 static int haotian_trace_fd = -1;
+static bool haotian_trace_snapshot_enabled;
+static struct {
+    uint64_t total, offset;
+    char data[8192];
+} haotian_trace_snapshot = {8192, 0, {0}};
+static size_t haotian_trace_used;
+static void
+haotian_trace_publish(const char *line, size_t bytes)
+{
+    if (!haotian_trace_snapshot_enabled) return;
+    size_t remaining = sizeof(haotian_trace_snapshot.data) - 1 - haotian_trace_used;
+    size_t copy = bytes < remaining ? bytes : remaining;
+    if (copy) {
+        memcpy(haotian_trace_snapshot.data + haotian_trace_used, line, copy);
+        haotian_trace_used += copy;
+    }
+    /* BSS starts zeroed, and each update is the full zero-padded snapshot.
+     * Offset zero resets the outbox transfer but reuses its existing allocation. */
+    haotian_trace_snapshot.total = sizeof(haotian_trace_snapshot.data);
+    haotian_trace_snapshot.offset = 0;
+    (void)sysctlbyname("kern.annibale.outbox", NULL, NULL,
+        &haotian_trace_snapshot, sizeof(haotian_trace_snapshot));
+}
 static void say(const char *format, ...)''')
     once('    if (n > 0) write(STDERR_FILENO, line, (size_t)n < sizeof(line) ? (size_t)n : sizeof(line) - 1);', '''    if (n > 0) {
         size_t bytes = (size_t)n < sizeof(line) ? (size_t)n : sizeof(line) - 1;
         /* The identical bounded trace survives console wrap and global say drops. */
-        if (haotian_trace_fd >= 0 && (!strncmp(line, "it:", 3) || !strncmp(line, "ib:", 3) ||
+        if (haotian_trace_snapshot_enabled && (!strncmp(line, "it:", 3) || !strncmp(line, "ib:", 3) ||
             !strncmp(line, "input26: trace=", 15))) {
-            size_t done = 0;
-            while (done < bytes) {
-                ssize_t wrote = write(haotian_trace_fd, line + done, bytes - done);
-                if (wrote < 0 && errno == EINTR) continue;
-                if (wrote <= 0) break;
-                done += (size_t)wrote;
+            if (haotian_trace_fd >= 0) {
+                size_t done = 0;
+                while (done < bytes) {
+                    ssize_t wrote = write(haotian_trace_fd, line + done, bytes - done);
+                    if (wrote < 0 && errno == EINTR) continue;
+                    if (wrote <= 0) break;
+                    done += (size_t)wrote;
+                }
             }
+            haotian_trace_publish(line, bytes);
         }
         write(STDERR_FILENO, line, bytes);
     }''')
@@ -68,6 +94,7 @@ haotian_trace_button(void)
                 trace++;
             }''')
     once('    sleep(3);', '''    if (haotian_input_trace) {
+        haotian_trace_snapshot_enabled = true;
         int fd = open("/var/tmp/haotian-input26.trace", O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0600);
         if (fd >= 0 && (fchmod(fd, 0600) != 0 || fchown(fd, 0, 0) != 0)) {
             close(fd);
