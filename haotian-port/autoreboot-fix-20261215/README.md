@@ -93,8 +93,57 @@ Android 自动恢复 B 槽后再临时启动 loader 读回 `rawdump` 前 256 KiB
 | `scripts/apply_helper.py` / `build_autolock.py` | 早期「禁用自动锁屏」候选，已排除该路径，保留作记录 |
 | `scripts/keepawake.m` 等 | 仅诊断用常亮注入，**明确不作为修复方案** |
 
-## 5. 状态
+## 5. 实机第一轮（2026-12-16）：`ab-both` 复现成功，且是 watchdog 硬复位
 
-内核、加载器、三个载荷、监控与读回脚本都已就绪；**实机 A/B 尚未执行**，
-因为本轮开始时手机没有连到 adb/fastboot（`adb devices` 与 `fastboot devices` 均为空）。
-设备一接上即可直接跑 `run_ab_matrix.py`，不需要重新构建内核。
+`adb` 上线后执行 `run_ab_matrix.py --variants ab-both --seconds 420`，
+目录 `.tmp/autolock/abmatrix-20261216-095856/`。
+
+- 诊断内核正常启动，日志同时出现 `battery: BQ27Z561 SOC=88% V=4215 mV I=-360 mA T=26.75 C`
+  与 `HOST_MANUAL present_window ... rate_millihz=10005 ... auto=00000001`，
+  即**电池采样线程与 120 Hz host-manual presenter 确实在同时运行**。
+- 存活 **387 s** 后 `getvar result` 超时掉线；`android_restored=True`，
+  `boot reason = bootloader,1797386808`；加载器在复位后窗口内**不再响应**
+  （`AFTER: no loader response within window (panic reset path)`）。
+- `oem partread rawdump 0 0x40000` 读回 256 KiB，但**没有任何 panic 文本**
+  （`panic_text_bytes=8`，`panic`/`Debugger`/`Backtrace` 关键字全 0）。
+  ⇒ 复位**不是内核 panic**，此前「把 panic 文本落到 rawdump」的诊断路线对这条路径无效。
+
+### rawdump 里挖到的 APSS 看门狗证据
+
+读到的是 Qualcomm `Raw_Dmp!` minidump 目录表（`md_RST_STAT.BIN`、`md_CPUCP_LOGBUF.BIN`、
+`md_PM_PON_HIST.BIN`、`md_XBL_LOG.BIN` 等），内含 CPUCP / TZ-XBL 日志：
+
+```
+[0][402899411] W: APSS Non Secure watchdog bite triggered
+[0][520417000] W: APSS Secure watchdog bite triggered
+0      20.983150 WDT bite: now_ticks 608239, last_pat 416854, from VM 3
+0      20.984136 Abort: Watchdog bite from PC 0xffffff8436c41cb4, FP 0xffffff89ba010e80
+0      20.984190 WDT: Triggering NS Watchdog Bite
+```
+
+`402899411 / 19.2 MHz ≈ 20.98 s`，与 TZ 时间戳 `20.983150` 完全吻合，是**同一次复位**。
+`now_ticks - last_pat = 191385` ticks ≈ 5.8 s（32.768 kHz）未喂狗。
+注意这是 rawdump 中**留存的某次早期启动 21 s 时**的咬狗记录（本次运行了 387 s），
+因此它证明的是「该硬件/内核组合确实会发生 NS watchdog 咬狗，且给出咬狗时 PC」，
+不能直接等同于本次 387 s 复位；但本次同样是硬复位、无 panic 文本、加载器失联，特征一致。
+
+**结论修正**：自动重启是 CPU 停摆型硬件看门狗复位，不是 orderly reboot 也不是内核 panic。
+这与「120 Hz + 电池同时驱动才触发」吻合——电池线程的 bit-bang I2C 忙等
+（`clock_high()` 最长 50 ms、`bus_reinit()` 100 ms、`pause_bus()` 5 µs 一次）
+与 presenter 提交窗口争抢，且 GPIO52/53 属 QUP1 SE5、存在 `pins_taken` 抢占记录，
+是最可疑的停摆来源。host-manual 补丁本身无忙等、无关中断，只是每次提交写 `FLIP_CTL_START`。
+
+### 下一步
+
+1. 恢复 USB 后跑 `--variants ab-nomanual ab-nobatt` 两个对照，确认「缺一不触发」。
+2. 诊断路线要改：watchdog 咬狗没有 panic 上下文，需靠**内核进度心跳写入 loader mailbox
+   或 rawdump 自定义标记**定位停摆点，而不是等 panic 文本。
+3. 正式修复候选：把电池采样的忙等改为带超时退让/可睡眠，并避免与 QUP1 SE5 抢占，
+   这样既保住 120 Hz 与电量显示，也不增加耗电。
+
+## 6. 状态
+
+内核、加载器、三个载荷、监控与读回脚本都已就绪；`ab-both` 已实机复现并取到看门狗证据。
+本轮结束时设备停在 `???????????? fastboot`，`getvar`/`reboot` 均报
+`Write to device failed (no link)`（Windows 侧 `Android Bootloader Interface` 显示 OK），
+需要重新插拔 USB 或长按电源键强制重启才能继续执行两个对照变体与 WiFi 固件取证。

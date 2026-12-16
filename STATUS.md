@@ -1,6 +1,28 @@
-# 当前状态：2026-12-15 自动重启根因隔离 + WiFi PEACH 内核候选
+# 当前状态：2026-12-16 实机复现 + APSS 看门狗证据 / WiFi PEACH 内核候选
 
-**最新（22:30）**：按用户给出的关键线索「120 Hz 修复与电池驱动同时启用才触发重启，单独不触发」，
+**最新（12-16 10:15）**：手机接上 adb 后跑完 `ab-both` 单变体实证，**成功复现自动重启，并取得此前一直缺的复位类型硬证据**。
+
+- `run_ab_matrix.py --variants ab-both --seconds 420`，目录 `.tmp/autolock/abmatrix-20261216-095856/`：
+  诊断内核里电池采样（`battery: BQ27Z561 SOC=88% ...`）与 120 Hz host-manual
+  （`HOST_MANUAL present_window ... rate_millihz=10005`）**确实同时运行**；存活 **387 s** 后掉线，
+  `android_restored=True`、`boot reason=bootloader,...`、复位后加载器在窗口内不再响应。
+- `oem partread rawdump 0 0x40000` 读回 256 KiB，**无任何 panic 文本**（8 字节空白，
+  `panic`/`Debugger`/`Backtrace` 全 0）⇒ 复位不是内核 panic，rawdump panic 落盘诊断对这条路径无效。
+- 读回内容是 Qualcomm `Raw_Dmp!` minidump 目录表，内含 CPUCP/TZ-XBL 日志：
+  `APSS Non Secure watchdog bite triggered`、`WDT bite: now_ticks 608239, last_pat 416854, from VM 3`、
+  `Abort: Watchdog bite from PC 0xffffff8436c41cb4, FP 0xffffff89ba010e80`、`WDT: Triggering NS Watchdog Bite`。
+  `402899411 / 19.2 MHz ≈ 20.98 s` 与 TZ 时间戳吻合；191385 ticks ≈ 5.8 s 未喂狗。
+  该记录对应留存的某次早期启动 21 s 咬狗（本次跑了 387 s），但证明该组合会发生 NS watchdog 咬狗，
+  且本次同样是硬复位、无 panic、加载器失联。
+- **结论**：自动重启是 CPU 停摆型硬件看门狗复位；最可疑来源是电池线程 bit-bang I2C 忙等
+  （`clock_high()` 50 ms、`bus_reinit()` 100 ms、GPIO52/53 属 QUP1 SE5 且有 `pins_taken` 抢占记录）
+  与 presenter 提交窗口争抢。host-manual 补丁本身无忙等/无关中断。
+- **阻塞**：本轮结束时设备停在 `???????????? fastboot`，`getvar`/`reboot` 报
+  `Write to device failed (no link)`（Windows 侧 `Android Bootloader Interface` 为 OK），
+  需重新插拔 USB 或长按电源键强制重启，才能继续跑 `ab-nomanual`/`ab-nobatt` 对照与取 PEACH 固件。
+  详见 [autoreboot-fix-20261215/README.md](haotian-port/autoreboot-fix-20261215/README.md) 第 5 节。
+
+**12-15 22:30（上一轮）**：按用户给出的关键线索「120 Hz 修复与电池驱动同时启用才触发重启，单独不触发」，
 自动重启排查已从用户态/睡眠方向收敛到两个内核驱动的运行时交互；WiFi 则从资料梳理推进到
 **可编译的 PEACH/WCN7861 ath12k 内核补丁与 CI 构建**。本轮没有使用常亮/常唤醒作为修复手段。
 
@@ -28,9 +50,8 @@
   固件入口/文件名与 vendor 取证见
   [wifi-peach-20261215/README.md](haotian-port/wifi-peach-20261215/README.md)；
   参考设备 PEACH 固件清单 `.tmp/wifi/ref/firmware-manifest.tsv`（8 个 vendor 文件及 SHA256）。
-- **待实机**：本轮手机未连到 adb/fastboot（`adb devices` 与 `fastboot devices` 为空），
-  因此 A/B 矩阵与 WiFi 上机验证尚未执行；内核、加载器、三个载荷、监控/读回脚本均已备好，
-  设备一接上即可直接跑，无需重新构建内核。
+- **遗留待办（12-15 时点，现已部分完成）**：`ab-both` 已于 12-16 实机跑完；
+  `ab-nomanual`/`ab-nobatt` 两个对照变体与 WiFi 上机验证仍待设备恢复 USB 后执行。
 
 **18:10（历史）**：合并包（CS35L43 音频 + 数据固化 + 120 Hz host-manual + 触控 + 电量 + 按键）可在 iOS 正常启动并留机，但设备约 3–5 分钟后自动重启回 Android B 槽。最新 `sleepd` XPC stub 试验（`haotian-port/sleepd-stub-20261215/`）确认：stub 已由 launchd 拉起并监听 `com.apple.sleepd.sleepserver`（`sleepd-stub: starting/listening`，pid 37），SpringBoard 的 sleepd 连接报错从单快照 1742 条降到 0；**但重启依旧**。1 秒轮询日志显示掉线前统一出现 `[Backlight] Setting minimum brightness level: 0.000000`、`[IdleTimer] attention client ... cannot reset`、`[TouchEvents] canceling paths ... locked`，随后约 1–10 秒静默复位，无 panic / `THE KERNEL HUNG` / watchdog 超时文本 → 下一步验证空闲自动锁屏/睡眠路径（禁用自动锁屏或持有 idle sleep 断言）。
 

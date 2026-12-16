@@ -1,0 +1,38 @@
+{
+  "out": "C:\\Users\\28130\\WorkBuddy\\spaces\\2026_12_07_10-01-55\\.tmp\\autolock\\abmatrix-20261216-095856",
+  "started_wall": 1797386336.9709275,
+  "image": "C:\\Users\\28130\\WorkBuddy\\spaces\\2026_12_07_10-01-55\\.tmp\\paniclog\\Mu-haotian-dsu-diag.img",
+  "variants": {
+    "ab-both": {
+      "payload": "C:\\Users\\28130\\WorkBuddy\\spaces\\2026_12_07_10-01-55\\.tmp\\autolock\\run-payload-ab-both.bin",
+      "expected_sha256": "14567e91171f2c69ea46be7c558e82295bb96ffa01e400d7ace593909f9dafdf",
+      "monitor_rc": 0,
+      "monitor_seconds": 480.0,
+      "survived_seconds": 387,
+      "result_after_stop": null,
+      "android_restored": true,
+      "android_boot_reason_head": [
+        "bootloader,1797386808",
+        "reboot,userrequested,1797383460",
+        "reboot,userrequested,1797351761"
+      ],
+      "after": 0,
+      "failure": null,
+      "read_part_rc": 0,
+      "rawdump_bytes": 262144,
+      "panic_text_bytes": 8,
+      "panic_markers": {
+        "panic": 0,
+        "Panic": 0,
+        "Debugger": 0,
+        "Backtrace": 0,
+        "Kernel": 0,
+        "rawdump": 0
+      },
+      "panic_head": [
+        "Raw_Dmp!"
+      ]
+    }
+  },
+  "finished_wall": 1797387068.526102
+}
