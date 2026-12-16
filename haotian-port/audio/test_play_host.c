@@ -18,9 +18,10 @@ static int dsp_failure=-1;
 static bool heartbeat_stalled;
 static bool program_corrupted;
 static uint32_t test_program_verify,program_reads;
+static uint32_t test_diagnostic_enabled=1;
 static bool PE_parse_boot_argn(const char *name,void *value,unsigned size) {
     if (!strcmp(name,"haotian_audio_diag")) {
-        assert(size==sizeof(uint32_t));*(uint32_t *)value=1;return true;
+        assert(size==sizeof(uint32_t));*(uint32_t *)value=test_diagnostic_enabled;return true;
     }
     assert(!strcmp(name,"haotian_audio_pm_verify") && size==sizeof(test_program_verify));
     memcpy(value,&test_program_verify,size);return true;
@@ -138,6 +139,7 @@ static bool haotian_amp_identity_xfer(uint8_t address,const uint8_t *w,size_t wn
 
 int main(int argc,char **argv) {
     assert(argc==3);
+    test_diagnostic_enabled=strcmp(argv[2],"diagnostic-off")!=0;
     test_program_verify=!strcmp(argv[2],"normal-verify") || !strcmp(argv[2],"program-corruption");
     FILE *f=fopen(argv[1],"rb");assert(f);
     assert(fread(haotian_fw_slot,1,HH_CAPACITY,f)==HH_CAPACITY);fclose(f);
@@ -202,9 +204,21 @@ int main(int argc,char **argv) {
                     test_time+=100000000;(void)haotian_audio_health();
                 }
                 assert(haotian_play_failed && !gpio_state[107] && !gpio_state[108]);
+            } else if (!strcmp(argv[2],"diagnostic-window") || !strcmp(argv[2],"diagnostic-off")) {
+                /* A short first playback must produce a snapshot by its first
+                 * health check, rather than waiting until its final segment. */
+                for (unsigned i=0;i<16;i++) {
+                    test_time+=100000000;assert(haotian_audio_health());
+                    unsigned expected=i<3?1:i<6?2:i<9?3:4;
+                    assert(haotian_diagnostic_count==(test_diagnostic_enabled?expected:0));
+                }
+                assert(haotian_play_power(false));
+                test_time+=100000000;assert(haotian_audio_health());
+                assert(haotian_diagnostic_count==(test_diagnostic_enabled?4:0));
             } else if (!strcmp(argv[2],"thermal-fault")) {
                 *test_register(&chips[1],0x10010)|=0x04000000;test_time+=100000000;
                 assert(!haotian_audio_health() && haotian_play_failed);
+                assert(haotian_diagnostic_count==0);
                 assert(!gpio_state[107] && !gpio_state[108]);
             } else if (!strcmp(argv[2],"mute-bus-failure")) {
                 fail_transaction=transactions+1;haotian_play_volume(0,false);

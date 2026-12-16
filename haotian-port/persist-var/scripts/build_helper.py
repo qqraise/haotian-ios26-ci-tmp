@@ -11,13 +11,13 @@ The local cross toolchain paths below are the ones used on the build VM; overrid
 import argparse, hashlib, json, pathlib, subprocess, sys
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--helper-src', type=Path, required=True)
-ap.add_argument('--userland', type=Path, default=pathlib.Path('/home/tomid/userland/userland'))
-ap.add_argument('--mkapfs', type=Path, default=pathlib.Path('/home/tomid/userland/tools/apfs/mkapfs.py'))
+ap.add_argument('--helper-src', type=pathlib.Path, required=True)
+ap.add_argument('--userland', type=pathlib.Path, default=pathlib.Path('/home/tomid/userland/userland'))
+ap.add_argument('--mkapfs', type=pathlib.Path, default=pathlib.Path('/home/tomid/userland/tools/apfs/mkapfs.py'))
 ap.add_argument('--clang', default='/usr/bin/clang-21')
 ap.add_argument('--ld', default='/home/tomid/haotian-tests/20261210-air-arm64e/toolchain/linux/iphone/bin/ld')
 ap.add_argument('--ldid', default='/home/tomid/haotian-tests/20261210-air-arm64e/ldid')
-ap.add_argument('--output', type=Path, required=True)
+ap.add_argument('--output', type=pathlib.Path, required=True)
 a = ap.parse_args()
 
 src = a.helper_src.resolve()

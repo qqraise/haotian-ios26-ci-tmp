@@ -1,5 +1,7 @@
 # WiFi PEACH / WCN7861（17cb:110e）修复进展
 
+> 2026-12-16 审查：此前 PEACH 补丁仅在专项分支，main 实际尚未集成；本地修复已补齐。联网仍未验证。必须同时设置 `pcie=10 pcie_power=1` 并打包本机匹配固件，详见 [审查与验证报告](REVIEW-20261216.md)。
+
 ## 硬件与问题
 
 - 设备树节点 `/soc/qcom,cnss-peach@b0000000`（`compatible = "qcom,cnss-peach"`，
@@ -74,7 +76,7 @@ CI `wifi=yes` 构建 **run `49563477102` 已 success**（artifact `16893363064`�
 
 1. 把上述固件按内核期望的文件名放进 ramdisk 的 `fw/`（用 `mkapfs.py` 的 `fw` 卷，
    沿用 `build_autolock.py` 的流程），重建 payload。
-2. cmdline 加 `pcie=10`（启动 ath12k 驱动），必要时 `pcie_bdf=`、`pcie_fw=`、`pcie_qdss=1`。
+2. cmdline 加 `pcie=10 pcie_power=1`（启动 PCIe 上电、固件及 ath12k 驱动；loader 还须提供有效 `lowdma`/`lowdma_mb`），必要时 `pcie_bdf=`、`pcie_fw=`、`pcie_qdss=1`。
 3. 观察 `pcie: step 7/9`、`lx: BAR0 ... PCI device 0x110e`、`ath12k` 日志与 wlan 接口；
    成功基线是 K90 已从 iOS 设置加入 WPA2 网络并上网。
 

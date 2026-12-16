@@ -1,0 +1,15 @@
+Host model only; ASan/UBSan; no physical audibility claim.
+PASS protected amplifier state machine: normal
+PASS protected amplifier state machine: normal-verify
+PASS protected amplifier state machine: bad-bundle
+PASS protected amplifier state machine: load-failure
+PASS protected amplifier state machine: program-corruption
+PASS protected amplifier state machine: preflight-mpu
+PASS protected amplifier state machine: second-amp-failure
+PASS protected amplifier state machine: thermal-fault
+PASS protected amplifier state machine: mute-bus-failure
+PASS protected amplifier state machine: mailbox-error
+PASS protected amplifier state machine: mailbox-wrap
+PASS protected amplifier state machine: heartbeat-stall
+PASS protected amplifier state machine: diagnostic-window
+PASS protected amplifier state machine: diagnostic-off

@@ -21,5 +21,6 @@ with tempfile.TemporaryDirectory(prefix='haotian-play-test-') as tmp:
                     '-fsanitize=address,undefined', '-fno-sanitize-recover=all',
                     '-I', str(root), str(source), '-o', str(binary)], check=True)
     for mode in ('normal', 'normal-verify', 'bad-bundle', 'load-failure', 'program-corruption', 'preflight-mpu', 'second-amp-failure',
-                 'thermal-fault', 'mute-bus-failure', 'mailbox-error', 'mailbox-wrap', 'heartbeat-stall'):
+                 'thermal-fault', 'mute-bus-failure', 'mailbox-error', 'mailbox-wrap', 'heartbeat-stall',
+                 'diagnostic-window', 'diagnostic-off'):
         subprocess.run([str(binary), str(Path(sys.argv[1]).resolve()), mode], check=True)

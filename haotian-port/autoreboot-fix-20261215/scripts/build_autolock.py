@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the auto-lock-disabled helper init, RAM disk and payload on the build VM.
+"""Rebuild the historical autolock candidate with normal system lock policy.
 
 Inputs (on the VM):
   /home/tomid/haotian-tests/20261215-persist/helper-src/{init.c,init_mount.inc,init_weights.inc}
@@ -18,7 +18,7 @@ USERLAND = pathlib.Path('/home/tomid/userland')
 XN = PERSIST / 'xnuloader'
 LD = '/home/tomid/haotian-tests/20261210-air-arm64e/toolchain/linux/iphone/bin/ld'
 LDID = '/home/tomid/haotian-tests/20261210-air-arm64e/ldid'
-APPLY = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else W / 'apply_helper.py'
+APPLY = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).with_name('apply_helper.py')
 
 W.mkdir(parents=True, exist_ok=True)
 sha = lambda p: hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
@@ -29,7 +29,7 @@ src.mkdir(exist_ok=True)
 for name in ('init.c', 'init_mount.inc', 'init_weights.inc'):
     shutil.copy2(PERSIST / 'helper-src' / name, src / name)
 subprocess.run([sys.executable, str(APPLY), str(src)], check=True)
-assert 'springboard_disable_autolock' in (src / 'init_mount.inc').read_text()
+assert 'haotian_restore_lock_preferences' in (src / 'init_mount.inc').read_text()
 
 # 2. compile + sign the static helper init (same flags as build_helper.py)
 program = W / 'init'
@@ -48,7 +48,7 @@ assert p.returncode == 0, 'clang failed'
 subprocess.run([LDID, '-S', '-Cadhoc', str(program)], check=True)
 program.chmod(0o755)
 blob = program.read_bytes()
-assert b'AUTOLOCK: wrote' in blob and b'PERSIST-MARKER' in blob and b'DATA-VOLUME-MODE' in blob
+assert b'LOCK-PREFS: restored' in blob and b'PERSIST-MARKER' in blob and b'DATA-VOLUME-MODE' in blob
 
 # 3. RAM disk = sleepd-tree with the new init
 tree = W / 'autolock-tree'
@@ -76,7 +76,7 @@ assert hit and (v.inode(hit[0]).mode & 0o111)
 init_blob = v.inode(hit[0]).contents()
 checks = {
     'init_matches': init_blob == blob,
-    'init_has_autolock': b'AUTOLOCK: wrote' in init_blob,
+    'init_restores_lock_policy': b'LOCK-PREFS: restored' in init_blob,
     'init_has_persist_marker': b'PERSIST-MARKER' in init_blob,
     'sleepd_stub_present': bool(v.lookup('/bin/sleepd-stub')),
     'sleepd_job_present': bool(v.lookup('/LaunchDaemons/com.apple.sleepd.plist')),

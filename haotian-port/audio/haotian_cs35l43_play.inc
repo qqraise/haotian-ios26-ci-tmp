@@ -409,9 +409,13 @@ bool haotian_audio_health(void) {
             }
         }
         if (!ok) haotian_play_fault("fault monitor");
-        /* Bounded snapshots only after protection checks pass during playback. */
+        /* Capture the first healthy playback window, including short tones.
+         * Then space the remaining snapshots by three health polls. Reset the
+         * interval: an equality-only tick counter otherwise logs just once. */
         if (ok && haotian_play_powered && haotian_diagnostic_enabled &&
-            haotian_diagnostic_count<4 && ++haotian_diagnostic_ticks==3) {
+            haotian_diagnostic_count<4 &&
+            (haotian_diagnostic_count==0 || ++haotian_diagnostic_ticks>=3)) {
+            haotian_diagnostic_ticks=0;
             haotian_diagnostic_count++;haotian_play_diagnostic();
         }
     }

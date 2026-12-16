@@ -78,6 +78,13 @@ jobs:
       - name: 应用 haotian Synaptics 触控
         run: python3 haotian-port/synaptics/apply_kernel.py work/kernel
 
+      - name: Validate touch drag and independent multitouch lifetimes
+        run: |
+          clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined haotian-port/synaptics/test_syna_touch_decode.c -o /tmp/haotian-touch-decode-test
+          /tmp/haotian-touch-decode-test
+          clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined haotian-port/synaptics/test_syna_gestures.c -o /tmp/haotian-touch-gestures-test
+          /tmp/haotian-touch-gestures-test
+
       - name: 应用 haotian 面板 120 Hz DDIC 模式
         run: python3 haotian-port/display/apply_kernel.py work/kernel
 
@@ -133,8 +140,17 @@ jobs:
       - name: Apply manual-trigger production presentation
         run: python3 haotian-port/display-host-manual/apply_kernel.py work/kernel
 
+      - name: Preserve display-off requests and verify lock/wake brightness
+        run: |
+          python3 haotian-port/display-lock/apply_kernel.py work/kernel
+          python3 haotian-port/display-lock/test_lock.py work/kernel/xnu/files/iokit/Kernel/MiniFramebufferDCS.inc
+          python3 haotian-port/display-lock/test_preferences.py
+
       - name: Validate SSC samples and guard WCN7850 endpoint setup
-        run: python3 haotian-port/sensor-wifi/apply_kernel.py work/kernel
+        run: |
+          python3 haotian-port/sensor-wifi/test_apply_kernel.py
+          python3 haotian-port/wifi-peach-20261215/test_preflight.py
+          python3 haotian-port/sensor-wifi/apply_kernel.py work/kernel
 
       - name: deps stage1（依赖源码 + iPhoneOS SDK）
         run: |
