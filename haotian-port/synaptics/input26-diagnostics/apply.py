@@ -16,6 +16,25 @@ def apply_text(source):
 
     if 'haotian_input_trace' in source:
         raise ValueError('input26 diagnostic already applied')
+    once('#include <sys/sysctl.h>', '#include <sys/sysctl.h>\n#include <sys/stat.h>')
+    once('static void say(const char *format, ...)', '''/* Enabled only after the exact diagnostic boot argument is parsed. */
+static int haotian_trace_fd = -1;
+static void say(const char *format, ...)''')
+    once('    if (n > 0) write(STDERR_FILENO, line, (size_t)n < sizeof(line) ? (size_t)n : sizeof(line) - 1);', '''    if (n > 0) {
+        size_t bytes = (size_t)n < sizeof(line) ? (size_t)n : sizeof(line) - 1;
+        /* The identical bounded trace survives console wrap and global say drops. */
+        if (haotian_trace_fd >= 0 && (!strncmp(line, "it:", 3) || !strncmp(line, "ib:", 3) ||
+            !strncmp(line, "input26: trace=", 15))) {
+            size_t done = 0;
+            while (done < bytes) {
+                ssize_t wrote = write(haotian_trace_fd, line + done, bytes - done);
+                if (wrote < 0 && errno == EINTR) continue;
+                if (wrote <= 0) break;
+                done += (size_t)wrote;
+            }
+        }
+        write(STDERR_FILENO, line, bytes);
+    }''')
     once('static bool touch_latency;', '''static bool touch_latency;
 /* Separate bounded budgets retain key combinations after a long touch test.
  * At most 24 touch + 16 button lines per process; all timestamps are ticks. */
@@ -48,8 +67,16 @@ haotian_trace_button(void)
                 }
                 trace++;
             }''')
-    once('    sleep(3);', '''    if (haotian_input_trace)
-        say("input26: trace=1 touch_budget=24 button_budget=16 latency=%u\\n", touch_latency);
+    once('    sleep(3);', '''    if (haotian_input_trace) {
+        int fd = open("/var/tmp/haotian-input26.trace", O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC, 0600);
+        if (fd >= 0 && (fchmod(fd, 0600) != 0 || fchown(fd, 0, 0) != 0)) {
+            close(fd);
+            fd = -1;
+        }
+        haotian_trace_fd = fd;
+        say("input26: trace=1 pid=%d touch_budget=24 button_budget=16 latency=%u file=%d\\n",
+            getpid(), touch_latency, fd >= 0);
+    }
     sleep(3);''')
     once('\t\tint mode_low = touch_mode & 0xff;', '''\t\tint mode_low = touch_mode & 0xff;
         /* This runs before the wake/off filter, unlike existing tl:i. */

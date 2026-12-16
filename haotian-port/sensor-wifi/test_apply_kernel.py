@@ -80,6 +80,16 @@ SSC = """\
 """
 
 MHI_FW = """\
+#define WINDOW_REG 0x310c
+static uint32_t
+card_rd(uint32_t off)
+{
+ wr(bar + WINDOW_REG, off); (void)rd(bar + WINDOW_REG); return 0;
+}
+static void card_wr(uint32_t off, uint32_t value)
+{
+ wr(bar + WINDOW_REG, value); (void)rd(bar + WINDOW_REG);
+}
 \timage = annibale_image_file("fw", names[which], &disk_size, &disk);
 \tprintf("pcie: step 7: SoC version %#llx (major %llu minor %llu): %s, %llu bytes from md%d\\n", soc_version,
 \t    (soc_version >> 8) & 0xf, (soc_version >> 4) & 0xf, names[which], disk_size, disk);
@@ -120,6 +130,7 @@ int\t lx_os_radio_registers(unsigned long long *physical, unsigned long *size);
 MHI_PRIVATE = "bool mhi_pcie_radio_registers(uint64_t *pa, uint64_t *size);    /* BAR0 */\n"
 
 LX_PCI = """\
+#define WCN7850_WINDOW_REG\t0x310c
 #define WCN7850_VENDOR\t\t0x17cb
 #define WCN7850_DEVICE\t\t0x1107
 
@@ -248,7 +259,8 @@ typedef uint32_t u32;
 #define WINDOW_ENABLE_BIT 0x40000000u
 #define WINDOW_VALUE_MASK 0x1f80000u
 #define WCN7850_WINDOW_REG 0x310cu
-static unsigned char memory[0x3200];
+static unsigned char memory[0x3300];
+static u32 bus_window_reg=0x3278;
 static struct { unsigned char *mem; } bus = { memory };
 static u32 wanted;
 static unsigned reads, logs;
@@ -258,7 +270,7 @@ static u32 bus_read32(void *ab, u32 offset) { (void)ab; assert(offset==TCSR_SOC_
 static u32 ioread32(unsigned char *address) {
     ++reads;
     switch (address - memory) {
-    case 0x310c: return 0x40000036;
+    case 0x3278: return 0x40000036;
     case 0: return 0x100;
     case 8: return 0xdeadbeef;
     case 0x48: return 0;

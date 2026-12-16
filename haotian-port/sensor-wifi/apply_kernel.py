@@ -222,7 +222,23 @@ def mhi_private(text):
     return replace_once(text, old, new)
 
 
+def mhi_window_registers(text):
+    if 'PEACH_REMAP_WINDOW_REG' in text:
+        return text
+    anchor = 'static uint32_t\ncard_rd(uint32_t off)'
+    selection = ('/* Stock cnss2/reg.h: PEACH uses 0x3278, K90 uses 0x310c. */\n'
+                 '#define PEACH_REMAP_WINDOW_REG 0x3278u\n'
+                 'static uint32_t\ncard_window_register(void)\n{\n'
+                 '\treturn mhi_pcie_radio_device() == 0x110e ? PEACH_REMAP_WINDOW_REG : WINDOW_REG;\n'
+                 '}\n\n')
+    text = replace_once(text, anchor, selection + anchor)
+    if text.count('bar + WINDOW_REG') != 4:
+        raise ValueError('unexpected firmware window access count')
+    return text.replace('bar + WINDOW_REG', 'bar + card_window_register()')
+
+
 def mhi_fw(text):
+    text = mhi_window_registers(text)
     if "fw/%s absent; using" in text:
         return text
     old = (
@@ -311,6 +327,19 @@ def lx_header(text):
     return replace_once(text, old, new)
 
 
+def lx_window_registers(text):
+    if 'static u32 bus_window_reg' in text:
+        return text
+    anchor = '#define PEACH_DEVICE\t\t0x110e\n'
+    text = replace_once(text, anchor, anchor +
+        '/* Stock cnss2/reg.h: PEACH remap control differs from K90. */\n'
+        'static u32 bus_window_reg = WCN7850_WINDOW_REG;\n')
+    text = text.replace('bus.mem + WCN7850_WINDOW_REG', 'bus.mem + bus_window_reg')
+    anchor = '\tversion = bus_read32(ab, TCSR_SOC_HW_VERSION);\n'
+    return replace_once(text, anchor,
+        '\tbus_window_reg = device_id == PEACH_DEVICE ? 0x3278u : WCN7850_WINDOW_REG;\n' + anchor)
+
+
 def lx_probe_window_evidence(text):
     if 'PEACH unreadable TCSR' in text:
         return text
@@ -322,7 +351,7 @@ def lx_probe_window_evidence(text):
 \t\tlx_tell("lx: PEACH unreadable TCSR: offset=%#x selector_expected=%#x selector_read=%#x "
 \t\t    "mhi_len=%#x mhi_ver=%#x mhi_status=%#x before_firmware_boot=1\\n",
 \t\t    TCSR_SOC_HW_VERSION, WINDOW_ENABLE_BIT | u32_get_bits(TCSR_SOC_HW_VERSION, WINDOW_VALUE_MASK),
-\t\t    ioread32(bus.mem + WCN7850_WINDOW_REG), ioread32(bus.mem),
+\t\t    ioread32(bus.mem + bus_window_reg), ioread32(bus.mem),
 \t\t    ioread32(bus.mem + 8), ioread32(bus.mem + 0x48));
 \t}
 ''')
@@ -330,7 +359,7 @@ def lx_probe_window_evidence(text):
 
 def lx_pci(text):
     if "PEACH_DEVICE" in text and "lx_os_radio_device" in text:
-        return lx_probe_window_evidence(text)
+        return lx_probe_window_evidence(lx_window_registers(text))
     old_defs = (
         "#define WCN7850_VENDOR\t\t0x17cb\n"
         "#define WCN7850_DEVICE\t\t0x1107\n"
@@ -381,7 +410,7 @@ def lx_pci(text):
         "\t   and firmware names are selected through ab->id.device and mhi_pcie_radio_file(). */\n"
         "\tab->hw_rev = ATH12K_HW_WCN7850_HW20;\n",
     )
-    return lx_probe_window_evidence(text)
+    return lx_probe_window_evidence(lx_window_registers(text))
 
 
 def apply_tree(root):

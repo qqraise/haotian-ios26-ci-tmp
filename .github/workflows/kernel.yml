@@ -151,6 +151,7 @@ jobs:
           python3 haotian-port/sensor-wifi/test_apply_kernel.py
           python3 haotian-port/wifi-peach-20261215/test_preflight.py
           python3 haotian-port/sensor-wifi/apply_kernel.py work/kernel
+          python3 haotian-port/sensor-wifi/test_peach_window.py work/kernel
 
       - name: deps stage1（依赖源码 + iPhoneOS SDK）
         run: |

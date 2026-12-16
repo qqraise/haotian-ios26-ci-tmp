@@ -1,0 +1,42 @@
+{
+  "repository": "OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750",
+  "branch": "oneplus/sm8750_b_16.0.0_oneplus_13",
+  "commit": "d50b305f7da9e14715a25120a4ac7b1a4b8b97c3",
+  "references": [
+    {
+      "html_url": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/d50b305f7da9e14715a25120a4ac7b1a4b8b97c3/vendor/qcom/opensource/wlan/platform/cnss2/pci.c",
+      "path": "vendor/qcom/opensource/wlan/platform/cnss2/pci.c",
+      "sha": "1862988ee2a38a87087108c4c4a14e94388c5a5a",
+      "sha256": "069d86d51cacf8e9d07acfd956f1a54e05160f829ce1f36e26972aeb423cc51a",
+      "git_blob_sha_verified": true,
+      "lines": [
+        1244,
+        1255,
+        1276,
+        1302
+      ]
+    },
+    {
+      "html_url": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750/blob/d50b305f7da9e14715a25120a4ac7b1a4b8b97c3/vendor/qcom/opensource/wlan/platform/cnss2/reg.h",
+      "path": "vendor/qcom/opensource/wlan/platform/cnss2/reg.h",
+      "sha": "0317a1cdf353c858355d8f968a19e6860c9946a7",
+      "sha256": "60b8626f28c2895512d5d10dd6449d459169cd31d6eff3f9c3c90a1c10347720",
+      "git_blob_sha_verified": true,
+      "lines": [
+        10,
+        11,
+        77,
+        78,
+        79,
+        80
+      ]
+    }
+  ],
+  "constants": {
+    "K90_QCA6390_window_register": "0x310c",
+    "PEACH_window_register": "0x3278",
+    "window_enable": "0x40000000",
+    "window_shift": 19,
+    "window_mask": "0x3f"
+  }
+}
