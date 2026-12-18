@@ -84,7 +84,9 @@ static bool annibale_audio_reach_send_cmd(const void *raw, uint32_t len, const c
                 const uint16_t *tdm=(const uint16_t *)data;
                 assert(tdm[4]==1); /* sync_src: internal */
                 assert(tdm[5]==1); /* ctrl_data_out_enable: ENABLE */
-                static const uint8_t expected[]={0,0,0,0,1,0,0,0,1,0,1,0,3,0,0,0,4,0,32,0,0,0,0,0,1,0,0,0};
+                /* External haotian topology: token 267=1, token 272=2.
+                 * The packed frame_sync_mode is at byte 20, before invert and delay. */
+                static const uint8_t expected[]={0,0,0,0,1,0,0,0,1,0,1,0,3,0,0,0,4,0,32,0,1,0,0,0,1,0,0,0};
                 assert(sizes[i]==sizeof(expected));assert(!memcmp(data,expected,sizeof(expected)));
             }
             /* lane_mask 0x2: lane 1 / GPIO124 is this phone's TDM DOUT. 0x1 selects lane 0,

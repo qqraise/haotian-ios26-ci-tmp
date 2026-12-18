@@ -1,3 +1,5 @@
+> **2026-12-18 audio device check**: lane 1 alone remained silent in two runs. A frame-sync mode 1 candidate matching the same-device topology is host-tested, not device-verified. See [evidence](haotian-port/audio/evidence/20261218/sync-mode-review.md).
+
 # 当前状态：2026-12-16 实机复现 + APSS 看门狗证据 / WiFi PEACH 内核候选
 
 > **2026-12-17 驱动审查**：Wi-Fi、蓝牙、振动的修改，以及音乐/相册打不开的原因，见 [DRIVERS-20261217.md](haotian-port/DRIVERS-20261217.md) 与

@@ -1,3 +1,5 @@
+> 2026-12-18: lane 1 device runs remained silent; frame_sync_mode=1 candidate is host-tested only. See evidence/20261218/sync-mode-review.md.
+
 # 音频状态（2026-12-14）
 
 > **2026-12-17**：已定位为 TDM 输出选错数据线（lane 0 / GPIO122，应为 lane 1 / GPIO124），已修改，待编译与听音。见 [ROOTCAUSE-LANE-20261217.md](ROOTCAUSE-LANE-20261217.md)。
