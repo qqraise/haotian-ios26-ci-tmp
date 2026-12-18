@@ -80,14 +80,16 @@ static bool annibale_audio_reach_send_cmd(const void *raw, uint32_t len, const c
             const uint8_t *data=(const uint8_t *)(h+4);
             if(i==0) {
                 /* Field offsets follow the external packed TDM API, not the
-                 * old OE=0 golden packet. Leave lane/slots alone. */
+                 * old OE=0 golden packet. */
                 const uint16_t *tdm=(const uint16_t *)data;
                 assert(tdm[4]==1); /* sync_src: internal */
                 assert(tdm[5]==1); /* ctrl_data_out_enable: ENABLE */
                 static const uint8_t expected[]={0,0,0,0,1,0,0,0,1,0,1,0,3,0,0,0,4,0,32,0,0,0,0,0,1,0,0,0};
                 assert(sizes[i]==sizeof(expected));assert(!memcmp(data,expected,sizeof(expected)));
             }
-            if(i==1) assert(data[0]==1 && data[1]==0 && data[2]==0 && data[3]==0);
+            /* lane_mask 0x2: lane 1 / GPIO124 is this phone's TDM DOUT. 0x1 selects lane 0,
+             * the DIN pin GPIO122: the graph runs and DMA completes, the amps hear nothing. */
+            if(i==1) assert(data[0]==2 && data[1]==0 && data[2]==0 && data[3]==0);
             if(i==2) { const uint32_t *clk=(const uint32_t *)data;
                 assert(clk[0]==0x202 && clk[1]==6144000 && clk[2]==4 && clk[3]==0); }
             if(i==4) { const uint16_t *fmt=(const uint16_t *)data;

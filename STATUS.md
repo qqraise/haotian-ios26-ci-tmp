@@ -1,5 +1,10 @@
 # 当前状态：2026-12-16 实机复现 + APSS 看门狗证据 / WiFi PEACH 内核候选
 
+> **2026-12-17 驱动审查**：Wi-Fi、蓝牙、振动的修改，以及音乐/相册打不开的原因，见 [DRIVERS-20261217.md](haotian-port/DRIVERS-20261217.md) 与
+> [launchd-jobs](haotian-port/launchd-jobs/README.md)。均未上机。
+
+> **2026-12-17 更正**：下文「看门狗硬件复位」的结论证据不足，且发现 K90 保护在 haotian 上失效。以 [ROOTCAUSE-20261217.md](haotian-port/autoreboot-fix-20261215/ROOTCAUSE-20261217.md) 为准；修复尚未上机。
+
 **最新（12-16 10:15）**：手机接上 adb 后跑完 `ab-both` 单变体实证，**成功复现自动重启，并取得此前一直缺的复位类型硬证据**。
 
 - `run_ab_matrix.py --variants ab-both --seconds 420`，目录 `.tmp/autolock/abmatrix-20261216-095856/`：

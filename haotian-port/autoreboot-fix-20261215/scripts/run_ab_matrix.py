@@ -10,15 +10,18 @@ For each variant this script:
   4. extracts the printable panic text and writes a per-variant report.
 
 Usage:
-    python3 run_ab_matrix.py                      # all three variants
+    python3 run_ab_matrix.py                      # the three 120 Hz / battery variants
+    python3 run_ab_matrix.py --image IMG --variants gauge-only gauge-loader loader-only none
+                                                  # kernel gauge x loader EFI battery service
     python3 run_ab_matrix.py --variants ab-both  # one variant
     python3 run_ab_matrix.py --seconds 420
 
-Requires: phone on adb (a871bbf), diagnostic image .tmp/paniclog/Mu-haotian-dsu-diag.img,
+Requires: phone on adb, HAOTIAN_SERIAL set to its serial, diagnostic image .tmp/paniclog/Mu-haotian-dsu-diag.img,
 three payloads in .tmp/autolock/ from build_ab_variants.py.
 """
 import argparse
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -31,21 +34,27 @@ READ_PART = ROOT / 'haotian-port/paniclog/read_part.py'
 PAYLOADS = ROOT / '.tmp/autolock'
 DIAG = ROOT / '.tmp/paniclog/Mu-haotian-dsu-diag.img'
 MANIFEST = PAYLOADS / 'ab-variants.json'
-ALL = ['ab-both', 'ab-nomanual', 'ab-nobatt']
+DEFAULT = ['ab-both', 'ab-nomanual', 'ab-nobatt']
+LOADER_MATRIX = ['gauge-only', 'gauge-loader', 'loader-only', 'none']   # need a loader that knows loader_battery=
+ALL = DEFAULT + LOADER_MATRIX
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--variants', nargs='+', default=ALL)
+ap.add_argument('--variants', nargs='+', default=DEFAULT, choices=ALL)
 ap.add_argument('--seconds', type=int, default=420)
 ap.add_argument('--step', type=float, default=1.0)
 ap.add_argument('--out', type=pathlib.Path, default=None)
+ap.add_argument('--image', type=pathlib.Path, default=DIAG, help='loader boot image')
 ap.add_argument('--skip-read', action='store_true', help='do not read rawdump (loader already re-read)')
 a = ap.parse_args()
+SERIAL = os.environ.get('HAOTIAN_SERIAL') or sys.exit('set HAOTIAN_SERIAL to the phone serial shown by `adb devices`')
+if set(a.variants) & set(LOADER_MATRIX) and a.image == DIAG:
+    sys.exit('the loader_battery variants need --image with a dsu-batt-ab-02 loader: older loaders ignore the argument')
 
 OUT = a.out or (PAYLOADS / time.strftime('abmatrix-%Y%m%d-%H%M%S'))
 OUT.mkdir(parents=True, exist_ok=False)
 
 manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-report = {'out': str(OUT), 'started_wall': time.time(), 'image': str(DIAG), 'variants': {}}
+report = {'out': str(OUT), 'started_wall': time.time(), 'image': str(a.image), 'variants': {}}
 (OUT / 'summary.json').write_text(json.dumps(report, indent=2) + '\n')
 
 
@@ -61,9 +70,6 @@ def printable(data):
 
 
 for name in a.variants:
-    if name not in ALL:
-        print('unknown variant', name, flush=True)
-        continue
     payload = PAYLOADS / f'run-payload-{name}.bin'
     vdir = OUT / name
     vdir.mkdir(exist_ok=True)
@@ -76,7 +82,7 @@ for name in a.variants:
     report['variants'][name] = entry
     save()
 
-    cmd = [sys.executable, str(MONITOR), '--payload', str(payload), '--image', str(DIAG),
+    cmd = [sys.executable, str(MONITOR), '--payload', str(payload), '--image', str(a.image),
            '--seconds', str(a.seconds), '--step', str(a.step), '--out', str(vdir / 'monitor')]
     t = time.time()
     p = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
@@ -92,6 +98,8 @@ for name in a.variants:
         entry['android_boot_reason_head'] = st.get('android_boot_reason_head')
         entry['after'] = len(st.get('after') or [])
         entry['failure'] = st.get('failure')
+        # A fault kept by the loader is the evidence that a silent PSCI reset used to destroy.
+        entry['fault'] = [r.get('result') for r in st.get('after') or [] if 'fault' in str(r.get('result'))]
     print(name, 'rc=', p.returncode, 'survived=', entry.get('survived_seconds'), flush=True)
     save()
 
@@ -102,7 +110,7 @@ for name in a.variants:
         try:
             r = subprocess.run(
                 [r'C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/adb.exe',
-                 '-s', 'a871bbf', 'shell', 'getprop sys.boot_completed'],
+                 '-s', SERIAL, 'shell', 'getprop sys.boot_completed'],
                 capture_output=True, text=True, timeout=8)
             if '1' in (r.stdout or '').strip().splitlines():
                 break

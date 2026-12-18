@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build the three A/B payloads for the "120 Hz + battery" reboot isolation test.
+"""Build the A/B payloads for the "120 Hz + battery" reboot isolation test.
 
 Run on the build VM:
     python3 build_ab_variants.py
 
-All three payloads share exactly the same rawdump diagnostic kernel, the same
+All payloads share exactly the same rawdump diagnostic kernel, the same
 autolock ramdisk and the same bootstrap image. Only the kernel command line
 differs, so a difference in survival time can be attributed to the toggled
 feature rather than to a different build.
@@ -12,6 +12,10 @@ feature rather than to a different build.
   ab-both      fb_host_manual=1 battery=1   (reproduces the reboot)
   ab-nomanual  fb_host_manual=0 battery=1   (120 Hz fix off)
   ab-nobatt    fb_host_manual=1 battery=0   (battery gauge thread off)
+
+Note: with the loaders used until 2026-12-16, battery= switched two things at once, the kernel
+gauge thread and the loader's EFI charger polling. gauge-only, gauge-loader, loader-only and
+none separate them through loader_battery=.
 
 The kernel is built by CI run 49556410709 (panic text -> rawdump offset 0) and
 packed locally with the CS35L43 firmware/calibration by pack_kernel.py.
@@ -55,6 +59,12 @@ VARIANTS = {
     'ab-both': {},
     'ab-nomanual': {'fb_host_manual': '0'},
     'ab-nobatt': {'battery': '0'},
+    # Kernel gauge thread x loader EFI battery service, 120 Hz fix on throughout. Needs a loader
+    # with loader_battery= (dsu-batt-ab-01 or later); older ones ignore it and poll on battery=1.
+    'gauge-only': {'battery': '1', 'loader_battery': '0'},
+    'gauge-loader': {'battery': '1', 'loader_battery': '1'},
+    'loader-only': {'battery': '0', 'loader_battery': '1'},
+    'none': {'battery': '0', 'loader_battery': '0'},
 }
 
 for path in (kernel, rd, rdimage, XN / 'mkpayload.py'):

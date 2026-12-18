@@ -14,6 +14,10 @@ import subprocess
 import tempfile
 
 
+# firmware only: /image/peach (Wi-Fi) is on the modem's partition, /image/gngbt* (Bluetooth) on its own
+PARTITIONS = ('modem_a', 'modem_b', 'bluetooth_a', 'bluetooth_b')
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -36,7 +40,7 @@ class ImageReader:
 
 class LoaderReader:
     def __init__(self, fastboot, serial, partition, version, timeout=30):
-        require(partition in ('modem_a', 'modem_b'), 'only modem_a/modem_b are allowed')
+        require(partition in PARTITIONS, 'only modem_a/b (Wi-Fi) and bluetooth_a/b are allowed')
         require(serial and version, 'explicit loader serial and exact version required')
         self.fastboot, self.serial, self.partition = fastboot, serial, partition
         self.timeout = timeout
@@ -249,8 +253,8 @@ class FAT:
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     source = p.add_mutually_exclusive_group(required=True)
-    source.add_argument('--image', type=Path, help='existing modem FAT image, read-only')
-    source.add_argument('--partition', choices=('modem_a', 'modem_b'), help='already booted idle loader only')
+    source.add_argument('--image', type=Path, help='existing modem or bluetooth FAT image, read-only')
+    source.add_argument('--partition', choices=PARTITIONS, help='already booted idle loader only')
     p.add_argument('--fastboot', default='fastboot')
     p.add_argument('--serial', help='explicit loader USB serial; no automatic device selection')
     p.add_argument('--loader-version', help='exact reviewed loader version')

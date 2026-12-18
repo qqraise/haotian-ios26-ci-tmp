@@ -22,22 +22,45 @@ def check(fw, cmdline):
     for key, expected in [('pcie', '10'), ('pcie_power', '1')]:
         if options.get(key) != expected:
             errors.append(f'require {key}={expected}: PCIe probing alone does not boot ath12k')
+    if options.get('wifi', '0') != '0':
+        errors.append("wifi=1 is the old phone's radio and sets options of its own: leave it out")
     mode = options.get('pcie_fw', '0')
-    if mode not in ('0', '1', '2', '3'):
-        errors.append('pcie_fw must be 0, 1, 2 or 3')
-    main = ['lfw-amss.bin'] if mode == '3' else ['amss.bin', 'amss20.bin']
-    m3 = ['lfw-m3.bin'] if mode == '3' else ['phy_ucode20.elf', 'm3.bin']
+    if mode == '3':
+        errors.append("pcie_fw=3 is linux-firmware's image for the K90's WCN7850, not for PEACH")
+    elif mode not in ('0', '1', '2'):
+        errors.append('pcie_fw must be 0, 1 or 2')
     board = [options['pcie_bdf']] if options.get('pcie_bdf') else ['bdwlan.elf', 'bd_p81.elf']
-    requirements = {'main firmware': main, 'M3': m3, 'board data': board, 'regdb': ['regdb.bin']}
-    if options.get('pcie_qdss', '0') != '0':
-        requirements['QDSS'] = ['qdss_trace_config_v2.cfg']
+    # What the driver asks for (sensor-wifi/ath12k/0004-wcn7860-peach.patch), by Android's name and by
+    # linux-firmware's. The host tells the firmware that a QDSS configuration comes, and FW_READY waits for it.
+    requirements = {
+        'main firmware': ['amss20.bin', 'amss.bin'],
+        'TME-Lite': ['tmel_peach_20.elf', 'tmel.bin'],
+        'M3': ['phy_ucode20.elf', 'm3.bin'],
+        'aux ucode': ['aux_ucode20.elf', 'aux_ucode.bin'],
+        'QDSS': ['qdss_trace_config_v2.cfg', 'qdss_trace_config.bin'],
+        'board data': board,
+        'regdb': ['regdb.bin'],
+    }
+    warnings = [f'{key}={value} is not given: {why}' for key, value, why in (
+        ('wifi_mlo', '1', "cnss2 always sends this chip family the MLO fields; the K90's firmware crashes without"),
+        ('wifi_station', '1', 'without it the radio is registered, but Settings cannot scan or join'),
+        ('fb_haotian', '1', "the K90's supply ranges and PDC table are used then, not this phone's"),
+    ) if options.get(key) != value]
+    if 'wifi_mac' not in options:
+        warnings.append('wifi_mac= is not given: needed when the firmware reports no address of its own')
+    if options.get('bt', '0') != '0':
+        if options.get('pcie_bt_en') != '1':
+            errors.append('bt= needs pcie_bt_en=1')
+        requirements['Bluetooth rampatch'] = ['gngbtfw20.mbn']
+        if not any(fw.glob('gngbtnv20.*')):
+            errors.append('missing fw file for Bluetooth NVM: gngbtnv20.b<board> or gngbtnv20.bin')
     for purpose, names in requirements.items():
         found = next((name for name in names if (fw / name).is_file() and (fw / name).stat().st_size), None)
         if found is None:
             errors.append(f'missing/nonempty fw file for {purpose}: {" or ".join(names)}')
         else:
             selected[purpose] = found
-    return {'ok': not errors, 'errors': errors, 'selected': selected,
+    return {'ok': not errors, 'errors': errors, 'warnings': warnings, 'selected': selected,
             'limitations': ['does not validate PEACH firmware/BDF compatibility or APFS image contents',
                             'require wifi=yes kernel build and loader-provided lowdma/lowdma_mb',
                             'requires real hardware scan, association and traffic tests']}

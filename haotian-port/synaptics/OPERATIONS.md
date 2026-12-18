@@ -12,7 +12,7 @@
 
 使用已在该手机验证的 `dsu-demand-01` loader 和既有按需DSU载荷；仅替换内核、增加 `haotiantouch=1`、刷新epoch。保留启动参数：`root_apfs=ufs_dsu_system ufs=2 ufs_native=0 bootcpu=1 dsu_ramvar=1`，以及已验证的Adreno/录帧参数。ramdisk、rdimage哈希保持不变，完整参数与SHA见验收JSON。
 
-先读取 `product=haotian`、`current-slot=b`，然后仅执行 `fastboot -s a871bbf boot <已验证的Mu-haotian-dsu-demand.img>`。新loader的序列号为 `xnuloader`；校验版本后，用 `oem dsu demand aefd51cae6dc43a4` 绑定本机已有元数据，并对首个4KB样本做SHA256校验，才stage约31MB启动载荷并 `oem run`。这里的指纹仅适用于当前实机已有DSU状态；其他设备必须重新生成并验证，不能直接套用。
+先读取 `product=haotian`、`current-slot=b`，然后仅执行 `fastboot -s <device-serial> boot <已验证的Mu-haotian-dsu-demand.img>`。新loader的序列号为 `xnuloader`；校验版本后，用 `oem dsu demand aefd51cae6dc43a4` 绑定本机已有元数据，并对首个4KB样本做SHA256校验，才stage约31MB启动载荷并 `oem run`。这里的指纹仅适用于当前实机已有DSU状态；其他设备必须重新生成并验证，不能直接套用。
 
 系统盘由只读DSU按需读取，RAM中保留内核/小型引导盘和临时var；没有全量把约11GB系统镜像装入RAM。本批未刷分区、改槽、重分区或写触控固件。禁止用 `oem dsu load` 替换该路径，禁止 `oem android` 改变启动槽。
 

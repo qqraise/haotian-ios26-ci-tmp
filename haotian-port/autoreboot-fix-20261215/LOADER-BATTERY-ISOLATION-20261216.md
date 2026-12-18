@@ -1,5 +1,7 @@
 # 独立隔离 loader EFI 电池服务
 
+> **2026-12-17 起（`dsu-batt-ab-02`）**：annibale / haotian 未指定 `loader_battery` 时默认不启动、不查询、不导出。下文「未指定」一行只适用于 `dsu-batt-ab-01`。
+
 ## 当前证据
 
 session02 同时启用 kernel `battery=1 battery_readonly=1` 和 120 Hz 后约两分钟返回 Android；

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Provision the empty APFS data volume into the DSU userdata_gsi slot through the dsu-persist loader.
 
-The loader must already be booted with version-bootloader dsu-persist-01 and
+The loader must already be booted with the --loader-version loader and
 `oem dsu demand <pinned-metadata-fingerprint>` bound. Only userdata_gsi extents are written.
 """
 import argparse, hashlib, json, pathlib, subprocess, sys
@@ -9,8 +9,9 @@ import argparse, hashlib, json, pathlib, subprocess, sys
 ap = argparse.ArgumentParser()
 ap.add_argument('--fastboot', default='fastboot')
 ap.add_argument('--serial', default='xnuloader')
-ap.add_argument('--patches-dir', type=Path, required=True)
+ap.add_argument('--patches-dir', type=pathlib.Path, required=True)
 ap.add_argument('--zero', action='store_true', help='zero all userdata_gsi blocks first')
+ap.add_argument('--loader-version', default='dsu-persist-02', help='required version-bootloader')
 ap.add_argument('--no-verify', action='store_true', help='skip independent oem dsu varread readback')
 a = ap.parse_args()
 
@@ -24,7 +25,7 @@ def fb(*words, timeout=30):
     return out
 
 vb = fb('getvar', 'version-bootloader')
-assert 'dsu-persist-01' in vb, 'not the dsu-persist-01 loader: ' + vb
+assert a.loader_version in vb, 'not the %s loader: %s' % (a.loader_version, vb)
 man = json.loads((a.patches_dir / 'manifest.json').read_text())
 if a.zero:
     fb('oem', 'dsu', 'varzero', timeout=300)

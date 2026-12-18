@@ -1,0 +1,48 @@
+Subject: ath12k: frequency range and rejected country on a single-pdev radio
+
+Two fixes to Linux 7.0.14, both BSD-3-Clause-Clear like the files they change.
+
+reg.c, after Shenghan Gao's "wifi: ath12k: fix frequency range for single-pdev
+devices" (posted to ath12k 2026-07-15): pdev->cap.band[] is indexed by enum
+nl80211_band, not by WMI capability bits, and a radio that covers 5 and 6 GHz
+with one pdev keeps its 5 GHz range. Without it a regulatory domain that has
+no 6 GHz (CN) leaves 2402-2482 MHz and every 5 GHz channel is filtered out.
+
+wmi.c, after Martin Lund's "wifi: ath12k: complete regd_update_completed when
+a country change is rejected": the waiter is released at once, not by timeout.
+
+--- a/reg.c
++++ b/reg.c
+@@ -300,7 +300,7 @@ int ath12k_regd_update(struct ath12k *ar, bool init)
+ 
+ 	if (supported_bands & WMI_HOST_WLAN_2GHZ_CAP) {
+ 		if (ab->hw_params->single_pdev_only) {
+-			phy_id = ar->pdev->cap.band[WMI_HOST_WLAN_2GHZ_CAP].phy_id;
++			phy_id = ar->pdev->cap.band[NL80211_BAND_2GHZ].phy_id;
+ 			reg_cap = &ab->hal_reg_cap[phy_id];
+ 		}
+ 
+@@ -310,9 +310,10 @@ int ath12k_regd_update(struct ath12k *ar, bool init)
+ 		ath12k_mac_update_freq_range(ar, freq_low, freq_high);
+ 	}
+ 
+-	if (supported_bands & WMI_HOST_WLAN_5GHZ_CAP && !ar->supports_6ghz) {
++	if (supported_bands & WMI_HOST_WLAN_5GHZ_CAP &&
++	    (!ar->supports_6ghz || ab->hw_params->single_pdev_only)) {
+ 		if (ab->hw_params->single_pdev_only) {
+-			phy_id = ar->pdev->cap.band[WMI_HOST_WLAN_5GHZ_CAP].phy_id;
++			phy_id = ar->pdev->cap.band[NL80211_BAND_5GHZ].phy_id;
+ 			reg_cap = &ab->hal_reg_cap[phy_id];
+ 		}
+ 
+--- a/wmi.c
++++ b/wmi.c
+@@ -6916,6 +6916,8 @@ static int ath12k_reg_chan_list_event(struct ath12k_base *ab, struct sk_buff *sk
+ 		 * not going to create new regd for it
+ 		 */
+ 		ret = ATH12K_REG_STATUS_VALID;
++		if (reg_info->phy_id < ab->num_radios)
++			pdev_idx = reg_info->phy_id;
+ 		goto mem_free;
+ 	}
+ 

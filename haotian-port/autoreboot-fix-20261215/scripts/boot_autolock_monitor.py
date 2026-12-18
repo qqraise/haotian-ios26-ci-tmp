@@ -6,12 +6,11 @@ No files are deleted here: one rolling ``latest.log`` is overwritten each iterat
 snapshot) and a copy is kept every --keep-every seconds. Every command/timeout is logged to
 commands.jsonl; timeline.jsonl gets one record per snapshot.
 """
-import argparse, json, pathlib, re, shutil, subprocess, sys, time
+import argparse, json, os, pathlib, re, shutil, subprocess, sys, time
 
 ROOT = pathlib.Path(r'C:/Users/28130/WorkBuddy/spaces/2026_12_07_10-01-55')
 ADB = r'C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/adb.exe'
 FB = r'C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/fastboot.exe'
-SERIAL = 'a871bbf'
 IMG = ROOT / '.tmp/persist/Mu-haotian-dsu-persist-02.img'
 
 ap = argparse.ArgumentParser()
@@ -22,7 +21,11 @@ ap.add_argument('--payload', type=pathlib.Path, default=ROOT / '.tmp/autolock/ru
 ap.add_argument('--image', type=pathlib.Path, default=IMG)
 ap.add_argument('--out', type=pathlib.Path, default=None)
 ap.add_argument('--stay', action='store_true')
+ap.add_argument('--loader-version', action='append',
+                help='accepted version-bootloader value; repeat for several')
 a = ap.parse_args()
+LOADERS = a.loader_version or ['dsu-persist-02', 'dsu-diag-03', 'dsu-batt-ab-01', 'dsu-batt-ab-02']
+SERIAL = os.environ.get('HAOTIAN_SERIAL') or sys.exit('set HAOTIAN_SERIAL to the phone serial shown by `adb devices`')
 
 OUT = a.out or (ROOT / '.tmp/autolock' / time.strftime('run-%Y%m%d-%H%M%S'))
 OUT.mkdir(parents=True, exist_ok=False)
@@ -76,7 +79,7 @@ def wait_fb(serial, timeout):
     return False
 
 
-TS = re.compile(r'2026-12-15 ([0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+)\+0000')
+TS = re.compile(r'20[0-9]{2}-[0-9]{2}-[0-9]{2} ([0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+)\+0000')
 
 
 def summarize(text):
@@ -91,6 +94,8 @@ def summarize(text):
         'watchdog_recovery': text.count('WatchdogTimeoutRecovery'),
         'provision_violated': text.count('Provision violated'),
         'stub_listening': 'sleepd-stub: listening' in text,
+        'loader_battery': [l[:160] for l in lines if 'battery: loader policy' in l][-1:],
+        'firmware_fault': [l[:200] for l in lines if 'UEFI EXCEPTION' in l][-1:],
         'tail': [l[:150] for l in lines[-2:]],
     }
     return info
@@ -153,7 +158,7 @@ try:
         raise SystemExit('xnuloader did not enumerate')
     rc, out = fb('getvar', 'version-bootloader')
     print('loader:', out.strip().splitlines()[0] if out.strip() else '?', flush=True)
-    if not ('dsu-persist-02' in out or 'dsu-diag-03' in out):
+    if not any(version in out for version in LOADERS):
         raise SystemExit('unexpected loader version: ' + out[:200])
     rc, out = fb('oem', 'dsu', 'demand', 'aefd51cae6dc43a4', timeout=25)
     print('dsu demand:', out.strip().splitlines()[:1], flush=True)

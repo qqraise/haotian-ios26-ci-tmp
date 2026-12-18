@@ -165,7 +165,7 @@ class ReaderTests(unittest.TestCase):
         self.assertLess(reader.transferred, len(data))
 
     def test_running_loader_and_wrong_partition_refused_before_reads(self):
-        with self.assertRaisesRegex(ValueError, 'only modem'):
+        with self.assertRaisesRegex(ValueError, 'only modem_a/b'):
             fw.LoaderReader('fastboot', 'loader-usb', 'persist', 'review-loader')
         def run(argv, **kwargs):
             key = argv[-1]

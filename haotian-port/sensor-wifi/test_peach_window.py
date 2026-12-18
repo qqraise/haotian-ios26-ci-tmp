@@ -34,6 +34,7 @@ def main():
     assert lx==lx_pci(lx) and fw==mhi_fw(fw)
     assert 'bus.mem + WCN7850_WINDOW_REG' not in lx
     assert 'bar + WINDOW_REG' not in fw
+    assert 'card_rd(GCC_PCIE_HOT_RST)' not in fw and 'card_wr(GCC_PCIE_HOT_RST' not in fw
     prelude=r'''
 #include <cassert>
 #include <cstdint>
@@ -82,6 +83,8 @@ int main(){
 using vm_offset_t=uintptr_t;
 #define WINDOW_REG 0x310cu
 #define PEACH_REMAP_WINDOW_REG 0x3278u
+#define GCC_PCIE_HOT_RST 0x1e40304u
+#define PEACH_GCC_PCIE_HOT_RST 0x1e65304u
 #define WINDOW_ENABLE 0x40000000u
 #define WINDOW_START 0x80000u
 static vm_offset_t bar=0x10000000;
@@ -106,11 +109,15 @@ int main(){
   assert(writes==2&&offsets[0]==(id==0x110e?0x3278u:0x310cu));
   assert(values[0]==0x40000036&&offsets[1]==0x80000&&values[1]==0x12345678);
   writes=0;card_wr(0x100,0x55);assert(writes==1&&offsets[0]==0x100&&values[0]==0x55);
+  /* the hot reset: GCC 0x1e65304 on PEACH (QCC2072's map), 0x1e40304 on WCN7850 */
+  writes=0;card_wr(card_hot_reset_register(),0x10);
+  assert(writes==2&&values[0]==(0x40000000u|(id==0x110e?0x1e65304u:0x1e40304u)>>19)&&values[1]==0x10);
+  assert(offsets[1]==0x80000u+((id==0x110e?0x1e65304u:0x1e40304u)&0x7ffff));
  }
- puts("PASS real MHI card_rd/card_wr: PEACH/K90 selectors, actual read/write offsets, cache and direct access");
+ puts("PASS real MHI card_rd/card_wr: PEACH/K90 selectors, hot reset register, actual read/write offsets, cache and direct access");
 }
 '''
-    fcode=fprelude+'\n'+'\n'.join(extract(fw,sig) for sig in ['static uint32_t\ncard_window_register(void)','static uint32_t\ncard_rd(uint32_t off)','static void\ncard_wr(uint32_t off, uint32_t value)'])+fmain
+    fcode=fprelude+'\n'+'\n'.join(extract(fw,sig) for sig in ['static uint32_t\ncard_window_register(void)','static uint32_t\ncard_hot_reset_register(void)','static uint32_t\ncard_rd(uint32_t off)','static void\ncard_wr(uint32_t off, uint32_t value)'])+fmain
     with tempfile.TemporaryDirectory() as directory:
         run(code,Path(directory),'lx')
         run(fcode,Path(directory),'mhi')

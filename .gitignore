@@ -15,3 +15,7 @@ haotian-port/debug7/archive/haotian-debug7-repro-backup.tar.gz
 *.apfs
 chunks/
 chunks-old/
+
+# loader 构建产物
+haotian-port/persist-var/loader/*.efi
+haotian-port/persist-var/loader/loader.obj

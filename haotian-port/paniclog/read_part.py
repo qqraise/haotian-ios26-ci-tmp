@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Boot loader-02 (temporary fastboot boot), read a span of one GPT partition read-only with
 `oem partread`, save it, then reboot back to Android. Does not flash or touch slots/DSU."""
-import argparse, json, pathlib, subprocess, sys, time
+import argparse, json, os, pathlib, subprocess, sys, time
 
 ROOT = pathlib.Path(r'C:/Users/28130/WorkBuddy/spaces/2026_12_07_10-01-55')
 ADB = r'C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/adb.exe'
 FB = r'C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/fastboot.exe'
-SERIAL = 'a871bbf'
 IMG = ROOT / '.tmp/persist/Mu-haotian-dsu-persist-02.img'
 
 ap = argparse.ArgumentParser()
@@ -15,6 +14,7 @@ ap.add_argument('--offset', type=lambda x: int(x, 0), default=0)
 ap.add_argument('--length', type=lambda x: int(x, 0), default=0x40000)
 ap.add_argument('--out', type=pathlib.Path, required=True)
 a = ap.parse_args()
+SERIAL = os.environ.get('HAOTIAN_SERIAL') or sys.exit('set HAOTIAN_SERIAL to the phone serial shown by `adb devices`')
 
 
 def run(argv, timeout=30):

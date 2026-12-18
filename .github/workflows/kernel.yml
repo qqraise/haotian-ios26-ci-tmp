@@ -8,7 +8,7 @@ on:
         default: 3a77e8eb653c7dbd963e6906dda98da72abe9629
       wifi:
         description: "是否构建 ath12k Wi-Fi 驱动对象（yes/no；no 时 NO_WIFI=1，构建更快）"
-        default: "no"
+        default: "yes"
 
 env:
   KERNEL_REPO: https://github.com/iola1999/hackios-xnu-kernel
@@ -89,7 +89,9 @@ jobs:
         run: python3 haotian-port/display/apply_kernel.py work/kernel
 
       - name: 隔离 haotian 电量采样与 K90 充电策略
-        run: python3 haotian-port/driver-bringup/apply_kernel.py work/kernel
+        run: |
+          python3 haotian-port/driver-bringup/apply_kernel.py work/kernel
+          python3 haotian-port/driver-bringup/test_battery_wait.py work/kernel/xnu/files/bsd/dev/annibale/annibale_battery.c
 
       - name: 应用 haotian 音量加 GPIO6 上拉
         run: python3 haotian-port/buttons-pullup/apply_kernel.py work/kernel
@@ -146,12 +148,26 @@ jobs:
           python3 haotian-port/display-lock/test_lock.py work/kernel/xnu/files/iokit/Kernel/MiniFramebufferDCS.inc
           python3 haotian-port/display-lock/test_preferences.py
 
-      - name: Validate SSC samples and guard WCN7850 endpoint setup
+      - name: SSC samples and PEACH (WCN7860) Wi-Fi
         run: |
           python3 haotian-port/sensor-wifi/test_apply_kernel.py
           python3 haotian-port/wifi-peach-20261215/test_preflight.py
           python3 haotian-port/sensor-wifi/apply_kernel.py work/kernel
           python3 haotian-port/sensor-wifi/test_peach_window.py work/kernel
+          python3 haotian-port/sensor-wifi/test_peach_power.py work/kernel
+
+      - name: WCN7860 Bluetooth files and rate change
+        run: |
+          python3 haotian-port/bluetooth/apply_kernel.py work/kernel
+          python3 haotian-port/bluetooth/test_apply_kernel.py work/kernel
+
+      - name: Keep the K90 motor driver off haotian's PMIC
+        run: |
+          python3 haotian-port/haptics/apply_kernel.py work/kernel
+          python3 haotian-port/haptics/test_apply_kernel.py work/kernel
+
+      - name: launchd job selection (host only; the RAM disk is built locally)
+        run: python3 haotian-port/launchd-jobs/test_restore_jobs.py
 
       - name: deps stage1（依赖源码 + iPhoneOS SDK）
         run: |

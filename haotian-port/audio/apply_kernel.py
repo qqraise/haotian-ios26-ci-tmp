@@ -160,7 +160,9 @@ def transform_reach(text):
         '\tgpr_put16(&p, 0); gpr_put16(&p, 0); gpr_put16(&p, 1); gpr_put16(&p, 0);\n'
         '\tgpr_param_end(&p, at);\n'
         '\tat = gpr_param_begin(&p, IID_SPEAKER_I2S, 0x0800106a);\n'
-        '\tgpr_put16(&p, 1); gpr_put16(&p, 0); gpr_param_end(&p, at);\n'
+        '\t/* lane_mask is one bit per data line. Playback DOUT is lane 1 (i2s1_data1, GPIO124);\n'
+        '\t * lane 0 is the DIN pin GPIO122. Same value as the working haotian mainline topology. */\n'
+        '\tgpr_put16(&p, 2); gpr_put16(&p, 0); gpr_param_end(&p, at);\n'
         '\tat = gpr_param_begin(&p, IID_SPEAKER_I2S, 0x0800113c);\n'
         '\tgpr_put32(&p, 0x202); gpr_put32(&p, 6144000);\n'
         '\tgpr_put32(&p, 4); gpr_put32(&p, 0); gpr_param_end(&p, at);')

@@ -99,6 +99,6 @@
 
 - **这台机器的 userdata 没有备份**（478 GB，D 盘放不下）。目前走的是**内存路线、不划分区**，所以还没动过 `/data`；一旦进入第二阶段的分区步骤（`userdata-dual-carve.py`），失败即丢用户数据。动手前必须让用户自己决定并备份。
 - **镜像里有苹果的系统文件**（用户态 15 GB 来自用户自有 IPSW），本仓库只放说明与校验，不放苹果二进制。
-- 仓库为 **private**，且已脱敏（虚拟机密码、PAT 均不入库；`tools/vmssh.py` 改从 `VM_PASS` 环境变量读取）。release 资产同样扫描过 token / 私钥 / 密码 / 设备 MAC，见 `MANIFEST.md`。
+- 仓库现为 **public**（2026-12-17 匿名可克隆），提交前必须脱敏（虚拟机密码、PAT 均不入库；`tools/vmssh.py` 改从 `VM_PASS` 环境变量读取）。release 资产同样扫描过 token / 私钥 / 密码 / 设备 MAC，见 `MANIFEST.md`。
 - **本仓库不含任何苹果二进制**：系统镜像、dyld cache、IPSW 一律不入库，`haotian-port/` 下的 `.img` 是我们自己编的 UEFI 固件。
 - 手机刷机不可逆的操作只有分区那一步；加载 loader 走 `fastboot boot`（不落盘），失败最多重启。

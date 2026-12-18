@@ -110,7 +110,7 @@ python3 scripts/build_payload.py --workdir <workdir>
 
 # 6. 临时启动加载器并绑定 DSU（Android B 槽 -> bootloader -> fastboot boot）
 fastboot -s <device-serial> boot Mu-haotian-dsu-persist.img
-fastboot -s xnuloader getvar version-bootloader          # 期望包含 dsu-persist-01
+fastboot -s xnuloader getvar version-bootloader          # 期望包含 dsu-persist-02
 fastboot -s xnuloader oem dsu demand aefd51cae6dc43a4
 
 # 7. 首次准备 userdata_gsi（仅第一次；写入范围被加载器限制在 userdata_gsi extents 内）

@@ -532,11 +532,13 @@ run_kernel(int have_checkpoint, uint64_t checkpoint)
 		return 0;
 	}
 	/* This controls only this run's EFI calls; disabling cannot undo a previous initialize(). */
-	charger_poll_allowed = loader_battery_mode != 0;
+	int loader_battery_on = loader_battery_start_requested(loader_battery_mode, battery_requested,
+	    platform_is_sm8750());
+	charger_poll_allowed = loader_battery_mode < 0 && !platform_is_sm8750() ? 1 : loader_battery_on;
 	print("battery: loader policy %s, kernel battery=%d, EFI queries allowed=%d\n",
-	    loader_battery_mode < 0 ? "legacy" : loader_battery_mode ? "enabled" : "disabled",
+	    loader_battery_mode < 0 ? (platform_is_sm8750() ? "kernel-owned" : "legacy") : loader_battery_mode ? "enabled" : "disabled",
 	    (uint64_t)battery_requested, (uint64_t)charger_poll_allowed);
-	if (loader_battery_start_requested(loader_battery_mode, battery_requested)) {
+	if (loader_battery_on) {
 		charger_start();
 	}
 	if (low_dma_requested && low_dma == 0) {
@@ -676,7 +678,7 @@ run_kernel(int have_checkpoint, uint64_t checkpoint)
 		}
 		if (n < BOOT_LINE_LENGTH - 1) ba->commandLine[n++] = ' ';
 	}
-	if (loader_battery_start_requested(loader_battery_mode, battery_requested)) {
+	if (loader_battery_on) {
 		static const char prefix[] = "battery_shared_pa=0x";
 		static const char hex[] = "0123456789abcdef";
 		uint64_t address = (uint64_t)(uintptr_t)&charger_shared;

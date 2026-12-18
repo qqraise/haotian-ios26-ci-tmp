@@ -10,13 +10,14 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--android-serial', required=True, help='phone serial in Android/fastboot mode (e.g. from fastboot devices)')
 ap.add_argument('--adb', default='adb')
 ap.add_argument('--fastboot', default='fastboot')
-ap.add_argument('--loader-image', type=Path, required=True)
-ap.add_argument('--payload', type=Path, required=True)
+ap.add_argument('--loader-image', type=pathlib.Path, required=True)
+ap.add_argument('--payload', type=pathlib.Path, required=True)
 ap.add_argument('--fingerprint', default='aefd51cae6dc43a4')
+ap.add_argument('--loader-version', default='dsu-persist-02', help='required version-bootloader')
 ap.add_argument('--seconds', type=int, default=40)
-ap.add_argument('--provision-dir', type=Path, help='varpatches dir: provision userdata_gsi after demand bind')
+ap.add_argument('--provision-dir', type=pathlib.Path, help='varpatches dir: provision userdata_gsi after demand bind')
 ap.add_argument('--zero', action='store_true')
-ap.add_argument('--out', type=Path, required=True)
+ap.add_argument('--out', type=pathlib.Path, required=True)
 a = ap.parse_args()
 
 a.out.mkdir(parents=True, exist_ok=True)
@@ -53,12 +54,12 @@ assert 'current-slot: b' in fb('getvar', 'current-slot', serial=a.android_serial
 rc, out = fb('boot', a.loader_image, serial=a.android_serial, timeout=25)
 assert rc == 0, out
 wait_fb('xnuloader', 90)
-assert 'dsu-persist-01' in fb('getvar', 'version-bootloader')[1]
+assert a.loader_version in fb('getvar', 'version-bootloader')[1]
 rc, out = fb('oem', 'dsu', 'demand', a.fingerprint, timeout=25)
 assert rc == 0 and 'OKAY' in out and 'FAIL' not in out, out
 if a.provision_dir:
     subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('provision_var.py')),
-                    '--fastboot', a.fastboot, '--serial', 'xnuloader', '--patches-dir', str(a.provision_dir)]
+                    '--fastboot', a.fastboot, '--serial', 'xnuloader', '--loader-version', a.loader_version, '--patches-dir', str(a.provision_dir)]
                    + (['--zero'] if a.zero else []), check=True)
 rc, out = fb('stage', a.payload, timeout=120)
 assert rc == 0 and 'FAIL' not in out, out

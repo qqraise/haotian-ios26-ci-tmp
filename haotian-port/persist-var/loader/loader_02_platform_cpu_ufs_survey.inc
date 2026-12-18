@@ -5,6 +5,18 @@
 
 static const struct platform *PLAT;
 
+/*
+ * The SM8750 phones share the SoC rules that upstream keyed to annibale alone: the kernel talks to
+ * the ADSP (charger, GLINK) itself, and a firmware fault is kept for the host instead of being
+ * reset away. Rules about annibale's storage layout, Boot LUN, resident image size or watchdog
+ * stay keyed to platform_annibale on purpose; see autoreboot-fix-20261215/ROOTCAUSE-20261217.md.
+ */
+static int
+platform_is_sm8750(void)
+{
+	return PLAT == &platform_annibale || PLAT == &platform_haotian;
+}
+
 /* ------------------------------------------------------------------------ */
 
 /* LC-RESET-BEGIN -- extracted verbatim by tools/test-loader-lifecycle.py: the one PSCI

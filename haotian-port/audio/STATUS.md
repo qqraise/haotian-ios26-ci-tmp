@@ -1,5 +1,7 @@
 # 音频状态（2026-12-14）
 
+> **2026-12-17**：已定位为 TDM 输出选错数据线（lane 0 / GPIO122，应为 lane 1 / GPIO124），已修改，待编译与听音。见 [ROOTCAUSE-LANE-20261217.md](ROOTCAUSE-LANE-20261217.md)。
+
 **用户实测：控制中心音量已可调节，但扬声器仍无声，设置仍显示 iPhone X。DSP 初始化与系统路由已通过（VA Init Status=0，1 个 Speaker 输出，非零系统 PCM 完成 DMA），这些证据不代表物理出声成功。正在补齐 ArtworkTraits 内的 ArtworkDeviceProductDescription，并定位保护处理之后的 PCM 和功放时钟/静音状态。以下早期段落为历史记录。**
 
 已实现：WMFW HALO 加载、运行时算法表/WMDR 调音解析，T/B 基础调音和 music delta，本机校准应用/回读，secondary TDM（48 kHz、4×32 位、6.144 MHz、T/B 槽 0/1），双功放启停/静音，软件音量衰减，DSP 邮箱消费/心跳检查，故障复位、GPR 完成超时及播放图清理。云编译只放固件槽，原厂固件和校准在本地封装；五个固件文件的 SHA256 固定到本机硬件配置。

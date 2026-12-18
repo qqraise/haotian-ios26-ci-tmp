@@ -826,7 +826,7 @@ lc_watch_round(const struct kernel_live *live, uint64_t slide, uint64_t started,
 		wdt_pet();
 		*last_pet = READ_SYSREG(CNTVCT_EL0);
 	}
-	/* Qualcomm's UEFI charger stack owns the PMIC/GLINK side; keep XNU's cache live. */
+	/* Only where Qualcomm's UEFI charger stack owns the PMIC/GLINK side (not on SM8750: the kernel does). */
 	if (charger_poll_allowed && charger_enabled && seconds_since(*last_battery) >= 5 && hc_list_is_uefis()) {
 		/* (not while the kernel's own transfer list is in: Qualcomm's DXEs are not to touch the storage) */
 		charger_poll();
@@ -938,7 +938,7 @@ run_on_other_cpu(uint64_t mpidr, uint64_t entry, uint64_t boot_args_pa, const st
 	/* LC-ENTER-END */
 	uint64_t saved_cntkctl = 0;
 	int evnten_on = 0;
-	if (status == 0 && PLAT == &platform_annibale) {
+	if (status == 0 && platform_is_sm8750()) {
 		saved_cntkctl = READ_SYSREG(CNTKCTL_EL1);
 		/* EVNTEN=1 (bit 2), EVNTDIR=0 (bit 3), EVNTI=14 (bits 7:4) -> ~1.71 ms at 19.2 MHz. */
 		uint64_t v = (saved_cntkctl & ~((0xfull << 4) | (1ull << 3))) | (1ull << 2) | (14ull << 4);

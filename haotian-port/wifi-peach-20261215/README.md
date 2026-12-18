@@ -1,4 +1,72 @@
-# WiFi PEACH / WCN7861（17cb:110e）修复进展
+# WiFi PEACH / WCN7860（17cb:110e）
+
+> **2026-12-17**：找到并修掉了会让 Wi-Fi 必然起不来的几处问题（见下节）。修改只在主机上验证过（ath12k 真实编译、寄存器与供电逻辑实跑），**还没有上机**。
+> 本文后半部分是 12-15 的记录，其中“沿用 WCN7850 HAL”“QDSS 可选”等说法以本节为准。
+
+## 2026-12-17 修复
+
+| 问题 | 后果 | 修改 |
+|---|---|---|
+| ath12k 把 PEACH 当成 WCN7850 | 芯片版本号都是 2，但 UMAC 寄存器、接收描述符、REO TLV 是 QCC2072 的；环会配到错误地址 | `sensor-wifi/ath12k/0004-wcn7860-peach.patch`：新增 `wcn7860 hw2.0` |
+| 没有下发 TME-Lite、AUX ucode、QDSS 配置 | 固件等不到这些文件，不会报 FW_READY | 同一补丁，加上 `mhi_pcie_radio_file()` 的文件名映射 |
+| 网卡热复位写到 `0x1e40304` | 这是 WCN7850 的地址，PEACH 在 `0x1e65304`；启动固件之前就写错寄存器 | `sensor-wifi/apply_kernel.py` `mhi_hot_reset()` |
+| 供电按 K90 设备树 | 多投了与 haotian 网卡无关的 S1D；`pcie_aop_pdc=1` 会让 S5F 降到 414 mV，而 haotian 设备树的下限是 876 mV | `mhi_power()`：按 `fb_haotian=1` 使用本机范围与 PDC 表 |
+| 国内监管域下 5 GHz 信道被全部过滤 | 只能看到 2.4 GHz | `0005-single-pdev-regulatory.patch` |
+| RAM 盘没有登记 `configd` 等服务 | 即使驱动正常，iOS 也不会建立网络服务 | [launchd-jobs](../launchd-jobs/README.md) |
+
+已核对、无需修改：PCIe PHY 序列（与 `haotian.dtb` 的 126 项逐项相同）、MHI 配置、BAR/iATU、窗口寄存器 `0x3278`。
+
+ath12k 补丁回移自 Martin Lund 为 SM8750 手机写的主线支持，两处监管域修复分别来自 Shenghan Gao 与 Martin Lund，署名见补丁头。
+
+### 需要的固件（取自本机 `modem_b` 的 `/image/peach`，不要提交）
+
+| `fw/` 里的名字 | 也接受 | 用途 |
+|---|---|---|
+| `amss20.bin` | `amss.bin` | 主固件 |
+| `tmel_peach_20.elf` | `tmel.bin` | TME-Lite |
+| `phy_ucode20.elf` | `m3.bin` | PHY ucode（M3） |
+| `aux_ucode20.elf` | `aux_ucode.bin` | AUX ucode |
+| `qdss_trace_config_v2.cfg` | `qdss_trace_config.bin` | QDSS 配置，缺了不会 FW_READY |
+| `bdwlan.elf` | `pcie_bdf=` 指定的文件 | 本机板级数据：**放 `bd_o2.elf` 的内容**，见下 |
+| `regdb.bin` | — | 监管数据库：**放 `regdb_xiaomi.bin` 的内容** |
+
+先用 `scripts/read_firmware_fat.py --list /image/peach` 看实际文件名，再逐个 `--file` 取出。
+
+> **2026-12-17 更正**：小米 15 Pro 的官方 cnss2 在板号为 `0xff` 时按机型选文件，haotian（O2）用 `bd_o2.elf`（国际版 `bd_o2gl.elf`）和 `regdb_xiaomi.bin`。
+> 同目录里的 `bdwlan.elf` 是高通参考板，`bd_p81.elf` 是别的机型，不要用。取出后改成上表左列的名字再放进 `fw/`。
+> 依据见 [ANDROID-DRIVERS-20261217.md](../ANDROID-DRIVERS-20261217.md)。
+
+### 步骤
+
+```sh
+# 1. 在 GitHub Actions 运行 kernel-xnu12377（wifi 默认已是 yes），下载内核，用 audio/pack_kernel.py 打入功放固件
+# 2. RAM 盘：系统服务 + 固件
+python3 haotian-port/launchd-jobs/build_ramdisk.py --ramdisk ramdisk-combined.apfs \
+  --stock-cache stock/launchd.plist --features stock/Domain --mkapfs …/mkapfs.py \
+  --fw-dir peach-fw --cmdline "pcie=10 pcie_power=1 wifi_mlo=1 wifi_station=1 fb_haotian=1" \
+  --output ramdisk-wifi.apfs
+# 3. 载荷（会先检查 RAM 盘里的固件和内核里的驱动）
+python3 haotian-port/persist-var/scripts/build_payload.py --workdir … --no-verify-inputs \
+  --kernel kernel-packed --ramdisk ramdisk-wifi.apfs --audio --wifi --wifi-mac-file mac.txt
+```
+
+`mac.txt` 一行 `xx:xx:xx:xx:xx:xx`：本机出厂地址，或一个本地管理地址（首字节 `02`）。它会写进载荷，不要分享载荷。
+
+### 看日志
+
+| 阶段 | 成功标志 |
+|---|---|
+| 供电与链路 | `smpd1 is no supply of this board's card; left alone`、`the link is up` |
+| 探测 | `PCI device 0x110e, the chip's hardware version …`（不再是 `0xffffffff`）、`the driver ("wcn7860 hw2.0") is set up` |
+| 固件 | `the end after … ms: done`（mission mode）、`qmi tme-lite info sent`、`qmi qdss config sent` |
+| 注册 | `IS UP: the radio is registered` |
+| 联网 | 设置里能看到网络；加入后 `THE NETWORK IS JOINED` |
+
+失败时最有用的是最后一条 `pcie:` / `ath12k` 行之前的 50 行。
+
+---
+
+## 2026-12-15 记录
 
 > 2026-12-16 审查：此前 PEACH 补丁仅在专项分支，main 实际尚未集成；本地修复已补齐。联网仍未验证。必须同时设置 `pcie=10 pcie_power=1` 并打包本机匹配固件，详见 [审查与验证报告](REVIEW-20261216.md)。
 

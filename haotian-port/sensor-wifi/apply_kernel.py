@@ -1,10 +1,16 @@
-"""Apply SSC validation and haotian/K90 WCN7850-family Wi-Fi fixes to the pinned kernel tree.
+"""Apply SSC validation and haotian's PEACH (WCN7860) Wi-Fi support to the pinned kernel tree.
 
 The K90 upstream sources describe the REDMI K90's WCN7850 endpoint (17cb:1107).  haotian's
 qcom,cnss-peach node advertises 17cb:110e, so the upstream exact-ID checks and the earlier
 sensor-wifi guard silently stopped before BAR0/MSI setup, MHI firmware and ath12k.  This
-overlay keeps 0x1107 working, admits 0x110e through the same WCN7850/PEACH family, passes the
-detected PCI ID to ath12k, and adds firmware-name fallbacks for both Android and Linux naming.
+overlay keeps 0x1107 working and gives 0x110e what it needs of its own:
+
+- the PCI ID is admitted and handed to ath12k; the window register is 0x3278 and the card's
+  hot reset 0x1e65304;
+- ath12k learns the chip (ath12k/0004-wcn7860-peach.patch, applied by tools/mk-ath12k.sh):
+  QCC2072's register map and descriptors, and the TME-Lite, aux ucode and QDSS downloads;
+- those files are found in fw/ of the RAM disk under Android's and linux-firmware's names;
+- the supplies and the WLAN PDC table are this phone's (fb_haotian=1), not the K90's.
 """
 from pathlib import Path
 import sys
@@ -49,10 +55,31 @@ def ssc(text):
     return text[:start] + fixed + text[end:]
 
 
+def mhi_radio_files(text):
+    """The images only PEACH asks for, by the names ath12k/0004-wcn7860-peach.patch uses."""
+    if '"tmel_peach_20.elf"' in text:
+        return text
+    text = replace_once(
+        text,
+        "\t} else if (strcmp(last, \"m3.bin\") == 0) {\n",
+        "\t} else if (strcmp(last, \"aux_ucode.bin\") == 0) {\n"
+        "\t\tfile = \"aux_ucode20.elf\";\n"
+        "\t\talt = \"aux_ucode.bin\";\n"
+        "\t} else if (strcmp(last, \"tmel_peach_20.elf\") == 0) {\n"
+        "\t\tfile = \"tmel_peach_20.elf\";\n"
+        "\t\talt = \"tmel.bin\";\n"
+        "\t} else if (strcmp(last, \"qdss_trace_config_v2.cfg\") == 0) {\n"
+        "\t\tfile = \"qdss_trace_config_v2.cfg\";\n"
+        "\t\talt = \"qdss_trace_config.bin\";\n"
+        "\t} else if (strcmp(last, \"m3.bin\") == 0 || strcmp(last, \"phy_ucode20.elf\") == 0) {\n",
+    )
+    return text
+
+
 def mhi_pcie(text):
     if ("#define PEACH_DEVICE" in text and "wcn7850_family_device" in text and
             "mhi_pcie_radio_device" in text and "uses fw/%s instead" in text):
-        return text
+        return mhi_radio_files(text)
 
     old_const = (
         "/* the endpoint the device tree expects (wlan_kiwi, line 1005: supported-ids <0x1107>) */\n"
@@ -209,7 +236,133 @@ def mhi_pcie(text):
         "}\n"
     )
     text = replace_once(text, old_file, new_file)
-    return text
+    return mhi_radio_files(text)
+
+
+def mhi_power(text):
+    """haotian's supplies and WLAN PDC table, from its own device tree (qcom,cnss-peach)."""
+    if "haotian_board" in text:
+        return text
+
+    # Three facts of haotian's device tree differ from the K90's: S1D is no supply of the card, the
+    # ranges of S5F, S4D, S3G, S7I and L6K, and the PDC table. The voltages voted stay: each lies
+    # inside haotian's range, and the link trained with them on the phone (SESSION02-MMIO-20261216.md).
+    text = replace_once(
+        text,
+        "static const struct supply {\n"
+        "\tconst char *name, *what;\n"
+        "\tuint32_t mv, min_uv, max_uv;\n"
+        "\tbool ldo;\n"
+        "} supplies[] = {\n"
+        "\t{ \"ldof1\", \"PHY vdda-phy (L1F)\", 880, 880000, 920000, true },\n"
+        "\t{ \"ldog3\", \"PHY vdda-pll (L3G)\", 1200, 1200000, 1256000, true },\n"
+        "\t{ \"ldof3\", \"card vdd-wlan-io (L3F)\", 1800, 1800000, 1800000, true },\n"
+        "\t{ \"ldof2\", \"card vdd-wlan-io12 (L2F)\", 1200, 1200000, 1200000, true },\n"
+        "\t{ \"ldok6\", \"card vdd-wlan-ant-share (L6K)\", 1800, 1800000, 1800000, true },\n"
+        "\t{ \"smpf5\", \"card vdd-wlan (S5F)\", 954, 932000, 1000000, false },\n"
+        "\t{ \"smpd4\", \"card vdd-wlan-aon (S4D)\", 976, 976000, 1036000, false },\n"
+        "\t{ \"smpd1\", \"card vdd-wlan-dig (S1D)\", 976, 916000, 1100000, false },\n"
+        "\t{ \"smpg3\", \"card vdd-wlan-rfa1 (S3G)\", 1866, 1864000, 2000000, false },\n"
+        "\t{ \"smpi7\", \"card vdd-wlan-rfa2 (S7I)\", 1316, 1316000, 1340000, false },\n"
+        "};\n",
+        "static const struct supply {\n"
+        "\tconst char *name, *what;\n"
+        "\tuint32_t mv, min_uv, max_uv;\n"
+        "\tbool ldo;\n"
+        "\tuint32_t haotian_min_uv, haotian_max_uv;     /* 0: not a supply of haotian's card */\n"
+        "} supplies[] = {\n"
+        "\t{ \"ldof1\", \"PHY vdda-phy (L1F)\", 880, 880000, 920000, true, 880000, 920000 },\n"
+        "\t{ \"ldog3\", \"PHY vdda-pll (L3G)\", 1200, 1200000, 1256000, true, 1200000, 1256000 },\n"
+        "\t{ \"ldof3\", \"card vdd-wlan-io (L3F)\", 1800, 1800000, 1800000, true, 1800000, 1800000 },\n"
+        "\t{ \"ldof2\", \"card vdd-wlan-io12 (L2F)\", 1200, 1200000, 1200000, true, 1200000, 1200000 },\n"
+        "\t{ \"ldok6\", \"card vdd-wlan-ant-share (L6K)\", 1800, 1800000, 1800000, true, 1800000, 1860000 },\n"
+        "\t{ \"smpf5\", \"card vdd-wlan (S5F; haotian: dig)\", 954, 932000, 1000000, false, 876000, 1000000 },\n"
+        "\t{ \"smpd4\", \"card vdd-wlan-aon (S4D)\", 976, 976000, 1036000, false, 876000, 1036000 },\n"
+        "\t{ \"smpd1\", \"card vdd-wlan-dig (S1D; K90 only)\", 976, 916000, 1100000, false, 0, 0 },\n"
+        "\t{ \"smpg3\", \"card vdd-wlan-rfa1 (S3G)\", 1866, 1864000, 2000000, false, 1860000, 2000000 },\n"
+        "\t{ \"smpi7\", \"card vdd-wlan-rfa2 (S7I)\", 1316, 1316000, 1340000, false, 1312000, 1340000 },\n"
+        "};\n"
+        "\n"
+        "/* Every payload for haotian carries fb_haotian=1 (the panel needs it as well). */\n"
+        "static bool\n"
+        "haotian_board(void)\n"
+        "{\n"
+        "\tuint32_t on = 0;\n"
+        "\n"
+        "\treturn PE_parse_boot_argn(\"fb_haotian\", &on, sizeof(on)) && on == 1;\n"
+        "}\n"
+        "\n"
+        "static bool\n"
+        "supply_used(const struct supply *s)\n"
+        "{\n"
+        "\treturn !haotian_board() || s->haotian_max_uv != 0;\n"
+        "}\n",
+    )
+    text = replace_once(
+        text,
+        "\tfor (unsigned i = 0; i < sizeof(supplies) / sizeof(supplies[0]); i++) {\n"
+        "\t\tfound[i] = rpmh_address(supplies[i].name);\n",
+        "\tfor (unsigned i = 0; i < sizeof(supplies) / sizeof(supplies[0]); i++) {\n"
+        "\t\tif (!supply_used(&supplies[i])) {\n"
+        "\t\t\tfound[i] = 0;\n"
+        "\t\t\tprintf(\"pcie: power: %s is no supply of this board's card; left alone\\n\", supplies[i].name);\n"
+        "\t\t\tcontinue;\n"
+        "\t\t}\n"
+        "\t\tfound[i] = rpmh_address(supplies[i].name);\n",
+    )
+    text = replace_once(
+        text,
+        "\t\tuint32_t data[3] = { s->mv, 1, VRM_MODE_LDO_HPM };\n"
+        "\n"
+        "\t\tif (s->mv * 1000 < s->min_uv || s->mv * 1000 > s->max_uv) {\n"
+        "\t\t\tprintf(\"pcie: power: %u mV for %s is outside %u-%u uV; refused\\n\", s->mv, s->name, s->min_uv, s->max_uv);\n",
+        "\t\tuint32_t data[3] = { s->mv, 1, VRM_MODE_LDO_HPM };\n"
+        "\t\tuint32_t min_uv = haotian_board() ? s->haotian_min_uv : s->min_uv;\n"
+        "\t\tuint32_t max_uv = haotian_board() ? s->haotian_max_uv : s->max_uv;\n"
+        "\n"
+        "\t\tif (!supply_used(s)) {\n"
+        "\t\t\tcontinue;\n"
+        "\t\t}\n"
+        "\t\tif (s->mv * 1000 < min_uv || s->mv * 1000 > max_uv) {\n"
+        "\t\t\tprintf(\"pcie: power: %u mV for %s is outside %u-%u uV; refused\\n\", s->mv, s->name, min_uv, max_uv);\n",
+    )
+    text = replace_once(
+        text,
+        "static vm_offset_t aoss, ipcc;\n",
+        "/*\n"
+        " * haotian's whole qcom,pdc_init_table. The K90's would let the PDC drop S5F to 414 mV and S4D to 536 mV;\n"
+        " * on haotian S5F also feeds the Bluetooth half's always-on domain and is never to go below 876 mV.\n"
+        " */\n"
+        "static const char *const haotian_pdc_messages[] = {\n"
+        "\t\"{class: wlan_pdc, ss: rf, res: s5f.m, enable: 1}\",\n"
+        "\t\"{class: wlan_pdc, ss: rf, res: s5f.v, enable: 1}\",\n"
+        "\t\"{class: wlan_pdc, ss: rf, res: s5f.v, upval: 876}\",\n"
+        "\t\"{class: wlan_pdc, ss: rf, res: s5f.v, dwnval: 876}\",\n"
+        "};\n"
+        "\n"
+        "static vm_offset_t aoss, ipcc;\n",
+    )
+    text = replace_once(
+        text,
+        "\tuint32_t box = aop_open(), taken = 0;\n"
+        "\n"
+        "\tfor (unsigned m = 0; box != 0 && m < sizeof(pdc_messages) / sizeof(pdc_messages[0]); m++) {\n",
+        "\tuint32_t box = aop_open(), taken = 0;\n"
+        "\tconst char *const *messages = haotian_board() ? haotian_pdc_messages : pdc_messages;\n"
+        "\tunsigned count = haotian_board() ? sizeof(haotian_pdc_messages) / sizeof(haotian_pdc_messages[0]) :\n"
+        "\t    sizeof(pdc_messages) / sizeof(pdc_messages[0]);\n"
+        "\n"
+        "\tfor (unsigned m = 0; box != 0 && m < count; m++) {\n",
+    )
+    text = replace_once(text, "strlcpy((char *)words, pdc_messages[m], sizeof(words));",
+                        "strlcpy((char *)words, messages[m], sizeof(words));")
+    text = replace_once(text, "rd(aoss + box), pdc_messages[m]);", "rd(aoss + box), messages[m]);")
+    return replace_once(
+        text,
+        "\tprintf(\"pcie: power: AOP took %u of the %u WLAN PDC messages\\n\", taken,\n"
+        "\t    (unsigned)(sizeof(pdc_messages) / sizeof(pdc_messages[0])));\n",
+        "\tprintf(\"pcie: power: AOP took %u of the %u WLAN PDC messages\\n\", taken, count);\n",
+    )
 
 
 def mhi_private(text):
@@ -237,8 +390,27 @@ def mhi_window_registers(text):
     return text.replace('bar + WINDOW_REG', 'bar + card_window_register()')
 
 
+def mhi_hot_reset(text):
+    """ath12k's power-up writes the card's GCC hot reset register, which PEACH has elsewhere than WCN7850.
+
+    Linux 7.0.14, wifi7/hal_qcc2072.c and hal_wcn7850.c: gcc_gcc_pcie_hot_rst 0x1e65304 and 0x1e40304. The
+    other registers card_power_up() touches are the same for every chip there (pci.h).
+    """
+    if "PEACH_GCC_PCIE_HOT_RST" in text:
+        return text
+    anchor = "static uint32_t\ncard_rd(uint32_t off)"
+    text = replace_once(text, anchor,
+        "#define PEACH_GCC_PCIE_HOT_RST 0x1e65304u\n"
+        "static uint32_t\ncard_hot_reset_register(void)\n{\n"
+        "\treturn mhi_pcie_radio_device() == 0x110e ? PEACH_GCC_PCIE_HOT_RST : GCC_PCIE_HOT_RST;\n"
+        "}\n\n" + anchor)
+    return replace_once(text,
+        "\tcard_wr(GCC_PCIE_HOT_RST, card_rd(GCC_PCIE_HOT_RST) | 0x10);\n",
+        "\tcard_wr(card_hot_reset_register(), card_rd(card_hot_reset_register()) | 0x10);\n")
+
+
 def mhi_fw(text):
-    text = mhi_window_registers(text)
+    text = mhi_hot_reset(mhi_window_registers(text))
     if "fw/%s absent; using" in text:
         return text
     old = (
@@ -357,9 +529,30 @@ def lx_probe_window_evidence(text):
 ''')
 
 
+def lx_hw_rev(text):
+    """PEACH says hardware version 2 as WCN7850 does, but is not one: QCC2072's registers and descriptors."""
+    if "ATH12K_HW_WCN7860_HW20" in text:
+        return text
+    old_note = (
+        "\t/* The pinned ath12k (Linux 7.0.14) only has WCN7850 hw2.0; PEACH's transport\n"
+        "\t   and firmware names are selected through ab->id.device and mhi_pcie_radio_file(). */\n"
+    )
+    text = text.replace(old_note, "")        # a tree that carries this overlay's earlier version
+    text = replace_once(
+        text,
+        "\tab->hw_rev = ATH12K_HW_WCN7850_HW20;\n",
+        "\t/* (ATH12K_HW_WCN7860_HW20: ath12k/patches/0004-wcn7860-peach.patch) */\n"
+        "\tab->hw_rev = device_id == PEACH_DEVICE ? ATH12K_HW_WCN7860_HW20 : ATH12K_HW_WCN7850_HW20;\n",
+    )
+    return text.replace(
+        "\tif (lx_os_option(\"wifi_hostcap\") == 1) {\n",
+        "\tif (lx_os_option(\"wifi_hostcap\") == 1 && device_id != PEACH_DEVICE) {\n",
+    )
+
+
 def lx_pci(text):
     if "PEACH_DEVICE" in text and "lx_os_radio_device" in text:
-        return lx_probe_window_evidence(lx_window_registers(text))
+        return lx_hw_rev(lx_probe_window_evidence(lx_window_registers(text)))
     old_defs = (
         "#define WCN7850_VENDOR\t\t0x17cb\n"
         "#define WCN7850_DEVICE\t\t0x1107\n"
@@ -403,14 +596,11 @@ def lx_pci(text):
         "\tprintf(\"lx: BAR0 at %#llx (%lu KiB); PCI device %#x, the chip's hardware version %#x\\n\",\n"
         "\t    physical, size >> 10, device_id, version);\n",
     )
-    text = replace_once(
-        text,
-        "\tab->hw_rev = ATH12K_HW_WCN7850_HW20;\n",
-        "\t/* The pinned ath12k (Linux 7.0.14) only has WCN7850 hw2.0; PEACH's transport\n"
-        "\t   and firmware names are selected through ab->id.device and mhi_pcie_radio_file(). */\n"
-        "\tab->hw_rev = ATH12K_HW_WCN7850_HW20;\n",
-    )
-    return lx_probe_window_evidence(lx_window_registers(text))
+    return lx_hw_rev(lx_probe_window_evidence(lx_window_registers(text)))
+
+
+ATH12K_PATCHES = Path(__file__).resolve().parent / "ath12k"
+ATH12K_BUILD = "VERSION=7.0.14\n"
 
 
 def apply_tree(root):
@@ -426,6 +616,7 @@ def apply_tree(root):
             "bsd/dev/mhi/mhi_pcie_private.h": mhi_private,
             "bsd/dev/mhi/mhi_pcie_fw.c": mhi_fw,
             "bsd/dev/mhi/mhi_pcie_wlfw.c": mhi_wlfw,
+            "bsd/dev/mhi/mhi_pcie_power.c": mhi_power,
             "bsd/dev/annibale/annibale_lx.c": annibale_lx,
             "bsd/sys/annibale_lx.h": lx_header,
         }
@@ -436,6 +627,14 @@ def apply_tree(root):
     lx_path = root / "wifi/lx/ath12k/lx_pci.c"
     if lx_path.is_file():
         changes.append((lx_path, lx_pci(lx_path.read_text(encoding="utf-8"))))
+        # tools/mk-ath12k.sh applies every wifi/lx/ath12k/patches/0*.patch with no fuzz, in order, to
+        # the ath12k of the Linux release it names; these are made against that release.
+        builder = (root / "tools/mk-ath12k.sh").read_text(encoding="utf-8")
+        if ATH12K_BUILD not in builder:
+            raise ValueError("tools/mk-ath12k.sh no longer builds the ath12k of Linux 7.0.14: "
+                             "redo haotian-port/sensor-wifi/ath12k/*.patch for its version")
+        for patch in sorted(ATH12K_PATCHES.glob("0*.patch")):
+            changes.append((root / "wifi/lx/ath12k/patches" / patch.name, patch.read_text(encoding="utf-8")))
     # Validate every path before mutating any of them.
     for path, contents in changes:
         with path.open("w", encoding="utf-8", newline="\n") as handle:

@@ -76,8 +76,10 @@ python3 haotian-port/wifi-peach-20261215/scripts/read_firmware_fat.py \
 | 本机板级数据 | `fw/bdwlan.elf`，PEACH可回退 `fw/bd_p81.elf` | 显式pcie_bdf指定名字后不再偷偷换板 |
 | M3 | `fw/phy_ucode20.elf`，缺失时回退 `fw/m3.bin` | Android固件路线 |
 | 法规数据库 | `fw/regdb.bin` | 必需 |
-| QDSS配置 | `fw/qdss_trace_config_v2.cfg` | pcie_qdss=1时必需；缺失可能阻塞网卡建立 |
-| Linux固件路线 | `fw/lfw-amss.bin`、`fw/lfw-m3.bin` | 仅pcie_fw=3；不能混搭Android主固件/M3 |
+| TME-Lite | `fw/tmel_peach_20.elf`，缺失时回退 `fw/tmel.bin` | 必需（2026-12-17 起由驱动下发） |
+| AUX ucode | `fw/aux_ucode20.elf`，缺失时回退 `fw/aux_ucode.bin` | 必需 |
+| QDSS配置 | `fw/qdss_trace_config_v2.cfg`，缺失时回退 `fw/qdss_trace_config.bin` | 必需；缺失时固件不会报 FW_READY |
+| 蓝牙 | `fw/gngbtfw20.mbn`、`fw/gngbtnv20.*` | 在 `bluetooth_b` 的 `/image`，见 `../bluetooth/README.md` |
 
 `board-2.bin` 是Linux容器，不能直接改名当作本机原始board文件。
 同代其他设备的BDF也不能替代本机board。目标匹配性、固件版本和运行兼容性不能由
@@ -102,7 +104,7 @@ python3 haotian-port/wifi-peach-20261215/scripts/read_firmware_fat.py \
 
 脚本作为额外约束，每次真实存储读取前都重新检查：精确version、result必须为idle、
 boot-menu和watchdog必须off。连returned也拒绝，要求从全新loader开始。只允许
-modem_a/modem_b，命令白名单只有getvar、oem partread、get_staged。读取块始终4096
+modem_a/modem_b 与 bluetooth_a/bluetooth_b，命令白名单只有getvar、oem partread、get_staged。读取块始终4096
 对齐、最大64KiB，按需缓存；总读预算128MiB，单文件64MiB，目录4MiB，链循环拒绝。
 version字符串本身不是密码学身份，应同时保留主线程启动镜像的哈希/构建来源记录。
 

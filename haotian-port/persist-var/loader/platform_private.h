@@ -62,8 +62,9 @@ static const struct platform platform_annibale = {
  * haotian (Xiaomi 15 Pro, SM8750): same SoC as annibale -- GIC ranges, MPIDRs,
  * small_cores and the splash region base are identical (haotian.dtb).  The
  * redistributor size/stride (2 MiB / 256 KiB) match the annibale port and were
- * confirmed against haotian's DTB.  fb_base equals annibale's, so haotian sits
- * FIRST in platforms[] and PHONE_PLAT_HAOTIAN makes it the phone fallback.
+ * confirmed against haotian's DTB.  fb_base equals annibale's, and the
+ * match loop in efi_main has no break, so haotian sits LAST in platforms[] to win;
+ * PHONE_PLAT_HAOTIAN makes it the phone fallback.
  */
 static const struct platform platform_haotian = {
 	.name = "haotian", .io_base = 0x00400000, .io_size = 0x3FC00000,

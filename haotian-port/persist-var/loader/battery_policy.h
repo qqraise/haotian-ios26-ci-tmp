@@ -1,6 +1,9 @@
 /* Per-run diagnostic control, independent of the kernel's battery= setting.
- * Absent: preserve the original loader behaviour. 0: no loader EFI battery
- * calls/cache export this run. 1: request the loader service independently.
+ * Absent: on SM8750 phones (annibale, haotian) the running kernel owns the ADSP
+ * and the gauge, so the loader's EFI battery service stays off, as upstream
+ * has it for annibale; elsewhere the original battery=1 rule holds.
+ * 0: no loader EFI battery calls/cache export this run.
+ * 1: request the loader service independently (diagnostic only on SM8750).
  * No firmware deinitialization is attempted; use a fresh loader per A/B run.
  */
 #ifndef HAOTIAN_LOADER_BATTERY_POLICY_H
@@ -29,9 +32,9 @@ loader_battery_parse(const char *arguments, int *mode)
 }
 
 static int
-loader_battery_start_requested(int mode, int kernel_battery)
+loader_battery_start_requested(int mode, int kernel_battery, int kernel_owns_charger)
 {
-	return mode < 0 ? kernel_battery != 0 : mode == 1;
+	return mode < 0 ? kernel_battery != 0 && !kernel_owns_charger : mode == 1;
 }
 
 #endif
