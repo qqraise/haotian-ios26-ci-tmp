@@ -34,11 +34,15 @@ PRELUDE = r'''
 #include <string.h>
 typedef int kern_return_t; typedef void *thread_t; typedef int wait_result_t; typedef unsigned long vm_offset_t;
 #define KERN_SUCCESS 0
+#ifndef __unused
 #define __unused __attribute__((unused))
+#endif
 #define NSEC_PER_MSEC 1000000ull
 #define NSEC_PER_USEC 1000ull
 #define NSEC_PER_SEC 1000000000ull
+#ifndef __printflike
 #define __printflike(a, b) __attribute__((format(printf, a, b)))
+#endif
 #define SYSCTL_DECL(x) struct sysctl_decl_stub
 #define SYSCTL_UINT(...) struct sysctl_uint_stub
 static uint64_t now = 1;
