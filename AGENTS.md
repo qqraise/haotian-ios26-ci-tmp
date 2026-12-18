@@ -27,7 +27,7 @@
 - 只用 `fastboot boot` 暫時啟動。不執行 `fastboot flash`、`erase`、`set_active`、分區修改，也不執行 loader 的 `oem flash_boot`、`oem logwrite`、`oem android`、`oem dsu patch`。
 - `oem dsu varzero`、`oem dsu varpatch`（以及 `provision_var.py`、`run_boot.py --provision-dir`）會清掉 iOS 資料卷，用戶明確同意後才能執行。
 - Android 的 userdata 沒有備份。任何可能動到它的步驟都停下來問用戶。
-- 每次上機前，告訴用戶要啟動哪個映像、哪個載荷、預計多久，等用戶同意。同一時間只有一個 AI 操作手機。
+- 同一時間只有一個 AI 操作手機。
 - 保留 `battery_readonly=1`，不開 `touchscreen=`、`sensors_hw_i2c=`、`sensors_probe=`、`sensors_scan=`、`modem=`。原因見 `ANDROID-DRIVERS-20261217.md` 第 3 節。
 - 不繞過功放保護，不調高增益。第一次出聲前請用戶把音量調到最低並在場；有爆音、異響或發熱立即 `oem stop`。
 
