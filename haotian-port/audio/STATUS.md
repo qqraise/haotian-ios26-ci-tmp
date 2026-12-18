@@ -1,3 +1,7 @@
+> 2026-12-18: factory playback register capture identifies DAC output selector mismatch (DSP_TX1 vs TX5). Corrected to 0x36; host-tested, awaiting cloud/device validation.
+
+> 2026-12-18: sync1 also silent in device test; stock-register baseline blocked by unavailable Android root. See evidence/20261218/sync1-device-result.md.
+
 > 2026-12-18: lane 1 device runs remained silent; frame_sync_mode=1 candidate is host-tested only. See evidence/20261218/sync-mode-review.md.
 
 # 音频状态（2026-12-14）

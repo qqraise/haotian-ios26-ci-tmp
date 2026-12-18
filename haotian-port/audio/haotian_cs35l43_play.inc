@@ -220,6 +220,20 @@ static bool haotian_halo_checkpoint(struct hh_device *d,unsigned index,const cha
         index?'B':'T',stage,irq,core,ok);
     return ok;
 }
+/* Stock cs35l43.c maps the user-facing PCM Source "DSP" to DSP_TX5 (0x36),
+ * not DSP_TX1 (0x32). Confirmed on both amps in three Android playback snapshots.
+ * Keep this behind the HALO firmware/calibration checks; never route raw ASP to DAC. */
+static bool haotian_halo_configure_serial(struct hh_device *d,unsigned index) {
+    return hh_update(d,0x2c0c,0x1f,3) && hh_write32(d,0x4808,0x20200000) &&
+        hh_update(d,0x4840,0x3f,32) && hh_write32(d,0x4820,index?0x401:0x200) &&
+        hh_write32(d,0x4c40,8) && hh_write32(d,0x4c44,8) &&
+        hh_write32(d,0x4c00,0x36) && hh_write32(d,0x4800,0x10000) &&
+        hh_update(d,0x2018,0x3731,0x3720) &&
+        hh_update(d,0x2c04,0x800,0x800) && hh_update(d,0x2c04,0x7e0,0x28<<5) &&
+        hh_update(d,0x2c04,0x10,0) && hh_update(d,0x2c04,7,0) &&
+        hh_update(d,0x2c04,0x800,0) && hh_update(d,0x2c04,0x10,0x10) &&
+        hh_write32(d,0x2d10,18|(33<<12));
+}
 static bool haotian_halo_prepare(struct hh_device *d,unsigned index) {
     uint32_t id,rev;
     if (!d->read(d->context,0,&id) || !d->read(d->context,4,&rev) || id!=0x35a42 || rev!=0xa1) return false;
@@ -255,17 +269,7 @@ static bool haotian_halo_prepare(struct hh_device *d,unsigned index) {
     if (!d->read(d->context,d->ctl[HH_CAL_R].address,&cal) || cal!=haotian_bundle.cal[index] ||
         !d->read(d->context,d->ctl[HH_CAL_EN].address,&mode) || mode!=0 ||
         !haotian_halo_mailbox(d)) return false;
-    /* DSP_A slave NB_NF, four 32-bit slots. Only ASPRX1 feeds both DSP inputs.
-     * ASPRX2 and ASPTX remain disabled; this path has no IV feedback capture. */
-    if (!hh_update(d,0x2c0c,0x1f,3) || !hh_write32(d,0x4808,0x20200000) ||
-        !hh_update(d,0x4840,0x3f,32) || !hh_write32(d,0x4820,index?0x401:0x200) ||
-        !hh_write32(d,0x4c40,8) || !hh_write32(d,0x4c44,8) ||
-        !hh_write32(d,0x4c00,0x32) || !hh_write32(d,0x4800,0x10000) ||
-        !hh_update(d,0x2018,0x3731,0x3720) ||
-        !hh_update(d,0x2c04,0x800,0x800) || !hh_update(d,0x2c04,0x7e0,0x28<<5) ||
-        !hh_update(d,0x2c04,0x10,0) || !hh_update(d,0x2c04,7,0) ||
-        !hh_update(d,0x2c04,0x800,0) || !hh_update(d,0x2c04,0x10,0x10) ||
-        !hh_write32(d,0x2d10,18|(33<<12)) ||
+    if (!haotian_halo_configure_serial(d,index) ||
         !haotian_halo_checkpoint(d,index,"after serial clock")) return false;
     printf("haudio: %c HALO ready, calibration verified; TDM slot %u, output muted\n",index?'B':'T',index);
     return true;

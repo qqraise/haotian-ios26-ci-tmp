@@ -173,6 +173,7 @@ int main(int argc,char **argv) {
         assert(test_read(&chips[1],0x28033f4)==haotian_bundle.cal[1]);
         assert(test_read(&chips[0],0x4820)==0x200 && test_read(&chips[1],0x4820)==0x401);
         assert(test_read(&chips[0],0x4800)==0x10000 && test_read(&chips[1],0x4800)==0x10000);
+        assert(test_read(&chips[0],0x4c00)==0x36 && test_read(&chips[1],0x4c00)==0x36);
         if (!strcmp(argv[2],"preflight-mpu")) {
             *test_register(&chips[0],0x10018)=0x190040;
             *test_register(&chips[0],0x2bc3100)=0x1234;

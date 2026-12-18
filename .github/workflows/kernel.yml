@@ -110,6 +110,7 @@ jobs:
           clang -std=c11 -Wall -Wextra -Werror -fsanitize=address,undefined haotian-port/audio/test_probe.c -o /tmp/haotian-audio-probe-test
           /tmp/haotian-audio-probe-test
           python3 haotian-port/audio/test_tdm.py work/kernel/xnu/files/bsd/dev/annibale/annibale_audio_reach.c
+          python3 haotian-port/audio/test_serial.py
 
       - name: Apply opt-in target-panel MAFR exit and TE evidence
         run: python3 haotian-port/display-mafr/apply_kernel.py work/kernel
