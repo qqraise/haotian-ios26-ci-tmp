@@ -1,0 +1,15 @@
+[     7.424155334/         0xf5cdda9] [I][mhi_fw_load_handler] tme_supported_image:True
+[     7.445809553/         0xf6335c1] [D][mhi_init_bw_scale] Bandwidth scaling setup complete. Event ring:2
+[     7.445820126/         0xf63368c] [D][mhi_init_host_notification] Host notification DB setup complete.
+[     7.853374711/         0xfda9d1c] [D][mhi_update_channel_state] 20: Channel state change to START successful
+[     7.853987471/         0xfdacb11] [D][mhi_update_channel_state] 21: Channel state change to START successful
+[    13.925004417/        0x16cd6955] [I][mhi_fw_load_handler] tme_supported_image:True
+[    13.957004573/        0x16d6c963] [D][mhi_init_bw_scale] Bandwidth scaling setup complete. Event ring:2
+[    13.957025302/        0x16d6caf0] [D][mhi_init_host_notification] Host notification DB setup complete.
+[    14.427114366/        0x17608395] [D][mhi_update_channel_state] 20: Channel state change to START successful
+[    14.428081710/        0x1760cc22] [D][mhi_update_channel_state] 21: Channel state change to START successful
+[    3.532624] cnss: Enumerated PCIe device id is 0x110e, reject unsupported driver
+[    7.926102] cnss: Downloading REGDB: peach/regdb_xiaomi.bin, size: 24278
+[    7.937998] cnss: Downloading BDF: peach/bd_o2.elf, size: 125288
+[   14.462626] cnss: Downloading REGDB: peach/regdb_xiaomi.bin, size: 24278
+[   14.479580] cnss: Downloading BDF: peach/bd_o2.elf, size: 125288

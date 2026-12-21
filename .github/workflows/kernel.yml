@@ -158,6 +158,7 @@ jobs:
           python3 haotian-port/sensor-wifi/test_peach_power.py work/kernel
           python3 haotian-port/wifi-peach-20261215/apply_kernel.py work/kernel
           python3 haotian-port/wifi-peach-20261215/test_boot_split.py work/kernel
+          python3 haotian-port/wifi-peach-20261215/test_mhi_layout.py work/kernel
 
       - name: WCN7860 Bluetooth files and rate change
         run: |

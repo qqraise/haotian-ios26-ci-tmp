@@ -1,5 +1,7 @@
 > **2026-12-18 DAC route correction**: stock Android playback selects DSP_TX5 (0x36), while iOS selected DSP_TX1 (0x32). Source corrected and host-tested; device verification pending. See [evidence](haotian-port/audio/evidence/20261218/dac-route-review.md).
 
+> **2026-12-21 本機 MHI 適配**：本機 root 原廠記錄已確認 PEACH v2、O2 板級檔與 IPCR 配置。修正未對齊的事件環，提供獨立的本機 64 元素配置測試；主機測試通過，尚未實機驗證。見 [本機依據與差異](haotian-port/wifi-peach-20261215/HAOTIAN-MHI-20261221.md)。
+
 > **2026-12-21 Wi-Fi**：修正 PEACH BHIe 鏡像範圍，跳過已由 BHI 傳送的 512 KiB SBL；主機 C/ASan/UBSan 測試通過，尚未實機驗收。見 [協定與測試記錄](haotian-port/wifi-peach-20261215/BOOT-SPLIT-20261221.md)。
 
 > **2026-12-18 audio update**: frame_sync_mode=1 was device-tested and remained silent by user report. Partial logs show no sustained amplifier input. Android B recovered; stock register comparison now needs Android root restored. See [device evidence](haotian-port/audio/evidence/20261218/sync1-device-result.md).
