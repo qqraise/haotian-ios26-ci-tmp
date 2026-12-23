@@ -1,9 +1,9 @@
-## 2026-12-24 Phase 0 收口状态（主机验证；云端编译与部分本地输入待闭环）
+## 2026-12-24 Phase 0 收口状态（主机测试与云端编译通过；部分本地输入待闭环）
 
 - **P0 只读提取工具**：`tools/read_dsu_apfs.py` 的 `allowed()` 已严格放行 `getvar`、`oem dsu demand <fingerprint>`、`oem dsu read|varread <hex_offset> <hex_length>`、`get_staged`；只读命令强制十六进制（无 `0x`/符号）、4 KiB 对齐、`0 < length <= 4 MiB`，其余命令一律拒绝。新增 `tools/test_read_dsu_apfs.py`（合成 APFS + mock loader，6 项）验证白名单矩阵、分块拉取/缓存、`--list`、`--extract`、`--volume var` 与 SHA-256 可重复性。结论：`主机测试`（未上机）。
 - **P0 状态记录**：本段之前的 247 行历史状态与证据从 `47a690e` 原样恢复，仅在顶部追加本段。
 - **P1-3 CRLF 噪声**：5 个仅含 CRLF/LF 差异的文件已按 `.gitattributes` 的 `eol=lf` 规范化（忽略行尾后无内容差异）；`haotian-整合调研报告.md` 未纳入提交。
-- **P1-4 主机测试**：使用 `/opt/homebrew/bin/python3`（3.14.2）运行 11 项主机测试 + `tools/test_read_dsu_apfs.py` + `display-safety/test_safety.py`（在临时 `xnu/files` + `xnu-src` 树先应用 `display-lock`）全部通过。云端 `kernel.yml (wifi=yes)` 与本地 `kernel-packed` 结果见后续更新。
+- **P1-4 主机测试与云端编译**：使用 `/opt/homebrew/bin/python3`（3.14.2）运行 11 项主机测试 + `tools/test_read_dsu_apfs.py` + `display-safety/test_safety.py`（在临时 `xnu/files` + `xnu-src` 树先应用 `display-lock`）全部通过。`origin` 为 fork，Actions API 未注册工作流；使用同提交临时副本运行 `kernel.yml (wifi=yes)` 全绿（run `51463775280`，14m29s），下载后 `kernel.sha256` 校验通过（内核 `babbc81bf35790b7c80b74ad6ef6ce7352fb166c3be311f19007c7fe850e630e`）；本地 `pack_kernel.py` 打包成功，产物 `.tmp/local-inputs/work/kernel-packed`（SHA256 `f1ede8bd2a5479bf93624bb641907568ca326506544b546956c5051efdd5a8f1`）与 `kernel-packed.json` 已生成。
 - **P1-5 本地输入盘点**：音频 5 件套 + `crus_calr.bin`（SHA256 命中 `pack_kernel.py` `STOCK_SHA256`）、PEACH Wi-Fi/蓝牙固件、传感器配置与 `live.dtb` 已落盘 `.tmp/local-inputs/`，SHA-256 清单写入 `.tmp/local-inputs/MANIFEST.sha256`。仍缺：手机 DSU/`lpdump` 在线核查（当前未连接 adb 设备）、`Mu-haotian-dsu-batt-ab-02.img`、`ramdisk-combined.apfs`、`bootstrap.apfs`、`mkapfs.py` 的位置确认、23G90 原厂 `launchd.plist`/FeatureFlags 提取。
 - **P2 亮度启动下限**：`display-safety/apply_kernel.py` 同步把启动恢复检查的 `saved_v < 5` 改为 `saved_v < DCS_PANEL_MIN`，并在 `test_safety.py` 中校验；主机测试通过。
 
