@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Boot loader-02 (temporary fastboot boot), read a span of one GPT partition read-only with
 `oem partread`, save it, then reboot back to Android. Does not flash or touch slots/DSU."""
-import argparse, json, os, pathlib, subprocess, sys, time
+import argparse, json, os, pathlib, shutil, subprocess, sys, time
 
-ROOT = pathlib.Path(r'C:/Users/28130/WorkBuddy/spaces/2026_12_07_10-01-55')
-ADB = r'C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/adb.exe'
-FB = r'C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/fastboot.exe'
-IMG = ROOT / '.tmp/persist/Mu-haotian-dsu-persist-02.img'
+ROOT = pathlib.Path(os.environ.get('HAOTIAN_ROOT') or pathlib.Path(__file__).resolve().parents[2])
+WORK = pathlib.Path(os.environ.get('HAOTIAN_WORK') or ROOT / '.tmp')
+ADB = os.environ.get('ADB') or shutil.which('adb') or 'adb'
+FB = os.environ.get('FASTBOOT') or shutil.which('fastboot') or 'fastboot'
+IMG = WORK / 'persist/Mu-haotian-dsu-persist-02.img'
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--part', required=True)

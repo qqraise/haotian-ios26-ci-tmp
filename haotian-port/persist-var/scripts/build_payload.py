@@ -18,6 +18,10 @@ ap.add_argument('--kernel', type=pathlib.Path, help='another kernel than the wor
 ap.add_argument('--ramdisk', type=pathlib.Path, help='another RAM disk, e.g. launchd-jobs/build_ramdisk.py\'s')
 ap.add_argument('--output', type=pathlib.Path)
 ap.add_argument('--audio', action='store_true', help='the speaker arguments of combined-20261215')
+ap.add_argument('--audio-tone', action='store_true', help='with --audio: play the 0.6 s test tone (haotian_audio_tone=1)')
+ap.add_argument('--audio-diag', action='store_true', help='with --audio: speaker diagnostics (haotian_audio_diag=1)')
+ap.add_argument('--battery', type=int, choices=(0, 1), default=1,
+                help='kernel battery gauge thread (0 for the reboot-forensics runs); battery_readonly=1 stays')
 ap.add_argument('--wifi', action='store_true', help='PEACH Wi-Fi: a wifi=yes kernel and the phone\'s firmware in fw/')
 ap.add_argument('--wifi-mac-file', type=pathlib.Path, help='a local file with the radio\'s address; not written to the manifest')
 ap.add_argument('--bt', type=int, choices=range(5), default=0, help='Bluetooth step (3: a 10 s LE scan by the kernel)')
@@ -26,6 +30,8 @@ if a.kernel and not a.no_verify_inputs:
     ap.error('--kernel is not the pinned one: add --no-verify-inputs')
 if (a.bt or a.wifi_mac_file) and not a.wifi:
     ap.error('--bt and --wifi-mac-file need --wifi: the radio is powered up with it')
+if (a.audio_tone or a.audio_diag) and not a.audio:
+    ap.error('--audio-tone and --audio-diag need --audio')
 
 w = a.workdir.resolve()
 mk = (a.mkpayload or w / 'xnuloader/mkpayload.py').resolve()
@@ -46,11 +52,12 @@ cmdline = (
     'fb_flip=2 fb_beat=0 fb_idle_probe=3 fbwidth=1320 fbheight=2868 '
     f'loader_return_after={a.return_after} fb_mode=120 epoch={int(time.time())} fb_haotian=1 '
     'fb_haotian_clock_trace=1 fb_rate_trace=0 fb_haotian_stock_pclk=1 fb_host_ab=0 fb_host_manual=1 '
-    'battery=1 battery_readonly=1 buttons=1 buttons_hv_steps=5 buttons_volup_pullup=1 buttons_trace=1'
+    f'battery={a.battery} battery_readonly=1 buttons=1 buttons_hv_steps=5 buttons_volup_pullup=1 buttons_trace=1 '
+    'torch_ma=100 cam=0'
 )
 if a.audio:
-    cmdline += (' haotian_audio_play=1 annibale_speaker=1 haotian_audio_pm_verify=0 haotian_audio_tone=0 '
-                'haotian_audio_diag=0')
+    cmdline += (f' haotian_audio_play=1 annibale_speaker=1 haotian_audio_pm_verify=0 '
+                f'haotian_audio_tone={int(a.audio_tone)} haotian_audio_diag={int(a.audio_diag)}')
 if a.wifi:
     cmdline += ' pcie=10 pcie_power=1 wifi_mlo=1 wifi_station=1'
 if a.bt:
@@ -90,9 +97,13 @@ cmd = [
     '--require', 'ramdisk=' + ramdisk_sha,
     '--require-cmd', 'root_apfs=ufs_dsu_system', '--require-cmd', 'ufs_native=0',
     '--forbid-cmd', 'dsu_ramvar',
+    '--forbid-cmd', 'touchscreen', '--forbid-cmd', 'sensors_hw_i2c', '--forbid-cmd', 'sensors_probe',
+    '--forbid-cmd', 'sensors_scan', '--forbid-cmd', 'modem',
     '--forbid-entry', 'rdfile', '--forbid-entry', 'rdres', '--forbid-entry', 'checkpoint',
     '--forbid-entry', 'physbase', '--forbid-entry', 'usb', '--forbid-entry', 'identity',
 ]
+if a.battery == 1:
+    cmd += ['--require-cmd', 'battery_readonly=1']
 if not a.no_verify_inputs:
     cmd += ['--require', 'kernel=' + KERNEL_SHA, '--require', 'rdimage=' + RDIMAGE_SHA]
 if a.wifi_mac_file:

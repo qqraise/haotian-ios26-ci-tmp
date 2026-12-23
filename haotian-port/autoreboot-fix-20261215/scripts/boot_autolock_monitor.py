@@ -8,16 +8,17 @@ commands.jsonl; timeline.jsonl gets one record per snapshot.
 """
 import argparse, json, os, pathlib, re, shutil, subprocess, sys, time
 
-ROOT = pathlib.Path(r'C:/Users/28130/WorkBuddy/spaces/2026_12_07_10-01-55')
-ADB = r'C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/adb.exe'
-FB = r'C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/fastboot.exe'
-IMG = ROOT / '.tmp/persist/Mu-haotian-dsu-persist-02.img'
+ROOT = pathlib.Path(os.environ.get('HAOTIAN_ROOT') or pathlib.Path(__file__).resolve().parents[3])
+WORK = pathlib.Path(os.environ.get('HAOTIAN_WORK') or ROOT / '.tmp')
+ADB = os.environ.get('ADB') or shutil.which('adb') or 'adb'
+FB = os.environ.get('FASTBOOT') or shutil.which('fastboot') or 'fastboot'
+IMG = WORK / 'persist/Mu-haotian-dsu-persist-02.img'
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--seconds', type=int, default=420)
 ap.add_argument('--step', type=float, default=1.0)
 ap.add_argument('--keep-every', type=int, default=10)
-ap.add_argument('--payload', type=pathlib.Path, default=ROOT / '.tmp/autolock/run-payload-autolock.bin')
+ap.add_argument('--payload', type=pathlib.Path, default=WORK / 'autolock/run-payload-autolock.bin')
 ap.add_argument('--image', type=pathlib.Path, default=IMG)
 ap.add_argument('--out', type=pathlib.Path, default=None)
 ap.add_argument('--stay', action='store_true')
@@ -27,7 +28,7 @@ a = ap.parse_args()
 LOADERS = a.loader_version or ['dsu-persist-02', 'dsu-diag-03', 'dsu-batt-ab-01', 'dsu-batt-ab-02']
 SERIAL = os.environ.get('HAOTIAN_SERIAL') or sys.exit('set HAOTIAN_SERIAL to the phone serial shown by `adb devices`')
 
-OUT = a.out or (ROOT / '.tmp/autolock' / time.strftime('run-%Y%m%d-%H%M%S'))
+OUT = a.out or (WORK / 'autolock' / time.strftime('run-%Y%m%d-%H%M%S'))
 OUT.mkdir(parents=True, exist_ok=False)
 LOG = OUT / 'commands.jsonl'
 

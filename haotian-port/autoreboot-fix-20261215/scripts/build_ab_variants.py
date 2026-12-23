@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build the A/B payloads for the "120 Hz + battery" reboot isolation test.
 
-Run on the build VM:
+Usage (inputs under $HAOTIAN_WORK, default <repo>/.tmp):
+    python3 build_ab_variants.py --help
     python3 build_ab_variants.py
 
 All payloads share exactly the same rawdump diagnostic kernel, the same
@@ -20,16 +21,22 @@ none separate them through loader_battery=.
 The kernel is built by CI run 49556410709 (panic text -> rawdump offset 0) and
 packed locally with the CS35L43 firmware/calibration by pack_kernel.py.
 """
+import argparse
 import hashlib
 import json
+import os
 import pathlib
 import subprocess
 import sys
 import time
 
-W = pathlib.Path('/home/tomid/haotian-tests/20261215-autolock')
-COMBINED = pathlib.Path('/home/tomid/haotian-tests/20261215-combined')
-XN = pathlib.Path('/home/tomid/haotian-tests/20261215-persist/xnuloader')
+ap = argparse.ArgumentParser(description='Build the 120 Hz / battery A/B payloads (see module docstring).')
+ap.parse_args()
+
+WORK = pathlib.Path(os.environ.get('HAOTIAN_WORK') or pathlib.Path(__file__).resolve().parents[3] / '.tmp')
+W = WORK / '20261215-autolock'
+COMBINED = WORK / '20261215-combined'
+XN = WORK / '20261215-persist/xnuloader'
 kernel = W / 'kernel-rawdump-packed'
 rd = W / 'ramdisk-autolock.apfs'
 rdimage = COMBINED / 'bootstrap.apfs'

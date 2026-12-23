@@ -23,16 +23,19 @@ import argparse
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import time
 
-ROOT = pathlib.Path(r'C:/Users/28130/WorkBuddy/spaces/2026_12_07_10-01-55')
-HERE = ROOT / 'haotian-port/autoreboot-fix-20261215/scripts'
+ROOT = pathlib.Path(os.environ.get('HAOTIAN_ROOT') or pathlib.Path(__file__).resolve().parents[3])
+WORK = pathlib.Path(os.environ.get('HAOTIAN_WORK') or ROOT / '.tmp')
+ADB = os.environ.get('ADB') or shutil.which('adb') or 'adb'
+HERE = pathlib.Path(__file__).resolve().parent
 MONITOR = HERE / 'boot_autolock_monitor.py'
 READ_PART = ROOT / 'haotian-port/paniclog/read_part.py'
-PAYLOADS = ROOT / '.tmp/autolock'
-DIAG = ROOT / '.tmp/paniclog/Mu-haotian-dsu-diag.img'
+PAYLOADS = WORK / 'autolock'
+DIAG = WORK / 'paniclog/Mu-haotian-dsu-diag.img'
 MANIFEST = PAYLOADS / 'ab-variants.json'
 DEFAULT = ['ab-both', 'ab-nomanual', 'ab-nobatt']
 LOADER_MATRIX = ['gauge-only', 'gauge-loader', 'loader-only', 'none']   # need a loader that knows loader_battery=
@@ -109,8 +112,7 @@ for name in a.variants:
     for _ in range(30):
         try:
             r = subprocess.run(
-                [r'C:/Users/28130/Downloads/Xiaomi-QC解锁BL工具v2.5Plus/Tools/adb.exe',
-                 '-s', SERIAL, 'shell', 'getprop sys.boot_completed'],
+                [ADB, '-s', SERIAL, 'shell', 'getprop sys.boot_completed'],
                 capture_output=True, text=True, timeout=8)
             if '1' in (r.stdout or '').strip().splitlines():
                 break

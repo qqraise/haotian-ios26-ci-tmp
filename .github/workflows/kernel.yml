@@ -149,6 +149,11 @@ jobs:
           python3 haotian-port/display-lock/test_lock.py work/kernel/xnu/files/iokit/Kernel/MiniFramebufferDCS.inc
           python3 haotian-port/display-lock/test_preferences.py
 
+      - name: Cap haotian brightness at its 0x1554 ceiling (fb_haotian=1 only)
+        run: |
+          python3 haotian-port/display-safety/test_safety.py work/kernel
+          python3 haotian-port/display-safety/apply_kernel.py work/kernel
+
       - name: SSC samples and PEACH (WCN7860) Wi-Fi
         run: |
           python3 haotian-port/sensor-wifi/test_apply_kernel.py
