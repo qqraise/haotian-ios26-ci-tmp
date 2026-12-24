@@ -1,0 +1,77 @@
+{
+  "task": "B1 stability",
+  "date": "2026-12-24",
+  "evidence_level": "device_log",
+  "device": "haotian (2410DPN6CC, OS4.0.5.0.XOBCNXM, active_slot=_a)",
+  "method": "fastboot boot (temporary RAM boot only; no flash, erase, slot change, or partition change)",
+  "artifacts": {
+    "loader_image": "Mu-haotian-dsu-batt-ab-03.img",
+    "loader_image_sha256": "30ee1db2f413c4319ee816b3abfa9836435dd5a1b749b3f9a2f3a3e43c48eecd",
+    "loader_efi_sha256": "5958ad620be4f1ca56068576b2c6c934b5318fc998a66877742ea52490ff97d2",
+    "loader_version": "dsu-batt-ab-03",
+    "loader_ci_run": "51484399042",
+    "loader_commit": "b097525",
+    "kernel_sha256": "f1ede8bd2a5479bf93624bb641907568ca326506544b546956c5051efdd5a8f1",
+    "ramdisk_sha256": "2a278fa90a44b77d765e8b4f23634c2c609923351d814fafe8d10aa5b79f6d4f",
+    "bootstrap_sha256": "4bf011b5fea3ab60775960379f8d9d026321640fc00fa2d8d852166c91bc981e",
+    "payload_sha256": "b67e015db3030ac3bb5dd858c2497598da58da9d37f9a68e11ea81979822d8f4",
+    "dsu_fingerprint": "f61fa44841707782"
+  },
+  "monitor": {
+    "script": "haotian-port/autoreboot-fix-20261215/scripts/boot_autolock_monitor.py",
+    "commit": "b09fa3f",
+    "initial_delay_s": 30,
+    "step_s": 10,
+    "keep_every_s": 60,
+    "max_timeouts": 3,
+    "target_seconds": 900
+  },
+  "runs": [
+    {
+      "name": "b1-clean-run1",
+      "survived_seconds": 900,
+      "left_loader_at": null,
+      "result_after_stop": "result: returned 1441950 0",
+      "android_restored": true,
+      "persist_marker": 2,
+      "ufs_no_answer_count": 0,
+      "apfs_write_fail_count": 0,
+      "uefi_exception_count": 0,
+      "panic_call_count": 0,
+      "battery_samples": 181,
+      "battery_start": "SOC=99% V=4439 mV I=139 mA T=35.65 C",
+      "battery_end": "SOC=97% V=4353 mV I=-344 mA T=36.15 C",
+      "memory_end": "free 7792 MB, available 10233 MB"
+    },
+    {
+      "name": "b1-clean-run2",
+      "survived_seconds": 900,
+      "left_loader_at": null,
+      "result_after_stop": "result: returned 1441950 0",
+      "android_restored": true,
+      "persist_marker": 3,
+      "ufs_no_answer_count": 0,
+      "apfs_write_fail_count": 0,
+      "uefi_exception_count": 0,
+      "panic_call_count": 0,
+      "battery_samples": 180,
+      "battery_start": "SOC=97% V=4415 mV I=485 mA T=37.05 C",
+      "battery_end": "SOC=95% V=4335 mV I=-351 mA T=36.65 C",
+      "memory_end": "free 8409 MB, available 10296 MB"
+    }
+  ],
+  "prior_trial_note": {
+    "name": "b1-run1",
+    "counted_for_acceptance": false,
+    "loader_version": "dsu-batt-ab-02",
+    "duration_seconds": 528.6,
+    "result_after_stop": "result: returned 639141 0",
+    "persist_marker": 1,
+    "reason_excluded": "pre-fix monitor polled USB ~3x/s during 0-8s causing ufs request 17715 timeout at ~28s and 5222 apfs write EIO errors; dsu-batt-ab-02 clean reboot also hung in UEFI ResetSystem"
+  },
+  "android_cnss_dmesg_confirmation": [
+    "cnss: Downloading REGDB: peach/regdb_xiaomi.bin, size: 24278",
+    "cnss: Downloading BDF: peach/bd_o2.elf, size: 125288"
+  ],
+  "passed": true
+}

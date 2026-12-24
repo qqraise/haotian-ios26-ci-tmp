@@ -1,21 +1,11 @@
-## 2026-12-24 Phase 0 收口状态（全部本地输入与载荷已就绪，主机测试通过；待 USB 恢复与用户授权后进 Phase 1.1）
+## 2026-12-24 Phase 1.1（B1 稳定性）实机通过（连续 2 × 900 s；`實機日誌`）
 
-- **P0 只读提取工具**：`tools/read_dsu_apfs.py` 的 `allowed()` 已严格放行 `getvar`、`oem dsu demand <fingerprint>`（支持 `--fingerprint` 16 位十六进制参数）、`oem dsu read|varread <hex_offset> <hex_length>`、`get_staged`（纯十六进制、4 KiB 对齐、`0 < length <= 4 MiB`），其余命令一律拒绝。`tools/test_read_dsu_apfs.py`（8 项）通过。结论：`主机测试`（未上机）。
-- **上机脚本参数化**：`boot_autolock_monitor.py`、`run_ab_matrix.py`、`run_boot.py` 新增 `--fingerprint` 与 `--android-slot`（默认 `auto` 自动识别 `_a`/`_b`），适配当前手机 `_a` 槽与新 DSU 指纹 `f61fa44841707782`。结论：`主机测试`。
-- **P0 状态记录**：本段之后的 247 行历史状态与证据从 `47a690e` 原样保留，仅更新本段。
-- **P1-3 CRLF 噪声**：5 个仅含 CRLF/LF 差异的文件已按 `.gitattributes` 的 `eol=lf` 规范化（`git diff -w` 无内容差异）。
-- **P1-4 主机测试、云端编译与本地打包（全部通过）**：
-  - 使用 `/opt/homebrew/bin/python3`（3.14.2）跑通 11 项既有主机测试（含 `launchd-jobs/test_restore_jobs.py` 配 `mkapfs.py` 5/5 零跳过）+ `tools/test_read_dsu_apfs.py`（8/8）+ `display-safety/test_safety.py`（隔离树先套用 `display-lock`）。
-  - `kernel.yml (wifi=yes)` 云端 Run `51463775280`（`qqraise/haotian-ios26-ci-tmp`，`work/ios26-stabilize @ a51e53d2`）：内核 `mach.development.bcm2837` SHA-256 `babbc81b`（含 `WCN7860/hw2.0`）。本地 `pack_kernel.py` 打包 CS35L43 五件套与本机校准产出 `kernel-packed` SHA-256 `f1ede8bd`（`bundle_sha256` `b2cbb3d3`、`calibration_sha256` `c800d365`）。结论：`已編譯`。
-  - `loader-battery.yml` 云端 Run `51466991244`（`qqraise/haotian-ios26-ci-tmp`，`a51e53d2`）：产出 `loader-phone.efi`（`dsu-batt-ab-02`）SHA-256 `33b546d7`，基于 `Mu-haotian-dsu-persist.img`（`f18ca580`）重装为 `Mu-haotian-dsu-batt-ab-02.img` SHA-256 `fcca4b10`。结论：`已編譯`。
-- **P1-5 本地输入盘点（全部补齐，见 `.tmp/local-inputs/INVENTORY-20261224.md` 与 `MANIFEST.sha256` 1,117/1,117 通过）**：
-  - 已就绪并校验：音频 5 件套 + 校准、PEACH Wi-Fi/WCN7860 BT 固件（`preflight.py ok: true`）、传感器配置、`live.dtb`/`live.dts`、`bootstrap.apfs`（`4bf011b5`，精确匹配 `RDIMAGE_SHA`）、`ramdisk-20261212-base.apfs`（`ba784211`）、`mkapfs.py`（`7617330d`，`hackios-xnu-userland @ 6467195f`）。
-  - 由用户提供的 `iPhone14,7_26.6.2_23G90_Restore.ipsw` 补齐：
-    - `system26.apfs`（SHA-256 `c9fc4427`，10,439,991,296 B，`23G90` `iPhone14,7`/`D27AP`）；实机已安装 DSU（`system_gsi` 16 GiB + `userdata_gsi` 2 GiB，新 demand 指纹 **`f61fa44841707782`**）。
-    - `stock-ios26/launchd.plist`（`51aaafd4`，690 条）与 `Domain/`（571 个 plist）。
-    - 修复 `init.c` 中无条件 bind-mount `CMCapture.framework/V57` 导致 `D27AP` 启动即 `RB_HALT` 的缺陷（改为先 `stat` 检查存在性），重编并 adhoc 签名 `init`（`7bc3d385`），依次重建 `ramdisk-combined.apfs`（`2a278fa9`，31 条）、`ramdisk-services.apfs`（`9bbee97e`，560 条）、`ramdisk-wifi.apfs`（`c52e930b`，561 条 + 11 固件）及 Phase 1.1 基线载荷 `payload-b1.bin`（`b67e015d`，`loader_return_after=0`、`battery_readonly=1`、`torch_ma=100 cam=0`、`dsu_ramvar=false`）。三张 RAM 盘内 `/sbin/init` 均已逐字节校验匹配 `7bc3d385`。
-  - 注：当前尚未启动 iOS 内核；进入 Phase 1.1 前需先恢复 USB 挂死的 `xnuloader`（`0xe00002ed`）回到 Android `_a`，并由用户明确同意后再对空 2 GiB `userdata_gsi` 执行 `provision_var.py --zero`（指纹 `f61fa44841707782`）。Phase 2 若启用 `identity=v57` 需先评估与 `iPhone14,7` (`D27AP`) 系统盘的差异。
-- **P2 亮度启动下限**：`display-safety/apply_kernel.py` 已将启动恢复检查 `saved_v < 5` 改为 `saved_v < DCS_PANEL_MIN`，主机测试及 CI `51463775280` 均通过。
+- **B1 稳定性验收通过**：在 `haotian`（`OS4.0.5.0.XOBCNXM`，活动槽 `_a`）上使用 `Mu-haotian-dsu-batt-ab-03.img`（`30ee1db2`，CI `51484399042`，提交 `b097525`）+ `payload-b1.bin`（`b67e015d`，`kernel-packed` `f1ede8bd`、`ramdisk-combined.apfs` `2a278fa9`、`bootstrap.apfs` `4bf011b5`、DSU 指纹 `f61fa44841707782`）与修复后的 `boot_autolock_monitor.py`（提交 `b09fa3f`，`--initial-delay 30 --step 10 --keep-every 60 --max-timeouts 3`），**连续两轮各跑满 900 秒**，零掉线、零 UFS 超时、零 APFS 写错、零 UEFI 例外／panic，`PERSIST-MARKER` 依序 `1 → 2 → 3`，且 `oem stop` 后自动通过直接 PSCI 无损返回 Android `_a`。证据见 [b1-stability-summary.md](haotian-port/autoreboot-fix-20261215/evidence/20261224/b1-stability-summary.md) 与 [b1-verification.json](haotian-port/autoreboot-fix-20261215/evidence/20261224/b1-verification.json)。
+- **两项本轮修复**：1）`boot_autolock_monitor.py` 修复睡眠上限误写 `0.2 s` 导致的开局 USB 轮询风暴（`b09fa3f`）；2）loader 将 `platform_is_sm8750()`（含 `platform_haotian`）的 `reboot` 一并改走直接 `PSCI_SYSTEM_RESET` 并补 ASan/UBSan 测试（`b097525`，`dsu-batt-ab-03`），解决 `oem stop` 后 `fastboot reboot` 卡死 UEFI `ResetSystem` 的问题。
+- **Android 原厂 Wi-Fi 确认**：新鲜开机 `dmesg` 实测 `cnss: Downloading REGDB: peach/regdb_xiaomi.bin, size: 24278` 与 `cnss: Downloading BDF: peach/bd_o2.elf, size: 125288`。
+- **Phase 0 收口状态（已于 `cd8e0e5` 完成并归档）**：`read_dsu_apfs.py` 参数化 `--fingerprint`（8/8 通过）、上机脚本支持 `--android-slot auto|_a|_b`、`display-safety`（`0x0f..0x1554`）与全部 11 项主机测试通过、`iPhone14,7_26.6.2_23G90_Restore.ipsw` 输入已落盘（`ramdisk-services.apfs` `9bbee97e`、`ramdisk-wifi.apfs` `c52e930b`，`MANIFEST.sha256` 1,117/1,117 OK）。
+- **本段之后的 247 行历史状态与证据从 `47a690e` 原样保留**。
+- **下一步**：Phase 1.2（B2：系统服务 → 音乐、相册、电话、图标拖动、绘图、截图，使用 `ramdisk-services.apfs` `9bbee97e`）；其后依序 B3 喇叭、B4 Wi-Fi、B5 蓝牙。
 
 ---
 
