@@ -1,3 +1,12 @@
+## 2026-12-24 B2 白屏修复：sb26 `_setupActivationState` 地址对齐（實機日誌＋用戶確認）
+
+- **根因**：B2 补回 529 个按需服务（`ramdisk-services.apfs` `9bbee97e`，共 560 项）后白屏，仅见状态栏电量与 home indicator。`libannibale-sb26.dylib` 只校验 V57AP（iPhone18,3）的 `_setupActivationState` 地址 `0x22452fdc0`；本机 23G90 D27AP（iPhone14,7）共享缓存实际在 `0x224523dc0`（差 `0xc000`），`checked_method()` 拒绝安装激活 hook，SpringBoard 走真实激活流程被 `mobileactivationd` 拉起 `Setup` 白屏。从本机 23G90 `.42` 分卷 prologue 唯一命中独立推得 `0x224523dc0`，与日志 `address=23eabbdc0 expected=23eac7dc0 match=0` 吻合。
+- **修复**：用已编译好的双地址回退 dylib `8e13a2d6`（源码 `.tmp/build-combined/src/inject/inject_sb26.c`）替换 RAM 盘 `/lib/libannibale-sb26.dylib`（`5b92f18f`），只改这一个变因；新增可复现脚本 `haotian-port/sb26-activation/apply_sb26.py` 与主机测试 `test_apply_sb26.py`（3/3 通过，改回旧源码会失败）。产出 `ramdisk-services-sb26.apfs` `bccf8b32`、`payload-b2-sb26.bin` `3b9787f8`（kernel `f1ede8bd`、bootstrap `4bf011b5`、cmdline、loader `dsu-batt-ab-03` 均不变）。
+- **上机验收**：`sb26: validate _setupActivationState ... address=231423dc0 expected=231423dc0 match=1`、`sb26: build=23G90 activation_installed=1`、`sb26: activation call=1 previous=0 applied=2`，无 `Setup[...]` 渲染、无 Corpse/panic，monitor 180 s 全存活并 `android_restored: true`；用户确认已进入桌面。保留全部 560 个服务（不走 DENY 排除 `mobileactivationd`）。证据见 [b2-activation-fix.md](haotian-port/sb26-activation/evidence/20261224/b2-activation-fix.md) 与 [b2-activation-fix.json](haotian-port/sb26-activation/evidence/20261224/b2-activation-fix.json)。
+- **下一步**：B2 继续验收音乐、相册、电话、图标拖动、绘图、截图（App 验收尚未完成，不宣称 B2 完成）。
+
+---
+
 ## 2026-12-24 Phase 1.1（B1 稳定性）实机通过（连续 2 × 900 s；`實機日誌`）
 
 - **B1 稳定性验收通过**：在 `haotian`（`OS4.0.5.0.XOBCNXM`，活动槽 `_a`）上使用 `Mu-haotian-dsu-batt-ab-03.img`（`30ee1db2`，CI `51484399042`，提交 `b097525`）+ `payload-b1.bin`（`b67e015d`，`kernel-packed` `f1ede8bd`、`ramdisk-combined.apfs` `2a278fa9`、`bootstrap.apfs` `4bf011b5`、DSU 指纹 `f61fa44841707782`）与修复后的 `boot_autolock_monitor.py`（提交 `b09fa3f`，`--initial-delay 30 --step 10 --keep-every 60 --max-timeouts 3`），**连续两轮各跑满 900 秒**，零掉线、零 UFS 超时、零 APFS 写错、零 UEFI 例外／panic，`PERSIST-MARKER` 依序 `1 → 2 → 3`，且 `oem stop` 后自动通过直接 PSCI 无损返回 Android `_a`。证据见 [b1-stability-summary.md](haotian-port/autoreboot-fix-20261215/evidence/20261224/b1-stability-summary.md) 与 [b1-verification.json](haotian-port/autoreboot-fix-20261215/evidence/20261224/b1-verification.json)。

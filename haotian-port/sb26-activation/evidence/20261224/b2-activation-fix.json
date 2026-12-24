@@ -1,0 +1,47 @@
+{
+  "task": "B2 Setup white screen (sb26 activation hook)",
+  "date": "2026-12-24",
+  "evidence_level": "device_log_user_confirmed",
+  "root_cause": {
+    "selector": "-[SBLockdownManager _setupActivationState]",
+    "encoding": "v16@0:8",
+    "v57ap_iphone18_3_unslid": "0x22452fdc0",
+    "d27ap_iphone14_7_unslid": "0x224523dc0",
+    "delta": "0xc000",
+    "b2_log": "sb26: validate _setupActivationState address=23eabbdc0 expected=23eac7dc0 encoding=v16@0:8 match=0",
+    "cache_prologue": "08304039e80700377f2303d5ff4301d1",
+    "cache_subcache": ".42",
+    "cache_vmoffset": "0x9f484000",
+    "cache_file_offset": "0x509fdc0"
+  },
+  "artifacts": {
+    "loader_image": "Mu-haotian-dsu-batt-ab-03.img",
+    "loader_version": "dsu-batt-ab-03",
+    "kernel_sha256": "f1ede8bd2a5479bf93624bb641907568ca326506544b546956c5051efdd5a8f1",
+    "bootstrap_sha256": "4bf011b5fea3ab60775960379f8d9d026321640fc00fa2d8d852166c91bc981e",
+    "ramdisk_before": "9bbee97e8c13b3ec43afb55147e2b35c93b19ba82756293ed2c3749074aa94db",
+    "ramdisk_after": "bccf8b326366eb4b11dfe30d0b3549e1986d9445261bdd1bf3f3a6f9a6f31be0",
+    "dylib_before": "5b92f18fbbbfc1c0ffd2680005afd65b512d2537d512a936bd3ce65aca127768",
+    "dylib_after": "8e13a2d68fbe271a16c81112824e0dcb446e8570e5bd1b5cfe709c76c8edcdc8",
+    "payload_before": "466ceabe46cb6337cf08788dcdf007a17b41f42b9f021ff4ae3d9b23ac65a6c9",
+    "payload_after": "3b9787f82482d8cae134445a37b1ce502671083d337df628defc87ec0c5c2e8e",
+    "dsu_fingerprint": "f61fa44841707782"
+  },
+  "changed_in_ramdisk": ["/lib/libannibale-sb26.dylib"],
+  "verification": {
+    "monitor_out": ".tmp/local-inputs/work/b2-sb26-run1",
+    "survived_seconds": 180,
+    "result_after_stop": "result: returned 1441823 0",
+    "android_restored": true,
+    "activation_installed": 1,
+    "activation_call": "call=1 previous=0 applied=2",
+    "setup_process_seen": false,
+    "corpse_count": 0,
+    "panic_count": 0,
+    "user_confirmed_home_screen": true
+  },
+  "host_tests": {
+    "sb26-activation/test_apply_sb26.py": "3/3 pass",
+    "existing_host_tests": "9 pass; 3 require kernel tree or explicit path (unrelated)"
+  }
+}
