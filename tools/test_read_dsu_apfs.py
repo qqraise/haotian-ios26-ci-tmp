@@ -254,6 +254,14 @@ class AllowedTests(unittest.TestCase):
             with self.subTest(args=args):
                 self.assertFalse(dsu.allowed(args))
 
+    def test_custom_fingerprint_validation(self):
+        custom = 'f61fa44841707782'
+        self.assertTrue(dsu.allowed(('oem', 'dsu', 'demand', custom), fingerprint=custom))
+        self.assertFalse(dsu.allowed(('oem', 'dsu', 'demand', dsu.DSU_FINGERPRINT), fingerprint=custom))
+        for bad in ('bad', 'f61fa4484170778g', '0xf61fa44841707782', 'f61fa4484170778'):
+            with self.subTest(fingerprint=bad):
+                self.assertFalse(dsu.allowed(('oem', 'dsu', 'demand', bad), fingerprint=bad))
+
 
 class LoaderTests(unittest.TestCase):
     def test_chunked_read_cache_and_varread(self):
@@ -298,6 +306,10 @@ class LoaderTests(unittest.TestCase):
             img.fetch(0, dsu.MAX_READ + BLOCK)
         with self.assertRaisesRegex(ValueError, 'volume size'):
             img.fetch(len(image), BLOCK)
+        for bad in ('bad', 'f61fa4484170778g', '0xf61fa44841707782'):
+            with self.subTest(fingerprint=bad):
+                with self.assertRaisesRegex(ValueError, '16 hex'):
+                    dsu.LoaderImage('system', len(image), 'test-loader', loader.run, fingerprint=bad)
 
 
 class CliTests(unittest.TestCase):
@@ -366,6 +378,22 @@ class CliTests(unittest.TestCase):
                                    '--volume', 'system',
                                    '--extract', '/System/Library/xpc/launchd.plist', '--out', str(out)])
             self.assertEqual(result['files'][0]['sha256'], hashlib.sha256(wanted).hexdigest())
+            self.assertEqual((out / 'launchd.plist').read_bytes(), wanted)
+
+    def test_custom_fingerprint_cli(self):
+        image, _ = make_apfs(TREE)
+        custom = 'f61fa44841707782'
+        wanted = TREE['System']['Library']['xpc']['launchd.plist']
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'out'
+            result, loader = self.run_cli(
+                image, ['--serial', 'loader-usb', '--loader-version', 'test-loader',
+                        '--fingerprint', custom,
+                        '--size', str(len(image)), '--volume', 'system',
+                        '--extract', '/System/Library/xpc/launchd.plist', '--out', str(out)])
+            self.assertIn(['oem', 'dsu', 'demand', custom], loader.commands)
+            self.assertEqual(result['fingerprint'], custom)
+            self.assertEqual(json.loads((out / 'manifest.json').read_text())['fingerprint'], custom)
             self.assertEqual((out / 'launchd.plist').read_bytes(), wanted)
 
 

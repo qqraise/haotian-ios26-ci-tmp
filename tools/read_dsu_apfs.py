@@ -47,13 +47,17 @@ def _is_hex(value):
     return isinstance(value, str) and bool(value) and all(c in '0123456789abcdefABCDEF' for c in value)
 
 
-def allowed(args):
+def _is_fingerprint(value):
+    return isinstance(value, str) and len(value) == 16 and _is_hex(value)
+
+
+def allowed(args, fingerprint=DSU_FINGERPRINT):
     if not args:
         return False
     if args[0] == 'getvar' and len(args) == 2 and isinstance(args[1], str) and args[1]:
         return True
-    if args[:3] == ('oem', 'dsu', 'demand') and args[3:] == (DSU_FINGERPRINT,) and len(args) == 4:
-        return True
+    if args[:3] == ('oem', 'dsu', 'demand') and len(args) == 4:
+        return _is_fingerprint(fingerprint) and args[3] == fingerprint
     if args[0] == 'get_staged' and len(args) == 2 and isinstance(args[1], str) and args[1]:
         return True
     if len(args) == 5 and args[:2] == ('oem', 'dsu') and args[2] in VOLUME_COMMAND.values():
@@ -74,22 +78,24 @@ def run_fastboot(fastboot, serial, args, timeout):
 class LoaderImage:
     """Byte-addressed view of one DSU volume, fetched in 1 MiB chunks through the loader."""
 
-    def __init__(self, volume, size, version, run):
+    def __init__(self, volume, size, version, run, fingerprint=DSU_FINGERPRINT):
         require(volume in VOLUME_COMMAND, '--volume must be system or var')
         require(size > 0 and size % ALIGN == 0, '--size must be a positive multiple of 4096')
         require(version, 'explicit --loader-version required')
+        require(_is_fingerprint(fingerprint), '--fingerprint must be 16 hex characters')
         self.volume = volume
         self.size = size
         self.version = version
+        self.fingerprint = fingerprint
         self.run = run
         self.commands = []
         self.transferred = 0
         self.cache = {}
         self.check_idle()
-        self.command('oem', 'dsu', 'demand', DSU_FINGERPRINT)
+        self.command('oem', 'dsu', 'demand', self.fingerprint)
 
     def command(self, *args):
-        require(allowed(args), 'command outside read-only allowlist: ' + ' '.join(map(str, args)))
+        require(allowed(args, self.fingerprint), 'command outside read-only allowlist: ' + ' '.join(map(str, args)))
         rc, out = self.run(args)
         self.commands.append({'args': list(map(str, args)), 'returncode': rc})
         require(rc == 0 and 'FAIL' not in out, 'loader command failed: ' + out[-1000:])
@@ -203,6 +209,7 @@ def main(argv=None):
     source.add_argument('--serial', help='explicit loader USB serial; no automatic device selection')
     p.add_argument('--fastboot', default='fastboot')
     p.add_argument('--loader-version', help='exact reviewed loader version')
+    p.add_argument('--fingerprint', default=DSU_FINGERPRINT, help='16-hex-char DSU lp_metadata fingerprint')
     p.add_argument('--size', type=lambda x: int(x, 0), required=True, help='volume size in bytes')
     p.add_argument('--volume', choices=sorted(VOLUME_COMMAND), required=True)
     p.add_argument('--timeout', type=int, default=40)
@@ -217,7 +224,8 @@ def main(argv=None):
         image = FileImage(a.image, a.size)
     else:
         image = LoaderImage(a.volume, a.size, a.loader_version,
-                            lambda args: run_fastboot(a.fastboot, a.serial, args, a.timeout))
+                            lambda args: run_fastboot(a.fastboot, a.serial, args, a.timeout),
+                            fingerprint=a.fingerprint)
     container = Container(str(a.image or a.serial), image=image)
     result = {'volume': a.volume, 'read_only': True, 'hardware_verified': False}
     try:
@@ -229,6 +237,7 @@ def main(argv=None):
         container.close()
     if isinstance(image, LoaderImage):
         result['loader_version'] = image.version
+        result['fingerprint'] = image.fingerprint
         result['transferred_bytes'] = image.transferred
         result['commands'] = image.commands
     if a.out is not None:

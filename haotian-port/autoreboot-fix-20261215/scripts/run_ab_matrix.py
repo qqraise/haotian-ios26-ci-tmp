@@ -48,6 +48,9 @@ ap.add_argument('--step', type=float, default=1.0)
 ap.add_argument('--out', type=pathlib.Path, default=None)
 ap.add_argument('--image', type=pathlib.Path, default=DIAG, help='loader boot image')
 ap.add_argument('--skip-read', action='store_true', help='do not read rawdump (loader already re-read)')
+ap.add_argument('--fingerprint', default=None, help='16-hex-char DSU lp_metadata fingerprint forwarded to monitor')
+ap.add_argument('--android-slot', default='auto', choices=('auto', '_a', '_b'),
+                help='expected Android slot suffix forwarded to monitor')
 a = ap.parse_args()
 SERIAL = os.environ.get('HAOTIAN_SERIAL') or sys.exit('set HAOTIAN_SERIAL to the phone serial shown by `adb devices`')
 if set(a.variants) & set(LOADER_MATRIX) and a.image == DIAG:
@@ -86,7 +89,10 @@ for name in a.variants:
     save()
 
     cmd = [sys.executable, str(MONITOR), '--payload', str(payload), '--image', str(a.image),
-           '--seconds', str(a.seconds), '--step', str(a.step), '--out', str(vdir / 'monitor')]
+           '--seconds', str(a.seconds), '--step', str(a.step), '--android-slot', a.android_slot,
+           '--out', str(vdir / 'monitor')]
+    if a.fingerprint:
+        cmd += ['--fingerprint', a.fingerprint]
     t = time.time()
     p = subprocess.run(cmd, capture_output=True, text=True, errors='replace')
     (vdir / 'monitor.stdout.log').write_text((p.stdout or '') + '\n=== STDERR ===\n' + (p.stderr or ''))

@@ -12,13 +12,17 @@ ap.add_argument('--adb', default='adb')
 ap.add_argument('--fastboot', default='fastboot')
 ap.add_argument('--loader-image', type=pathlib.Path, required=True)
 ap.add_argument('--payload', type=pathlib.Path, required=True)
-ap.add_argument('--fingerprint', default='aefd51cae6dc43a4')
+ap.add_argument('--fingerprint', default='aefd51cae6dc43a4', help='16-hex-char DSU lp_metadata fingerprint')
+ap.add_argument('--android-slot', default='auto', choices=('auto', '_a', '_b'),
+                help='expected Android slot suffix (auto detects current active slot before reboot)')
 ap.add_argument('--loader-version', default='dsu-persist-02', help='required version-bootloader')
 ap.add_argument('--seconds', type=int, default=40)
 ap.add_argument('--provision-dir', type=pathlib.Path, help='varpatches dir: provision userdata_gsi after demand bind')
 ap.add_argument('--zero', action='store_true')
 ap.add_argument('--out', type=pathlib.Path, required=True)
 a = ap.parse_args()
+if not re.fullmatch(r'[0-9a-fA-F]{16}', a.fingerprint):
+    sys.exit('--fingerprint must be 16 hex characters')
 
 a.out.mkdir(parents=True, exist_ok=True)
 LOG = a.out / 'commands.jsonl'
@@ -39,18 +43,21 @@ def wait_fb(serial, timeout):
             return
         time.sleep(1)
     raise SystemExit('fastboot device %s not found' % serial)
-def android_ok():
+def android_ok(expected_slot):
     rc, out = run([a.adb, '-s', a.android_serial, 'shell',
                    'getprop sys.boot_completed; getprop ro.product.device; getprop ro.boot.slot_suffix'])
-    return out.splitlines()[:3] == ['1', 'haotian', '_b']
+    return out.splitlines()[:3] == ['1', 'haotian', expected_slot]
 
 rc, st = run([a.adb, '-s', a.android_serial, 'shell',
               'getprop sys.boot_completed; getprop ro.product.device; getprop ro.boot.slot_suffix'])
-assert st.splitlines()[:3] == ['1', 'haotian', '_b'], st
+lines = st.splitlines()[:3]
+assert len(lines) == 3 and lines[:2] == ['1', 'haotian'] and lines[2] in ('_a', '_b'), st
+expected_slot = lines[2] if a.android_slot == 'auto' else a.android_slot
+assert lines[2] == expected_slot, st
 run([a.adb, '-s', a.android_serial, 'reboot', 'bootloader'], 20)
 wait_fb(a.android_serial, 120)
 assert 'product: haotian' in fb('getvar', 'product', serial=a.android_serial)[1]
-assert 'current-slot: b' in fb('getvar', 'current-slot', serial=a.android_serial)[1]
+assert f'current-slot: {expected_slot.lstrip("_")}' in fb('getvar', 'current-slot', serial=a.android_serial)[1]
 rc, out = fb('boot', a.loader_image, serial=a.android_serial, timeout=25)
 assert rc == 0, out
 wait_fb('xnuloader', 90)
@@ -94,7 +101,7 @@ rc, out = fb('reboot')
 restored = False
 end = time.time() + 420
 while time.time() < end:
-    if android_ok():
+    if android_ok(expected_slot):
         restored = True
         break
     time.sleep(3)

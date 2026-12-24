@@ -24,9 +24,16 @@ ap.add_argument('--out', type=pathlib.Path, default=None)
 ap.add_argument('--stay', action='store_true')
 ap.add_argument('--loader-version', action='append',
                 help='accepted version-bootloader value; repeat for several')
+ap.add_argument('--fingerprint', default='aefd51cae6dc43a4',
+                help='16-hex-char DSU lp_metadata fingerprint')
+ap.add_argument('--android-slot', default='auto', choices=('auto', '_a', '_b'),
+                help='expected Android slot suffix on recovery (auto detects current active slot before reboot)')
 a = ap.parse_args()
+if not re.fullmatch(r'[0-9a-fA-F]{16}', a.fingerprint):
+    sys.exit('--fingerprint must be 16 hex characters')
 LOADERS = a.loader_version or ['dsu-persist-02', 'dsu-diag-03', 'dsu-batt-ab-01', 'dsu-batt-ab-02']
 SERIAL = os.environ.get('HAOTIAN_SERIAL') or sys.exit('set HAOTIAN_SERIAL to the phone serial shown by `adb devices`')
+expected_slot = None if a.android_slot == 'auto' else a.android_slot
 
 OUT = a.out or (WORK / 'autolock' / time.strftime('run-%Y%m%d-%H%M%S'))
 OUT.mkdir(parents=True, exist_ok=False)
@@ -68,7 +75,7 @@ def adb_online():
 
 def android_ok():
     _, out = adb('shell', 'getprop sys.boot_completed; getprop ro.product.device; getprop ro.boot.slot_suffix')
-    return out.splitlines()[:3] == ['1', 'haotian', '_b']
+    return out.splitlines()[:3] == ['1', 'haotian', expected_slot]
 
 
 def wait_fb(serial, timeout):
@@ -142,12 +149,20 @@ def capture_after(out, seconds=110, start_at=None):
 
 
 meta = {'started_wall': time.time(), 'image': str(a.image), 'payload': str(a.payload),
-        'seconds': a.seconds, 'step': a.step, 'out': str(OUT)}
+        'seconds': a.seconds, 'step': a.step, 'out': str(OUT),
+        'fingerprint': a.fingerprint, 'android_slot': expected_slot}
 try:
     if not a.image.exists() or not a.payload.exists():
         raise SystemExit('missing boot image or payload')
     if not adb_online():
         raise SystemExit('phone not visible over adb: ' + str(adb('devices')[1]))
+    if expected_slot is None:
+        rc_s, slot_out = adb('shell', 'getprop ro.boot.slot_suffix', timeout=10)
+        slot = slot_out.strip()
+        if rc_s != 0 or slot not in ('_a', '_b'):
+            raise SystemExit('could not determine active Android slot: ' + repr(slot_out))
+        expected_slot = slot
+        meta['android_slot'] = expected_slot
     adb('reboot', 'bootloader', timeout=10)
     if not wait_fb(SERIAL, 90):
         raise SystemExit('fastboot mode did not appear for ' + SERIAL)
@@ -161,7 +176,7 @@ try:
     print('loader:', out.strip().splitlines()[0] if out.strip() else '?', flush=True)
     if not any(version in out for version in LOADERS):
         raise SystemExit('unexpected loader version: ' + out[:200])
-    rc, out = fb('oem', 'dsu', 'demand', 'aefd51cae6dc43a4', timeout=25)
+    rc, out = fb('oem', 'dsu', 'demand', a.fingerprint, timeout=25)
     print('dsu demand:', out.strip().splitlines()[:1], flush=True)
     if not (rc == 0 and 'OKAY' in out and 'FAIL' not in out):
         raise SystemExit('dsu demand failed: ' + out[:200])
