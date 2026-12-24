@@ -6,10 +6,11 @@
 
 ---
 
-## 2026-12-24 B3 診斷強化與 B5 WCN7861 PERI 路徑：程式與主機測試（未上機）
+## 2026-12-24 B5 藍牙 PERI 實機通過（實機日誌）；B3 兩聲道輸入端診斷取得（待用戶分開聽）
 
-- **B3**：`haotian_audio_diag=1` 新增 T/B `AUDIO_IN_MAX` 100 ms 快速輪詢（最多 12 次，印 `haudio: input poll #N t_ms=...`），全量 snapshot 加 `#count`/`t_ms`；`test_play.py` 14 模式（含 `diagnostic-window`/`diagnostic-off`）通過。B3 仍缺實機「T/B 分開聽」與 `input poll` 日誌，**不宣稱完成**。證據：[input-poll.md](haotian-port/audio/evidence/20261224/input-poll.md)。
-- **B5**：新增 WCN7861/Peach PERI 冷啟動（wake/getver/8 Mbps/PERI fw+NVM/reset/TME-L/ACTIVATE BT → EDL/H4 `brhbtfw20.tlv`/`brhbtnv20.*` → HCI reset/version/BD_ADDR → 10 s LE scan），`bt_peri=1` 或 fw 有 `brhperifw20.tlv` 時優先選用，`gng*` 舊路徑與 K90 不變；`mhi_pcie_power.c` 在 haotian 加 wcn_sw GPIO18/19 func1 與 BT_EN 150 ms/150 ms 序列；`build_payload.py --bt` 加 `pcie_sleep_clock=board pcie_smps_hpm=1 pcie_aop_pdc=1`；preflight 檢查這三旗標與 `brh*`/`gng*` 完整固件集。主機測試 `test_apply_kernel.py`/`test_peri.py`/`test_preflight.py` 全通過；**未上機**，需先接手機只讀確認 `bluetooth_a`/`bluetooth_b` 實際 `brh*` vs `gng*` 後再打包 `--wifi --bt 3`。證據：[peri-host-implementation.md](haotian-port/bluetooth/evidence/20261224/peri-host-implementation.md)。
+- **B5 完成（`實機日誌`）**：本地 CI 內核（源 `7041f81b…`、packed `a7ffe6e4…`）+ `ramdisk-wifi-peri.apfs`（`682aab77…`，活動槽 `_a` 的 `bluetooth_a` 含 `brhperifw20.tlv`/`brhperinv20.bin`/`brhbtfw20.tlv`/`brhbtnv20.bin`，共用 `tmel_peach_20.elf`）+ `payload-b5-final.bin`（`6dd1620f…`，`--wifi --bt 3`）以 `boot_autolock_monitor.py`（指紋 `f61fa44841707782`）上機 40 s：`PERI GET_VERSION`（product `0x21`／patch `0x6d58`→`0x80ab`／rom `0x200`／soc `0x40210200`）、`8 Mbps ACK PASSED (st=0x1)`、`brhperifw20.tlv`＋`brhperinv20.bin`、`PERI RESET + NOTIF PASSED`、`TME-L LOAD + NOTIF PASSED`、`ACTIVATE BT PASSED (st=0)`、`brhbtfw20.tlv`＋`brhbtnv20.bin`、`post-FW HCI_Reset PASSED`、`LIVE BD_ADDR`、`bt: scan: done: 2543 reports, 29 devices`、**`bt: done: … 29 LE devices in 10 s`**；`android_restored: true`、無 panic。首次本土 CI 核心在 `minicrypto sha384 self-test` panic 是本地 Xcode 26.3 對 `mc_ce_arm64.c` 漏列 `v0..v4` clobber；僅本地工作樹補上（未提交本倉庫）。PERI 8 Mbps 首次失敗的修正是改用 `SE_UART_MANUAL_RFR(0x2ac)` 專用 hold、只 cancel S(RX) 並等 2 ms／清 FIFO、RCG 等待 500×100 us。證據：[b5-device-run.md](haotian-port/bluetooth/evidence/20261224/b5-device-run.md)。
+- **B3 輸入端診斷（實機日誌＋主機測試）**：本地 packed 內核 `a7ffe6e4…` + `payload-b3-inputpoll-fixed.bin`（`6f357758…`，`--audio --audio-tone --audio-diag`）`b3-inputpoll-run2`：`input poll` 捕獲 T 峰值 **18397**、B 峰值 **17555**，序列 T (`#0 t=50ms T=18397 B=0`) → B (`#2 t=340ms T=1 B=17515`) → both (`#4/#5 T=18397 B=17555`)，無保護停止、`android_restored: true`。B3 仍**不宣稱完成**：尚缺用戶確認頂部/底部兩顆喇叭分開聽都有聲；先前 `b3-tone-run1` 僅確認測試音有聲。證據：[input-poll.md](haotian-port/audio/evidence/20261224/input-poll.md)。
+- **驗證補註**：本地編譯全部主機測試通過；`test_play.py` 14 模式、`test_peri.py`/`test_apply_kernel.py`/`test_preflight.py` 等全通過。
 
 ---
 

@@ -105,6 +105,7 @@ bool annibale_bt_uart_set_baud_8m(void) { baud = 8000000; return true; }
 uint32_t annibale_bt_uart_get_baud(void) { return baud; }
 bool annibale_bt_uart_set_baud(uint32_t b) { baud = b; strcat(order, "host-rate "); return true; }
 void annibale_bt_uart_flow_control(bool on) { strcat(order, on ? "flow-on " : "flow-off "); }
+void annibale_bt_uart_rfr_hold(bool hold) { strcat(order, hold ? "rfr-hold " : "rfr-auto "); }
 uint32_t annibale_bt_uart_poll(void) { return 0; }
 const uint8_t *annibale_bt_uart_rx(uint32_t *n) { *n = rx_n; return rx; }
 void annibale_bt_uart_take(uint32_t n) { memmove(rx, rx + n, rx_n - n); rx_n -= n; }

@@ -621,7 +621,7 @@ bt_peri_bringup(bool full, uint8_t addr_out[6], char *nvm_used, size_t nvm_size,
 		return true;
 	}
 	/* Step 1: switch PERI UART from 115200 to 8 Mbps with manual RFR hold */
-	annibale_bt_uart_flow_control(false);
+	annibale_bt_uart_rfr_hold(true);
 	if (!bt_peri_send(baud_cmd, sizeof(baud_cmd))) {
 		return false;
 	}
@@ -629,7 +629,7 @@ bt_peri_bringup(bool full, uint8_t addr_out[6], char *nvm_used, size_t nvm_size,
 	if (!annibale_bt_uart_set_baud_8m()) {
 		return false;
 	}
-	annibale_bt_uart_flow_control(true);
+	annibale_bt_uart_rfr_hold(false);
 	if (!bt_peri_expect("baud8m", 0xfff1u, 2u, 0u, false, ev, sizeof(ev), 2000, &st, &len) ||
 	    (st != 1u && st != 0u)) {
 		bt_say("bt: PERI baud 8M failed (st=%#x)\n", st);

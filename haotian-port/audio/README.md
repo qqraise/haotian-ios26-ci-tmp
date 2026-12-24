@@ -189,5 +189,6 @@ between the slow full snapshots. Full snapshots gain a `#count t_ms=...` header
 and still run at their previous cadence (4 snapshots). No writable control,
 gain, or protection setting is changed. The host state-machine modes
 `diagnostic-window` and `diagnostic-off` cover the new polling bounds and read
-counts. Device verification (per-speaker listening + `AUDIO_IN_MAX` timeline)
-is still pending; see `evidence/20261224/input-poll.md`.
+counts. Device log (2026-12-24) captured both channels: T peak 18397 and B
+peak 17555, matching T→B→both; per-speaker human listening confirmation is
+still pending. See `evidence/20261224/input-poll.md`.

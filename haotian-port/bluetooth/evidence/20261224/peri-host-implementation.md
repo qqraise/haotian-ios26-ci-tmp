@@ -27,5 +27,6 @@
 - `wifi-peach-20261215/test_preflight.py` 5/5 PASS。
 - `wifi-peach-20261215/test_boot_split.py`、`test_mhi_layout.py`、`sensor-wifi/test_peach_window.py`、
   `test_peach_power.py`、`sensor-wifi/test_apply_kernel.py`（使用 Python 3.14）全部 PASS。
-- 尚未上機；實際 active slot `/image` 是 `bluetooth_a` 還是 `bluetooth_b`、以及是 `brh*` 還是 `gng*`
-  仍待接手機只讀確認。B5 完成標準（`bt: done: … LE devices in 10 s` 實機日誌）尚未達成。
+- 後續實機（`b5-final-run1`）已用本地 CI packed 內核 `a7ffe6e4…` 通過，見 `b5-device-run.md`。
+  活動槽 `_a` 的 `bluetooth_a` 確認為 `brh*` 套件；首次 8 Mbps 失敗後在 PERI 路徑改用
+  `annibale_bt_uart_rfr_hold()` 與 S-only stop，詳見 `b5-device-run.md`。

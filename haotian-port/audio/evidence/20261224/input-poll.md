@@ -19,8 +19,33 @@ T 的一次 `AUDIO_IN_MAX=0xc`、B 全程 `0`，無法建立 T/B 兩聲道的 10
   pcie_aop_pdc=1` 與 `brh*`/`gng*` 模擬韌體集檢查；`haotian-port/persist-var/scripts/build_payload.py --bt`
   自動追加這些開機參數。
 
-## 驗證（主機測試，無實機）
+## 驗證
+### 主機測試
 - `python3 haotian-port/audio/test_play.py <local cs35-local.bundle>`：14 個模式全部通過（含 ASan/UBSan、
   `diagnostic-window` 與 `diagnostic-off`；用本機生成的 `.tmp/local-inputs/audio-fw/cs35-local.bundle`）。
 - `test_tdm.py`、`test_serial.py` 通過。
-- 尚未雲端編譯、尚未實機；B3 仍待「T/B 分開聽」與實機 `input poll` 日誌才能更新狀態。
+
+### 實機日誌（2026-12-24，本地 CI 內核）
+- 本地 CI 修正 minicrypto clobber 後內核 `7041f81b…`，`pack_kernel.py` 打入本地音頻固件 →
+  `a7ffe6e4…`；RAM 盤 `ramdisk-services-sb26.apfs` `bccf8b32…`；B3 載荷
+  `payload-b3-inputpoll-fixed.bin` `6f357758…`（`--audio --audio-tone --audio-diag --return-after 0`）。
+- 監控 output `b3-inputpoll-run2`：`survived_seconds=45`、`result_after_stop=returned 21706…`、
+  `android_restored: true`；無 protection stop。
+- 關鍵輸入端時間線（`b3-inputpoll-run2/final.log`）：
+  ```
+  haudio: dual protected amplifiers playing
+  daudio: haotian test tone queued 28800 frames (T, B, both; normal PCM guard)
+  haudio: input poll #0 t_ms=50 T=18397/18397 B=0/0 ok=1
+  haudio: input poll #1 t_ms=237 T=18397/18397 B=0/0 ok=1
+  haudio: input poll #2 t_ms=340 T=1/18397 B=17515/17515 ok=1
+  haudio: input poll #3 t_ms=445 T=0/18397 B=17515/17515 ok=1
+  haudio: input poll #4 t_ms=636 T=13051/18397 B=17555/17555 ok=1
+  haudio: input poll #5 t_ms=738 T=18397/18397 B=17515/17555 ok=1
+  haudio: input poll #6 t_ms=839 T=15/18397 B=18/17555 ok=1
+  haudio: input poll #7 t_ms=1026 T=0/18397 B=0/17555 ok=1
+  ...（至 #11，t_ms=1535）
+  ```
+  T 峰值 18397、B 峰值 17555，序列符合測試音 `T 0.2 s → B 0.2 s → both 0.2 s`；兩顆功放保護後
+  `AUDIO_IN_MAX` 都收到非零輸入。
+- **仍未完成**：AGENTS 要求「用戶確認兩個喇叭都有聲（分開聽）」；本輪只有實機日誌，尚未取得用戶分開聽確認。
+  先前 `b3-tone-run1` 曾由用戶確認測試音有聲，但未分開聽 T/B。

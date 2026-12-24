@@ -157,6 +157,7 @@ uint32_t annibale_bt_uart_get_baud(void) { return baud; }
 bool annibale_bt_uart_set_baud(uint32_t b) { baud = b; strcat(order, "host-rate "); return true; }
 bool annibale_bt_uart_set_baud_8m(void) { baud = 8000000; strcat(order, "baud8m "); return true; }
 void annibale_bt_uart_flow_control(bool on) { strcat(order, on ? "flow-on " : "flow-off "); }
+void annibale_bt_uart_rfr_hold(bool hold) { strcat(order, hold ? "rfr-hold " : "rfr-auto "); }
 uint32_t annibale_bt_uart_poll(void) { return 0; }
 const uint8_t *annibale_bt_uart_rx(uint32_t *n) { *n = rx_n; return rx; }
 void annibale_bt_uart_take(uint32_t n) { assert(n <= rx_n); memmove(rx, rx + n, rx_n - n); rx_n -= n; }
@@ -349,7 +350,7 @@ def main():
                      "brhbtfw20.tlv", "brhbtnv20.b02"):
             assert name in asked, (name, asked)
         order = lines[1].split()[1:]
-        for expected in ("peri-config", "wake", "getver", "baud-cmd", "baud8m", "arbitrate",
+        for expected in ("peri-config", "wake", "getver", "rfr-hold", "baud-cmd", "baud8m", "rfr-auto", "arbitrate",
                          "download-peri", "peri-reset", "tme-select", "download-tmel",
                          "activate", "edl-getver", "hci-download", "hci-reset",
                          "read-local-ver", "read-bdaddr", "le-scan-on", "le-scan-off"):
@@ -372,7 +373,8 @@ def main():
         for marker in required:
             assert marker in transformed, (name, marker)
     peri_inc = (Path(__file__).with_name("annibale_bt_uart_peri.inc")).read_text(encoding="utf-8")
-    for marker in ("annibale_bt_uart_set_baud_8m", "GCC_QUP2_S6_RCG", "BT_BAUD_8M", "128000000u"):
+    for marker in ("annibale_bt_uart_set_baud_8m", "annibale_bt_uart_rfr_hold", "GCC_QUP2_S6_RCG",
+                   "BT_BAUD_8M", "128000000u", "SE_GENI_S_CMD_CTRL"):
         assert marker in peri_inc, marker
     print("PASS WCN7861 PERI + 8 Mbps + TME-L + H4/EDL bring-up and LE scan (host simulator)")
     print("PASS WCN7861 UART pins/watermarks/8 Mbps clock and haotian BT_EN pin sequencing transforms")

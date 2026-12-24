@@ -303,7 +303,8 @@ def bt_private(text):
         "bool annibale_bt_uart_config(uint32_t oversampling);\n",
         "bool annibale_bt_uart_config(uint32_t oversampling);\n"
         "bool annibale_bt_uart_config_mode(uint32_t oversampling, bool peri);\n"
-        "bool annibale_bt_uart_set_baud_8m(void);\n",
+        "bool annibale_bt_uart_set_baud_8m(void);\n"
+        "void annibale_bt_uart_rfr_hold(bool hold);\n",
     )
 
 

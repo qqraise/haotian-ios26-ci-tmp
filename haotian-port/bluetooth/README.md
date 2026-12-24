@@ -55,4 +55,25 @@ python3 haotian-port/bluetooth/test_peri.py <kernel-tree>          # PERI + 8 Mb
 ```
 
 `test_peri.py` 用主机模拟芯片验证完整 PERI 顺序，并检查 UART 引脚/watermark/8 Mbps 与
-`mhi_pcie_power.c` 的 haotian pin/timing 变换可重复、标记存在；**以上都是主機測試级别，尚未實機日誌**。
+`mhi_pcie_power.c` 的 haotian pin/timing 变换可重复、标记存在。
+
+## 實機結果（2026-12-24，本地 CI 內核）
+
+活動槽 `_a` 的 `bluetooth_a` 實際為 `brh*` 套件；以 `build_payload.py --wifi --bt 3` + 本地 CI 內核
+（`7041f81b…` → packed `a7ffe6e4…`）+ `ramdisk-wifi-peri.apfs` `682aab77…` 上機，`boot_autolock_monitor.py`
+（指紋 `f61fa44841707782`）錄到：
+
+```
+bt: WCN7861 PERI GET_VERSION PASSED! status=0 product=0x21 patch=0x6d58 rom=0x200 soc_id=0x40210200
+bt: WCN7861 PERI 8 Mbps ACK PASSED! (st=0x1)
+bt: PERI loaded /fw/brhperifw20.tlv (19884 B) / brhperinv20.bin (741 B)
+bt: WCN7861 PERI RESET + NOTIF PASSED!
+bt: WCN7861 TME-L LOAD + NOTIF PASSED!
+bt: WCN7861 ACTIVATE BT PASSED! (st=0)
+bt: HCI loaded /fw/brhbtfw20.tlv (227932 B) / brhbtnv20.bin (13439 B)
+bt: WCN7861 post-FW HCI_Reset PASSED! (patch 0x6d58 -> 0x80ab)
+bt: done: … 29 LE devices in 10 s
+```
+
+證據與本地 CI minicrypto clobber 注意事項見 `evidence/20261224/b5-device-run.md`。B5 完成標準已達（`實機日誌`）；
+iOS `bluetoothd`（`bt=4`）仍需用戶態 `BLUETOOTH=1` 部件，尚未驗證。
