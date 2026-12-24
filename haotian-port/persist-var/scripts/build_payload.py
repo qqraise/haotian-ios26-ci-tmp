@@ -25,6 +25,7 @@ ap.add_argument('--battery', type=int, choices=(0, 1), default=1,
 ap.add_argument('--wifi', action='store_true', help='PEACH Wi-Fi: a wifi=yes kernel and the phone\'s firmware in fw/')
 ap.add_argument('--wifi-mac-file', type=pathlib.Path, help='a local file with the radio\'s address; not written to the manifest')
 ap.add_argument('--bt', type=int, choices=range(5), default=0, help='Bluetooth step (3: a 10 s LE scan by the kernel)')
+ap.add_argument('--cmdline-extra', default='', help='extra boot-arg tokens appended to cmdline (single-variable experiments)')
 a = ap.parse_args()
 if a.kernel and not a.no_verify_inputs:
     ap.error('--kernel is not the pinned one: add --no-verify-inputs')
@@ -62,6 +63,8 @@ if a.wifi:
     cmdline += ' pcie=10 pcie_power=1 wifi_mlo=1 wifi_station=1'
 if a.bt:
     cmdline += f' pcie_bt_en=1 bt={a.bt}'
+if a.cmdline_extra:
+    cmdline += ' ' + a.cmdline_extra.strip()
 assert 'dsu_ramvar' not in cmdline
 
 

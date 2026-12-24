@@ -37,6 +37,7 @@ git clone --depth 1 -b annibale-w-oss https://github.com/MiCode/kernel_devicetre
 | 4 | 手電筒 | 最大 125 mA | `torch_0` 上限 **100 mA** | 超過原廠上限 | 啟動參數加 `torch_ma=100` |
 | 5 | 麥克風 | K90 的數位麥克風路徑，會驅動 GPIO182、183 | 有 WCD939x codec；GPIO182 是衛星通訊天線切換 | App 一開麥克風就會動到無關腳位，也收不到聲音（推斷） | 先不測錄音；要做時依 WCD939x 重寫 |
 | 6 | 相機 | K90 的感光元件與供電順序 | 感光元件不同 | 打開相機 App 會用錯的順序上電 | 移植相機前加 `cam=0` |
+| 7 | Wi-Fi MHI/IPCR（候選 2 核對，2026-12-24） | 手寫 MHI 寄存器（`mhi_pcie_fw.c`） | MiCode `cnss2/pci.c` 的 `cnss_mhi_channels_no_diag`：IPCR 20/21 深度 64、`buf_len=0x8000`、`event_ring=1`、`MHI_DB_BRST_DISABLE`、`ee_mask=0x4`、`m2_no_db=true` | 固件在 37.264 s 固定點 `SYS_ERR`（EE=3 RDDM，`ERRDBG2/3=0xcafecace`），`channel 20: no answer` | **逐項核對已等價滿足，不猜改內核**：`IPCR_BUFFER=0x8000`、`erindex=1`、`chcfg=1|2<<8`（burst off）、step 7 確認 EE=2 才啟動（等價 `ee_mask=0x4`）、`pcie_ipcr64=1` 已實機驗證 64 深度無效；`m2_no_db` 為 Linux `struct mhi_controller` 欄位，本手寫實現無對應且設備未進 M2。待取 RDDM 轉儲／對比 K90 成功日誌再定位固件端斷言 |
 
 第 1、2 項的依據：`cnss2/qmi.c` 的 `cnss_get_bdf_file_name()`。韌體回報板號 `0xff` 時，小米按機型代號選檔；O2 就是 haotian（面板 `o2_42_02_0a`、設備樹註解「O2 changed to use one cp」都對得上）。
 手機上可以直接確認，見第 6 節。如果韌體回報的不是 `0xff`，檔名是 `bdwlan.eXX`，以日誌為準。
