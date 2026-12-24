@@ -1,0 +1,43 @@
+{
+  "task": "B2 system services -> Music, Photos, Phone, touch interactions",
+  "date": "2026-12-24",
+  "evidence_level": "device_log_user_confirmed",
+  "method": "fastboot boot (temporary RAM boot only; no flash, erase, slot change, or partition change)",
+  "artifacts": {
+    "loader_image": "Mu-haotian-dsu-batt-ab-03.img",
+    "loader_version": "dsu-batt-ab-03",
+    "kernel_sha256": "f1ede8bd2a5479bf93624bb641907568ca326506544b546956c5051efdd5a8f1",
+    "bootstrap_sha256": "4bf011b5fea3ab60775960379f8d9d026321640fc00fa2d8d852166c91bc981e",
+    "ramdisk_before": "9bbee97e8c13b3ec43afb55147e2b35c93b19ba82756293ed2c3749074aa94db",
+    "ramdisk_after": "bccf8b326366eb4b11dfe30d0b3549e1986d9445261bdd1bf3f3a6f9a6f31be0",
+    "sb26_dylib": "8e13a2d68fbe271a16c81112824e0dcb446e8570e5bd1b5cfe709c76c8edcdc8",
+    "payload_sha256": "3b9787f82482d8cae134445a37b1ce502671083d337df628defc87ec0c5c2e8e",
+    "dsu_fingerprint": "f61fa44841707782",
+    "registered_jobs_before": 31,
+    "registered_jobs_added": 529,
+    "registered_jobs_after": 560
+  },
+  "monitor": {
+    "script": "haotian-port/autoreboot-fix-20261215/scripts/boot_autolock_monitor.py",
+    "out": ".tmp/local-inputs/work/b2-app-run1",
+    "seconds": 300,
+    "survived_seconds": 300,
+    "left_loader_at": null,
+    "result_after_stop": "result: returned 1441823 0",
+    "android_restored": true
+  },
+  "app_verification": {
+    "user_confirmed_all": true,
+    "music": "sceneID:com.apple.Music-default foreground, no Corpse",
+    "photos": "sceneID:com.apple.mobileslideshow-default foreground, no Corpse",
+    "phone": "pid=267 MobilePhone, sceneID:com.apple.mobilephone-default foreground, no Corpse",
+    "icon_drag": "druid drag-and-drop touch stream created and invalidated",
+    "notes_drawing": "MobileNotes[336] present",
+    "screenshot": "user confirmed",
+    "corpse_count": 0,
+    "exc_corpse_notify_count": 0,
+    "snapshot_error_count": 0,
+    "kernel_hung_count": 0,
+    "reportcrash_registered": true
+  }
+}

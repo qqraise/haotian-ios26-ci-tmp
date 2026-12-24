@@ -1,3 +1,10 @@
+## 2026-12-24 Phase 1.2（B2 系統服務）實機通過（實機日誌＋用戶確認）
+
+- **B2 完成標準達成**：音樂、相簿、電話、圖示拖曳、備忘錄繪圖、截圖全部由用戶確認可正常執行。以 `ramdisk-services-sb26.apfs`（`bccf8b32`，31 → 560 個按需服務，含 `ReportCrash`）+ `payload-b2-sb26.bin`（`3b9787f8`）跑 300 秒 monitor，日誌零 `Corpse`／`EXC_CORPSE_NOTIFY`／`Snapshot generation resulted in an error`／`THE KERNEL HUNG`，`sceneID:com.apple.Music-default`、`com.apple.mobileslideshow-default`、`com.apple.mobilephone-default` 均進入 `foreground`，`survived_seconds: 300`、`result: returned 1441823 0`、`android_restored: true`。證據見 [b2-summary.md](haotian-port/launchd-jobs/evidence/20261224/b2-summary.md) 與 [b2-verification.json](haotian-port/launchd-jobs/evidence/20261224/b2-verification.json)。
+- **下一步**：B3 喇叭（先 `--audio --audio-tone` 播 0.6 秒測試音，看 `AUDIO_IN_MAX`，兩個喇叭分開聽；首次出聲前音量調最低並在場，有爆音／異響／發熱立即 `oem stop`）；其後 B4 Wi-Fi、B5 藍牙、C。
+
+---
+
 ## 2026-12-24 B2 白屏修复：sb26 `_setupActivationState` 地址对齐（實機日誌＋用戶確認）
 
 - **根因**：B2 补回 529 个按需服务（`ramdisk-services.apfs` `9bbee97e`，共 560 项）后白屏，仅见状态栏电量与 home indicator。`libannibale-sb26.dylib` 只校验 V57AP（iPhone18,3）的 `_setupActivationState` 地址 `0x22452fdc0`；本机 23G90 D27AP（iPhone14,7）共享缓存实际在 `0x224523dc0`（差 `0xc000`），`checked_method()` 拒绝安装激活 hook，SpringBoard 走真实激活流程被 `mobileactivationd` 拉起 `Setup` 白屏。从本机 23G90 `.42` 分卷 prologue 唯一命中独立推得 `0x224523dc0`，与日志 `address=23eabbdc0 expected=23eac7dc0 match=0` 吻合。
