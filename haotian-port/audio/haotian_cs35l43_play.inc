@@ -21,6 +21,11 @@ static bool haotian_play_muted=false;
 static uint64_t haotian_health_time;
 static uint32_t haotian_heartbeat[2],haotian_stagnant[2];
 static uint32_t haotian_diagnostic_enabled,haotian_diagnostic_ticks,haotian_diagnostic_count;
+static uint32_t haotian_input_poll_count;
+static uint64_t haotian_input_poll_started;
+static uint32_t haotian_input_t,haotian_input_b;
+static uint32_t haotian_input_peak[2];
+static bool haotian_input_ok;
 
 /* Resolve optional read-only diagnostics from validated WMFW metadata and the
  * live algorithm table. Never guess firmware addresses or write these controls. */
@@ -59,6 +64,10 @@ static bool haotian_diagnostic_control(struct hh_device *d,const char *wanted,ui
 }
 
 static void haotian_play_diagnostic(void) {
+    uint64_t elapsed=0;
+    absolutetime_to_nanoseconds(mach_absolute_time()-haotian_input_poll_started,&elapsed);
+    printf("haudio: playback diagnostic #%u t_ms=%llu\n",haotian_diagnostic_count,
+        (unsigned long long)(elapsed/1000000ULL));
     const uint32_t regs[]={0x2014,0x2018,0x2c04,0x2d10,0x4800,0x4804,0x4808,
         0x4820,0x4840,0x4c00,0x4c40,0x4c44,0x6000,0x6808,0x6c04,
         0x10014,0x10090,0x10094,0x10098};
@@ -80,6 +89,43 @@ static void haotian_play_diagnostic(void) {
                 i?'B':'T',controls[c],address,value,found,ok);
         }
     }
+}
+
+/* Read only the protection input peak once per health poll. Full snapshots
+ * take long enough that the 0.6 s tone can pass between them; this keeps a
+ * 100 ms timeline of both channels without touching any writable control. */
+static void haotian_play_input_poll(void) {
+    static uint32_t address[2],resolved;
+    uint32_t value[2]={UINT32_MAX,UINT32_MAX};
+    if (!resolved) {
+        bool a=haotian_diagnostic_control(&haotian_halo[0],"AUDIO_IN_MAX",&address[0]);
+        bool b=haotian_diagnostic_control(&haotian_halo[1],"AUDIO_IN_MAX",&address[1]);
+        resolved=(a&&b)?2u:1u;
+    }
+    bool ok=resolved==2u;
+    for (unsigned i=0;i<2;i++) if (ok) {
+        if (!haotian_halo[i].read(haotian_halo[i].context,address[i],&value[i])) {
+            value[i]=UINT32_MAX;ok=false;
+        }
+    }
+    if (!haotian_input_ok && ok) {
+        haotian_input_t=value[0];haotian_input_b=value[1];
+        haotian_input_peak[0]=haotian_input_peak[1]=0;
+        haotian_input_ok=true;
+    }
+    if (ok) {
+        if (value[0]!=UINT32_MAX && value[0]>haotian_input_t) haotian_input_t=value[0];
+        if (value[1]!=UINT32_MAX && value[1]>haotian_input_b) haotian_input_b=value[1];
+        if (value[0]!=UINT32_MAX && value[0]>haotian_input_peak[0]) haotian_input_peak[0]=value[0];
+        if (value[1]!=UINT32_MAX && value[1]>haotian_input_peak[1]) haotian_input_peak[1]=value[1];
+    }
+    uint64_t elapsed=0;
+    absolutetime_to_nanoseconds(mach_absolute_time()-haotian_input_poll_started,&elapsed);
+    printf("haudio: input poll #%u t_ms=%llu T=%d/%u B=%d/%u ok=%u\n",haotian_input_poll_count,
+        (unsigned long long)(elapsed/1000000ULL),
+        value[0]==UINT32_MAX?-1:(int)value[0],haotian_input_peak[0],
+        value[1]==UINT32_MAX?-1:(int)value[1],haotian_input_peak[1],ok?1u:0u);
+    haotian_input_poll_count++;
 }
 
 static bool haotian_halo_read(void *context,uint32_t reg,uint32_t *value) {
@@ -373,6 +419,11 @@ static bool haotian_play_power(bool on) {
         lck_mtx_lock(amp_lock);gpio_push_pull(67,on);lck_mtx_unlock(amp_lock);
         haotian_play_powered=on;
         haotian_diagnostic_ticks=0;
+        haotian_input_poll_count=0;
+        haotian_input_t=haotian_input_b=0;
+        haotian_input_peak[0]=haotian_input_peak[1]=0;
+        haotian_input_ok=false;
+        if (on) haotian_input_poll_started=mach_absolute_time();
         printf("haudio: dual protected amplifiers %s\n",on?"playing":"standby");
     } else {
         printf("haudio: %c power transition failed on=%u phase=%s\n",channel?'B':'T',on,phase);
@@ -421,10 +472,13 @@ bool haotian_audio_health(void) {
          * Then space the remaining snapshots by three health polls. Reset the
          * interval: an equality-only tick counter otherwise logs just once. */
         if (ok && haotian_play_powered && haotian_diagnostic_enabled &&
-            haotian_diagnostic_count<4 &&
-            (haotian_diagnostic_count==0 || ++haotian_diagnostic_ticks>=3)) {
-            haotian_diagnostic_ticks=0;
-            haotian_diagnostic_count++;haotian_play_diagnostic();
+            haotian_input_poll_count<12) {
+            haotian_play_input_poll();
+            if (ok && haotian_diagnostic_count<4 &&
+                (haotian_diagnostic_count==0 || ++haotian_diagnostic_ticks>=3)) {
+                haotian_diagnostic_ticks=0;
+                haotian_diagnostic_count++;haotian_play_diagnostic();
+            }
         }
     }
     lck_mtx_unlock(&haotian_play_lock);return ok;

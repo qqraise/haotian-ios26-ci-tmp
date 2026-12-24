@@ -178,3 +178,16 @@ Optional firmware control addresses are resolved by name from validated WMFW
 metadata and the live algorithm table. Diagnostics do not increase gain, disable
 protection, or change the serial format. Physical audibility remains unverified
 until an actual listening test passes.
+
+## B3 fast `AUDIO_IN_MAX` input polling (2026-12-24, host-tested)
+
+`haotian_audio_diag=1` now reads only `AUDIO_IN_MAX` once per 100 ms health poll for
+both amplifiers (up to 12 polls) and prints
+`haudio: input poll #N t_ms=... T=<current>/<peak> B=<current>/<peak> ok=...`,
+so the 0.6 s tone (T 0.2 s, B 0.2 s, both 0.2 s) is captured instead of falling
+between the slow full snapshots. Full snapshots gain a `#count t_ms=...` header
+and still run at their previous cadence (4 snapshots). No writable control,
+gain, or protection setting is changed. The host state-machine modes
+`diagnostic-window` and `diagnostic-off` cover the new polling bounds and read
+counts. Device verification (per-speaker listening + `AUDIO_IN_MAX` timeline)
+is still pending; see `evidence/20261224/input-poll.md`.

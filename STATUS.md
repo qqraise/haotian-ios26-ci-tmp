@@ -1,3 +1,10 @@
+## 2026-12-24 B3 診斷強化與 B5 WCN7861 PERI 路徑：程式與主機測試（未上機）
+
+- **B3**：`haotian_audio_diag=1` 新增 T/B `AUDIO_IN_MAX` 100 ms 快速輪詢（最多 12 次，印 `haudio: input poll #N t_ms=...`），全量 snapshot 加 `#count`/`t_ms`；`test_play.py` 14 模式（含 `diagnostic-window`/`diagnostic-off`）通過。B3 仍缺實機「T/B 分開聽」與 `input poll` 日誌，**不宣稱完成**。證據：[input-poll.md](haotian-port/audio/evidence/20261224/input-poll.md)。
+- **B5**：新增 WCN7861/Peach PERI 冷啟動（wake/getver/8 Mbps/PERI fw+NVM/reset/TME-L/ACTIVATE BT → EDL/H4 `brhbtfw20.tlv`/`brhbtnv20.*` → HCI reset/version/BD_ADDR → 10 s LE scan），`bt_peri=1` 或 fw 有 `brhperifw20.tlv` 時優先選用，`gng*` 舊路徑與 K90 不變；`mhi_pcie_power.c` 在 haotian 加 wcn_sw GPIO18/19 func1 與 BT_EN 150 ms/150 ms 序列；`build_payload.py --bt` 加 `pcie_sleep_clock=board pcie_smps_hpm=1 pcie_aop_pdc=1`；preflight 檢查這三旗標與 `brh*`/`gng*` 完整固件集。主機測試 `test_apply_kernel.py`/`test_peri.py`/`test_preflight.py` 全通過；**未上機**，需先接手機只讀確認 `bluetooth_a`/`bluetooth_b` 實際 `brh*` vs `gng*` 後再打包 `--wifi --bt 3`。證據：[peri-host-implementation.md](haotian-port/bluetooth/evidence/20261224/peri-host-implementation.md)。
+
+---
+
 ## 2026-12-24 完整 UniXNU 棧替換：階段 0／1 完成（已編譯／主機測試；未上機）
 
 - **階段 0（可行性）**：為 Linux 穩定樹配置 TUNA 鏡像 URL 重寫（`v7.0.14^{}=458c6079`，與 `Ath12kWifi/tools/source-lock.json` 固定提交一致），`fetch-sources.sh`＋`prepare.sh` 全流程從 15 分鐘降到 2m38s，驗證 Linux／mac80211／cfg80211／FreeBSD／supplicant 鎖定源碼、83 mac80211／32 cfg80211 staged。`tools/build-ath12k.sh` 是 host 檢查腳本、硬編碼 clang 21 路徑，本機不適用；正式入口 `UniXNU-sheng/scripts/build-ath12k-wifi.py`（動態 `xcrun -f clang`＋resource dir）13 秒編出 **128 個內核物件**。

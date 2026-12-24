@@ -51,9 +51,31 @@ def check(fw, cmdline):
     if options.get('bt', '0') != '0':
         if options.get('pcie_bt_en') != '1':
             errors.append('bt= needs pcie_bt_en=1')
-        requirements['Bluetooth rampatch'] = ['gngbtfw20.mbn']
-        if not any(fw.glob('gngbtnv20.*')):
-            errors.append('missing fw file for Bluetooth NVM: gngbtnv20.b<board> or gngbtnv20.bin')
+        for key, value, why in (
+            ('pcie_sleep_clock', 'board', 'WCN7861/Peach AON needs the PMK8550 32.768 kHz sleep clock'),
+            ('pcie_smps_hpm', '1', 'WCN7861/Peach needs the switching supplies in HPM mode'),
+            ('pcie_aop_pdc', '1', 'WCN7861/Peach needs the haotian wlan_pdc s5f AOP messages'),
+        ):
+            if options.get(key) != value:
+                errors.append(f'bt= needs {key}={value}: {why}')
+        legacy = (fw / 'gngbtfw20.mbn').is_file() and any(fw.glob('gngbtnv20.*'))
+        peri_marker = ['brhperifw20.tlv', 'brhperinv20.bin', 'brhbtfw20.tlv']
+        peri_required = peri_marker + ['tmel_peach_20.elf']
+        peri = any((fw / name).is_file() for name in peri_marker) or any(fw.glob('brhbtnv20.*'))
+        if peri:
+            for name in peri_required:
+                if not (fw / name).is_file() or (fw / name).stat().st_size == 0:
+                    errors.append(f'missing/nonempty fw file for Bluetooth PERI: {name}')
+            if not any((fw / name).is_file() and (fw / name).stat().st_size for name in
+                       ('brhbtnv20.bin', 'brhbtnv20.b02') + tuple(p.name for p in fw.glob('brhbtnv20.*'))):
+                errors.append('missing fw file for Bluetooth PERI NVM: brhbtnv20.bin or brhbtnv20.b<board>')
+            if not any(error.startswith('missing') for error in errors):
+                selected['Bluetooth'] = 'WCN7861 PERI (brh*)'
+        elif legacy:
+            selected['Bluetooth'] = 'gng* ELF (H4 fallback)'
+        else:
+            errors.append('missing fw files for Bluetooth: need WCN7861 PERI brhperifw20.tlv/brhperinv20.bin/'
+                          'tmel_peach_20.elf/brhbtfw20.tlv/brhbtnv20.* or legacy gngbtfw20.mbn/gngbtnv20.*')
     for purpose, names in requirements.items():
         found = next((name for name in names if (fw / name).is_file() and (fw / name).stat().st_size), None)
         if found is None:

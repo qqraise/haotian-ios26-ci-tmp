@@ -222,8 +222,10 @@ int main(int argc,char **argv) {
                 for (unsigned i=0;i<16;i++) {
                     test_time+=100000000;assert(haotian_audio_health());
                     unsigned expected=i<3?1:i<6?2:i<9?3:4;
+                    unsigned polls=(i+1)<12?(i+1):12;
                     assert(haotian_diagnostic_count==(test_diagnostic_enabled?expected:0));
-                    assert(test_diagnostic_input_reads==(test_diagnostic_enabled?2*expected:0));
+                    assert(haotian_input_poll_count==(test_diagnostic_enabled?polls:0));
+                    assert(test_diagnostic_input_reads==(test_diagnostic_enabled?(2*polls+2*expected):0));
                 }
                 assert(haotian_play_power(false));
                 test_time+=100000000;assert(haotian_audio_health());

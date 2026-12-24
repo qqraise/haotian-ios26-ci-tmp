@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 
-from apply_kernel import bt_hci
+from apply_kernel import bt_hci, bt_private
 
 STUBS = {
     "kern/clock.h": "",
@@ -48,6 +48,7 @@ typedef int kern_return_t; typedef void *thread_t; typedef int wait_result_t; ty
 static uint64_t now = 1;
 static uint64_t mach_absolute_time(void) { return now += 1000; }
 static void nanoseconds_to_absolutetime(uint64_t ns, uint64_t *out) { *out = ns; }
+static void absolutetime_to_nanoseconds(uint64_t t, uint64_t *out) { *out = t; }
 static void delay_for_interval(uint32_t n, uint64_t unit) { now += n * unit; }
 static int PE_parse_boot_argn(const char *name, void *out, unsigned size);
 static thread_t current_thread(void) { return 0; }
@@ -99,6 +100,8 @@ const uint8_t *annibale_image_file(const char *dir, const char *name, uint64_t *
 static uint8_t rx[4096]; static uint32_t rx_n;
 bool annibale_bt_uart_open(void) { return true; }
 bool annibale_bt_uart_config(uint32_t o) { (void)o; return true; }
+bool annibale_bt_uart_config_mode(uint32_t o, bool peri) { (void)o; (void)peri; return true; }
+bool annibale_bt_uart_set_baud_8m(void) { baud = 8000000; return true; }
 uint32_t annibale_bt_uart_get_baud(void) { return baud; }
 bool annibale_bt_uart_set_baud(uint32_t b) { baud = b; strcat(order, "host-rate "); return true; }
 void annibale_bt_uart_flow_control(bool on) { strcat(order, on ? "flow-on " : "flow-off "); }
@@ -179,8 +182,15 @@ def build(directory, source):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body)
     base = source.parents[1]
-    for name in ("annibale/annibale_bt_private.h", "mhi/mhi_pcie_private.h"):
-        (directory / "dev" / name).write_text((base / name).read_text(encoding="utf-8"))
+    private = bt_private((base / "annibale/annibale_bt_private.h").read_text(encoding="utf-8"))
+    (directory / "dev/annibale/annibale_bt_private.h").write_text(private, encoding="utf-8")
+    mhi_private = (base / "mhi/mhi_pcie_private.h").read_text(encoding="utf-8")
+    if "mhi_pcie_radio_device" not in mhi_private:
+        mhi_private = mhi_private.replace("uint32_t mhi_pcie_msi_status(unsigned g);",
+            "uint32_t mhi_pcie_msi_status(unsigned g);\nuint32_t mhi_pcie_radio_device(void);", 1)
+    (directory / "dev/mhi/mhi_pcie_private.h").write_text(mhi_private, encoding="utf-8")
+    include = Path(__file__).with_name("annibale_bt_peri.inc")
+    (directory / "dev/annibale/annibale_bt_peri.inc").write_text(include.read_text(encoding="utf-8"))
     body = bt_hci(source.read_text(encoding="utf-8"))
     assert body == bt_hci(body), "not idempotent"
     test = directory / "dev/annibale/test.c"
@@ -205,7 +215,8 @@ def main():
         binary = build(Path(name), source)
 
         out = run(binary, "0x110e", "elf", "0", "gngbtfw20.mbn", "gngbtnv20.b0202")
-        assert out[0].split()[1:4] == ["gngbtfw20.mbn", "gngbtnv20.b202", "gngbtnv20.b0202"], out
+        asked = [x for x in out[0].split()[1:] if x != "brhperifw20.tlv"]
+        assert asked[:3] == ["gngbtfw20.mbn", "gngbtnv20.b202", "gngbtnv20.b0202"], out
         assert "hmt" not in out[0] and out[2] == "patch whole" and out[4] == "done", out
         assert out[1].strip() == "order", out       # 115200 all the way: no rate change, no peripheral packet
         assert out[3] == f"nvm {4 + 14 + 18} 00 00", out

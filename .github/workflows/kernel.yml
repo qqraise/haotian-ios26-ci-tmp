@@ -180,10 +180,11 @@ jobs:
           python3 haotian-port/unixnu-wifi/build_component.py --work work/unixnu --out work/unixnu-out --cache work/unixnu-cache
           cat work/unixnu-out/component-manifest.json
 
-      - name: WCN7860 Bluetooth files and rate change
+      - name: WCN7860/WCN7861 Bluetooth files and rate change
         run: |
           python3 haotian-port/bluetooth/apply_kernel.py work/kernel
           python3 haotian-port/bluetooth/test_apply_kernel.py work/kernel
+          python3 haotian-port/bluetooth/test_peri.py work/kernel
 
       - name: Keep the K90 motor driver off haotian's PMIC
         run: |
