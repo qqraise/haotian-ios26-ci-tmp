@@ -1,3 +1,12 @@
+## 2026-12-24 完整 UniXNU 棧替換：階段 0／1 完成（已編譯／主機測試；未上機）
+
+- **階段 0（可行性）**：為 Linux 穩定樹配置 TUNA 鏡像 URL 重寫（`v7.0.14^{}=458c6079`，與 `Ath12kWifi/tools/source-lock.json` 固定提交一致），`fetch-sources.sh`＋`prepare.sh` 全流程從 15 分鐘降到 2m38s，驗證 Linux／mac80211／cfg80211／FreeBSD／supplicant 鎖定源碼、83 mac80211／32 cfg80211 staged。`tools/build-ath12k.sh` 是 host 檢查腳本、硬編碼 clang 21 路徑，本機不適用；正式入口 `UniXNU-sheng/scripts/build-ath12k-wifi.py`（動態 `xcrun -f clang`＋resource dir）13 秒編出 **128 個內核物件**。
+- **階段 1（CI 接入，不链接內核）**：新增 `haotian-port/unixnu-wifi/build_component.py`、`kernel_target.py`、`test_build_component.py`；`kernel.yml` 加鏡像 config、`actions/cache`（`work/unixnu-cache`）與獨立步驟，固定 `Ath12kWifi@aa9a1b0`、`UniXNU-sheng@7ef6081`。物件**未链接進內核**（`linked_into_kernel: false`），現有 `mk-ath12k.sh` 與內核行為不變。
+- **驗證**：`test_build_component.py` 通過（固定提交／鏡像／TRIPLE／`build-ath12k-wifi.py` 錨點，checkout HEAD 不符即拒絕＝改回舊值失敗）；本機完整跑 `build_component.py` 產出 128 物件與 `component-manifest.json`（`build_report_sha256=72db98e4`）。證據見 [stage1-component-build.md](haotian-port/unixnu-wifi/evidence/20261224/stage1-component-build.md)。
+- **下一步**：CI 驗證階段 1；階段 2 依 `ANDROID-DRIVERS-20261217.md` 第 8 節檢查表寫 haotian 板級 `lx_platform`／`nw_board`；階段 3 OS 層＋supplicant；階段 4 逐層上機。
+
+---
+
 ## 2026-12-24 B4 Wi-Fi 未通過，根因已定位；方案 A 第一階段已回退（實機日誌＋開源對照）
 
 - **B4 狀態：未通過**。B4 載荷 `b24f07fc`（內核 `f1ede8bd`、RAM 盤 `f30ea68c`、cmdline `pcie=10 pcie_power=1 wifi_mlo=1 wifi_station=1`）開關點不動，斷點在 `step 8`：`SYS_ERR: MHI status 0xff05, execution environment 3; ERRDBG2/3=0xcafecace`、`channel 20: no answer`、`the IPCR channels did not start`；`wifid PPM Error:No matching driver found`、`SpringBoard failed to acquire WiFiDeviceClientRef`。BHIe 修復已生效（`step 7: done after 574 ms`，BHIe offset `0x80000` / 13 entries），PCIe 供電與鏈路正常。

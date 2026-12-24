@@ -165,6 +165,21 @@ jobs:
           python3 haotian-port/wifi-peach-20261215/test_boot_split.py work/kernel
           python3 haotian-port/wifi-peach-20261215/test_mhi_layout.py work/kernel
 
+      - name: 缓存 UniXNU Ath12kWifi 组件源码
+        uses: actions/cache@v4
+        with:
+          path: work/unixnu-cache
+          key: unixnu-ath12kwifi-${{ hashFiles('haotian-port/unixnu-wifi/build_component.py') }}-v1
+
+      - name: UniXNU Ath12kWifi 组件编译（阶段 1：不链接内核）
+        run: |
+          set -eux
+          brew list llvm >/dev/null 2>&1 || brew install llvm
+          python3 haotian-port/unixnu-wifi/test_build_component.py
+          git config --global url."https://mirrors.tuna.tsinghua.edu.cn/git/linux-stable.git".insteadOf "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git"
+          python3 haotian-port/unixnu-wifi/build_component.py --work work/unixnu --out work/unixnu-out --cache work/unixnu-cache
+          cat work/unixnu-out/component-manifest.json
+
       - name: WCN7860 Bluetooth files and rate change
         run: |
           python3 haotian-port/bluetooth/apply_kernel.py work/kernel
