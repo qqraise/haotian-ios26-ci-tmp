@@ -14,6 +14,14 @@
 
 ---
 
+## 2026-12-24 完整 UniXNU 棧替換：階段 3c en0 數據路徑完成（已編譯／主機測試；未上機）
+
+- **階段 3c**：`board/unixnu_wifi_sta.c` 補上 en0 乙太網收發：rx／rx_packet／rx_packet_ex → `annibale_net_input`，`link_update` → `annibale_net_link_state`（觸發 configd DHCP）；tx 由 `annibale_net_link.transmit` 複製 mbuf 到 `kalloc_data` 緩衝後交 `nw_wifi_tx_packet_ex`，`u_buf_release` 在模組 worker 上釋放；MAC 取 `nw_wifi_status_get().mac`。`unixnu_wifi_sta_attach()` 先 `annibale_net_attach` 再 `annibale_sta_attach`，早於 iOS `wifid` 查找 en0。
+- **本地 CI 驗證**：`xnu26/build-macos.sh` 成功編出 `595cb23f`（3b `6a0ac67f`），`nm` 確認 `_annibale_net_attach`／`_annibale_net_input`／`_annibale_net_link_state`／`_nw_wifi_tx_packet_ex`／`_unixnu_wifi_sta_attach` 皆在內核，無未定義／重複符號；`test_apply_link.py` PASS。證據見 [stage3c-en0-data-path.md](haotian-port/unixnu-wifi/evidence/20261224/stage3c-en0-data-path.md)。
+- **邊界**：未上機；`wpa_supplicant 2.12` 用戶態控制通道未加入（WPA2 可由內核 `nw_wifi_connect` 完成）。B4 仍「未通過」，待實機驗收（設定裡連網＋開網頁）。
+
+---
+
 ## 2026-12-24 完整 UniXNU 棧替換：階段 3b Apple80211 控制面完成（已編譯／主機測試；未上機）
 
 - **階段 3b**：新增 `board/unixnu_wifi_sta.c` 复用內核已有的 `annibale_apple80211.c`／`annibale_sta.c`，補回 3a 停用 `mk-ath12k.sh` 後失去的 `annibale_sta_attach()` 呼叫者，把 `annibale_sta_ops`（開關／掃描／heard／join／leave／state／channels／powersave）對接到 UniXNU `nw_wifi_*`，並註冊 `nw_wifi_set_events` 轉發 `scan_done`／`connect_done`／`link_lost`。`apply_link.py` 同步註冊 `bsd/dev/unixnu/unixnu_wifi_sta.c` 並支援 3a→3b 升級；`test_apply_link.py` PASS。

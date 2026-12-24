@@ -15,6 +15,8 @@
 #include <sys/param.h>
 #include <sys/systm.h>
 #include <sys/annibale_sta.h>
+#include <sys/annibale_net.h>
+#include <sys/kpi_mbuf.h>
 #include "nw_abi.h"
 
 extern void nw_wifi_set_events(const struct nw_wifi_events *ev);
@@ -27,6 +29,8 @@ extern int nw_wifi_bss_count(void);
 extern int nw_wifi_bss_get(int i, struct nw_bss_info *out);
 extern void nw_wifi_status_get(struct nw_wifi_status *st);
 extern int nw_wifi_step(void);
+extern int nw_wifi_tx_packet_ex(void *context, size_t length, nw_packet_reader reader,
+                                void (*release)(void *), uint32_t csum_flags, int *wake_needed);
 extern void annibale_sta_attach(const struct annibale_sta_ops *ops);
 extern void annibale_sta_lost(int error);
 
@@ -58,9 +62,11 @@ u_on_link_lost(int reason)
 }
 
 static void
-u_on_rx(__unused const uint8_t *eth, __unused size_t len)
+u_on_rx(const uint8_t *eth, size_t len)
 {
-	/* Stage 3c: hand the Ethernet frame to en0. */
+	if (eth != NULL && len <= ANNIBALE_NET_FRAME_MAX) {
+		annibale_net_input(eth, len);
+	}
 }
 
 static void
@@ -69,20 +75,78 @@ u_on_rx_flush(void)
 }
 
 static void
-u_on_rx_packet(__unused void *context, __unused size_t length, __unused nw_packet_reader reader)
+u_on_rx_packet(void *context, size_t length, nw_packet_reader reader)
 {
+	uint8_t frame[ANNIBALE_NET_FRAME_MAX];
+
+	if (length <= sizeof(frame) && reader(context, 0, frame, length) == 0) {
+		annibale_net_input(frame, length);
+	}
 }
 
 static void
-u_on_link_update(__unused const struct nw_wifi_status *status)
+u_on_link_update(const struct nw_wifi_status *status)
 {
+	annibale_net_link_state(status != NULL && status->state >= NW_STA_UP);
 }
 
 static void
-u_on_rx_packet_ex(__unused void *context, __unused size_t length,
-                  __unused nw_packet_reader reader, __unused uint32_t csum_flags)
+u_on_rx_packet_ex(void *context, size_t length, nw_packet_reader reader, __unused uint32_t csum_flags)
 {
+	u_on_rx_packet(context, length, reader);
 }
+
+/* Copy the mbuf chain into a single low-level buffer whose lifetime the module
+ * owns until it calls release on its wireless worker. */
+static int
+u_buf_reader(void *context, size_t offset, void *destination, size_t length)
+{
+	const uint8_t *base = context;
+
+	memcpy(destination, base + offset, length);
+	return 0;
+}
+
+static void
+u_buf_release(void *context)
+{
+	kfree_data(context, *(size_t *)((uint8_t *)context - 16));
+}
+
+static bool
+u_link_transmit(mbuf_t packet, size_t length)
+{
+	size_t total = (length + 15) & ~15u;
+	uint8_t *buf, *frame;
+	int wake = 0;
+
+	if (length == 0 || length > ANNIBALE_NET_FRAME_MAX) {
+		return false;
+	}
+	buf = kalloc_data(total + 16, Z_WAITOK | Z_ZERO);
+	if (buf == NULL) {
+		return false;
+	}
+	*(size_t *)buf = total + 16;
+	frame = buf + 16;
+	if (mbuf_copydata(packet, 0, length, frame) != 0) {
+		kfree_data(buf, total + 16);
+		return false;
+	}
+	if (nw_wifi_tx_packet_ex(frame, length, u_buf_reader, u_buf_release, 0, &wake) != 0) {
+		kfree_data(buf, total + 16);
+		return false;
+	}
+	return true;
+}
+
+static struct annibale_net_link u_net_link = {
+	.name = "UniXNU Ath12kWifi (PEACH)",
+	.wireless = true,
+	.up = false,
+	.transmit = u_link_transmit,
+	.poll = NULL,
+};
 
 static const struct nw_wifi_events u_events = {
 	u_on_scan_done, u_on_connect_done, u_on_link_lost,
@@ -251,7 +315,7 @@ u_ops_powersave(__unused bool on)
 	return 0;
 }
 
-static const struct annibale_sta_ops u_sta_ops = {
+static struct annibale_sta_ops u_sta_ops = {
 	.power = u_ops_power,
 	.scan = u_ops_scan,
 	.heard = u_ops_heard,
@@ -266,6 +330,18 @@ static const struct annibale_sta_ops u_sta_ops = {
 void
 unixnu_wifi_sta_attach(void)
 {
+	struct nw_wifi_status st;
+
+	bzero(&st, sizeof(st));
+	nw_wifi_status_get(&st);
+	if (st.mac[0] != 0 || st.mac[1] != 0 || st.mac[2] != 0 || st.mac[3] != 0 ||
+	    st.mac[4] != 0 || st.mac[5] != 0) {
+		memcpy(u_net_link.address, st.mac, sizeof(u_net_link.address));
+		memcpy(u_sta_ops.address, st.mac, sizeof(u_sta_ops.address));
+	}
 	nw_wifi_set_events(&u_events);
+	if (!annibale_net_attach(&u_net_link)) {
+		printf("unixnu-wifi: en0 already has a link; frames go nowhere\n");
+	}
 	annibale_sta_attach(&u_sta_ops);
 }
