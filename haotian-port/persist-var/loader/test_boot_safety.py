@@ -6,8 +6,10 @@ and standalone payload packaging.
 
 import os
 import importlib.util
+import json
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 import zlib
@@ -478,6 +480,78 @@ class TestStandalonePackager(unittest.TestCase):
         source = (HERE / "loader_05_layout_run_kernel.inc").read_text()
         self.assertIn('"rootdev=md0 "', source)
         self.assertNotIn('"rd=md0 "', source)
+
+
+
+
+class TestBuildPayloadIdentity(unittest.TestCase):
+    def build(self, *extra):
+        script = HERE.parent / "scripts" / "build_payload.py"
+        mkpayload = HERE.parents[2] / "tools" / "mkpayload.py"
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        directory = Path(directory.name)
+        work = directory / "work"
+        work.mkdir()
+        (work / "mach.development.bcm2837").write_bytes(b"kernel fixture")
+        (work / "ramdisk-persist.apfs").write_bytes(b"ramdisk fixture")
+        (work / "bootstrap.apfs").write_bytes(b"bootstrap fixture")
+        out = directory / "payload.bin"
+        result = subprocess.run([
+            sys.executable, str(script), "--workdir", str(work),
+            "--mkpayload", str(mkpayload), "--no-verify-inputs",
+            "--output", str(out), *extra,
+        ], capture_output=True, text=True)
+        return result, out
+
+    @staticmethod
+    def entries(data):
+        magic, length = struct.unpack_from("<II", data)
+        assert (magic, length) == (0x50554E58, len(data) - 8)
+        entries, offset = {}, 8
+        while data[offset]:
+            name, size, reserved = struct.unpack_from("<16sII", data, offset)
+            name = name.rstrip(b"\0").decode("ascii")
+            assert name not in entries and reserved == 0
+            entries[name] = data[offset + 24:offset + 24 + size]
+            offset += 24 + ((size + 15) & ~15)
+        assert data[offset:] == bytes(24)
+        return entries
+
+    def test_default_still_forbids_identity_entry(self):
+        result, out = self.build()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        entries = self.entries(out.read_bytes())
+        self.assertNotIn("identity", entries)
+        for forbidden in ("rdfile", "rdres", "checkpoint", "physbase", "usb"):
+            self.assertNotIn(forbidden, entries)
+        self.assertEqual(entries["kernel"], b"kernel fixture")
+        self.assertEqual(entries["cmdline"][-1], 0)
+        manifest = json.loads((out.parent / "payload-manifest.json").read_text())
+        self.assertEqual(manifest["identity"], "default")
+
+    def test_v57_is_an_explicit_identity_entry_only(self):
+        result, out = self.build("--identity", "v57")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        entries = self.entries(out.read_bytes())
+        self.assertEqual(entries["identity"], b"v57\0")
+        self.assertEqual(entries["kernel"], b"kernel fixture")
+        self.assertEqual(entries["ramdisk"], b"ramdisk fixture")
+        self.assertEqual(entries["rdimage"], b"bootstrap fixture")
+        # The cmdline still carries no identity token; the loader reads the entry.
+        self.assertNotIn(b"identity", entries["cmdline"])
+        manifest = json.loads((out.parent / "payload-manifest.json").read_text())
+        self.assertEqual(manifest["identity"], "v57")
+        # Explicit d22 is also possible without adding an identity boot argument.
+        result, out = self.build("--identity", "d22")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.entries(out.read_bytes())["identity"], b"d22\0")
+
+    def test_unknown_identity_is_rejected_before_creating_output(self):
+        result, out = self.build("--identity", "v99")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(out.exists())
+        self.assertFalse((out.parent / "payload-manifest.json").exists())
 
 
 if __name__ == "__main__":

@@ -26,6 +26,8 @@ ap.add_argument('--wifi', action='store_true', help='PEACH Wi-Fi: a wifi=yes ker
 ap.add_argument('--wifi-mac-file', type=pathlib.Path, help='a local file with the radio\'s address; not written to the manifest')
 ap.add_argument('--bt', type=int, choices=range(5), default=0,
                 help='Bluetooth step (3: a 10 s LE scan by the kernel; adds sleep clock, HPM and AOP PDC flags)')
+ap.add_argument('--identity', choices=('', 'd22', 'v57'), default='',
+                help='explicit loader device-tree identity entry (v57 = iPhone 17/iOS 26; default: loader D22)')
 ap.add_argument('--cmdline-extra', default='', help='extra boot-arg tokens appended to cmdline (single-variable experiments)')
 a = ap.parse_args()
 if a.kernel and not a.no_verify_inputs:
@@ -107,8 +109,12 @@ cmd = [
     '--forbid-cmd', 'touchscreen', '--forbid-cmd', 'sensors_hw_i2c', '--forbid-cmd', 'sensors_probe',
     '--forbid-cmd', 'sensors_scan', '--forbid-cmd', 'modem',
     '--forbid-entry', 'rdfile', '--forbid-entry', 'rdres', '--forbid-entry', 'checkpoint',
-    '--forbid-entry', 'physbase', '--forbid-entry', 'usb', '--forbid-entry', 'identity',
+    '--forbid-entry', 'physbase', '--forbid-entry', 'usb',
 ]
+if a.identity:
+    cmd += ['--identity', a.identity]
+else:
+    cmd += ['--forbid-entry', 'identity']
 if a.battery == 1:
     cmd += ['--require-cmd', 'battery_readonly=1']
 if not a.no_verify_inputs:
@@ -121,7 +127,8 @@ assert p.returncode == 0
 record = {
     'payload': out.name, 'bytes': out.stat().st_size, 'sha256': sha(out),
     'kernel_sha256': sha(kernel), 'ramdisk_sha256': ramdisk_sha, 'rdimage_sha256': sha(rdimage),
-    'cmdline': exact, 'loader_version': a.loader_version, 'dsu_ramvar': False,
+    'cmdline': exact, 'loader_version': a.loader_version, 'identity': a.identity or 'default',
+    'dsu_ramvar': False,
 }
 (out.parent / 'payload-manifest.json').write_text(json.dumps(record, indent=2) + '\n')
 print(json.dumps({k: v for k, v in record.items() if k != 'cmdline'}, indent=2))
