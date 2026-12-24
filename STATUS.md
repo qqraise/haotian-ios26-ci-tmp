@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-24 完整 UniXNU 棧替換：階段 2 板級輸入完成（已編譯／主機測試；未上機）
+
+- **階段 2（2a）**：依 `ANDROID-DRIVERS-20261217.md` 第 8 節檢查表與本機 `live.dts`／`dada-v-oss`／已實機 step 2–7，寫出 haotian（PEACH `17cb:110e`）的 `lx_platform` 18 回調與 `nw_board`（`board/unixnu_wifi_board.c`＋UniXNU 開源 `board/nw_abi.h`）；`apply_board.py` 對固定內核提交做錨點注入（註冊 `bsd/dev/unixnu/unixnu_wifi_board.c`、導出 `mhi_pcie_ep_conf_read/write`），`test_apply_board.py` 通過，`kernel.yml` 新增對應步驟。
+- **本地 CI 驗證**：改為本機全流程構建（`xnu26/build-macos.sh`，Homebrew Python 3.14＋`nproc` shim），乾淨內核 `3a77e8eb` 基線 `e011a186`，套用階段 2 後 `3f480f01`，`nm` 確認 `unixnu_wifi_platform`／`unixnu_wifi_board`／`unixnu_wifi_board_start`／`mhi_pcie_ep_conf_read/write` 均在內核中，無未定義符號。證據見 [stage2-board-inputs.md](haotian-port/unixnu-wifi/evidence/20261224/stage2-board-inputs.md)。
+- **邊界**：本階段未链接 128 組件物件、未呼叫 `nw_wifi_start`（單一變因）；链接與 iOS 26 OS 層（en0／Apple80211／`wpa_supplicant`）留階段 3。B4 仍標「未通過」。
+
+---
+
 ## 2026-12-24 完整 UniXNU 棧替換：階段 0／1 完成（已編譯／主機測試；未上機）
 
 - **階段 0（可行性）**：為 Linux 穩定樹配置 TUNA 鏡像 URL 重寫（`v7.0.14^{}=458c6079`，與 `Ath12kWifi/tools/source-lock.json` 固定提交一致），`fetch-sources.sh`＋`prepare.sh` 全流程從 15 分鐘降到 2m38s，驗證 Linux／mac80211／cfg80211／FreeBSD／supplicant 鎖定源碼、83 mac80211／32 cfg80211 staged。`tools/build-ath12k.sh` 是 host 檢查腳本、硬編碼 clang 21 路徑，本機不適用；正式入口 `UniXNU-sheng/scripts/build-ath12k-wifi.py`（動態 `xcrun -f clang`＋resource dir）13 秒編出 **128 個內核物件**。

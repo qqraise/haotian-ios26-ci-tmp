@@ -191,6 +191,12 @@ jobs:
           python3 haotian-port/haptics/apply_kernel.py work/kernel
           python3 haotian-port/haptics/test_apply_kernel.py work/kernel
 
+      - name: UniXNU haotian board inputs (stage 2a; no component link)
+        run: |
+          set -eux
+          python3 haotian-port/unixnu-wifi/test_apply_board.py
+          python3 haotian-port/unixnu-wifi/apply_board.py work/kernel
+
       - name: launchd job selection (host only; the RAM disk is built locally)
         run: python3 haotian-port/launchd-jobs/test_restore_jobs.py
 
