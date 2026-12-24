@@ -88,8 +88,10 @@ def check_radio():
         raise SystemExit('the radio would not come up:\n  ' + '\n  '.join(result['errors']))
     for warning in result['warnings']:
         print('warning:', warning)
-    if b'WCN7860/hw2.0' not in kernel.read_bytes():
-        raise SystemExit(f'{kernel} has no WCN7860 driver: build it with wifi=yes from this tree')
+    blob = kernel.read_bytes()
+    unixnu = b'WCN7850/hw2.0' in blob and b'unixnu-wifi: board ready' in blob
+    if b'WCN7860/hw2.0' not in blob and not unixnu:
+        raise SystemExit(f'{kernel} has no WCN7860 / UniXNU WCN7850 driver: build it with wifi=yes from this tree')
 
 
 if a.wifi:
