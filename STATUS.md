@@ -1,3 +1,13 @@
+## 2026-12-24 B4 Wi-Fi 未通過，根因已定位；方案 A 第一階段已回退（實機日誌＋開源對照）
+
+- **B4 狀態：未通過**。B4 載荷 `b24f07fc`（內核 `f1ede8bd`、RAM 盤 `f30ea68c`、cmdline `pcie=10 pcie_power=1 wifi_mlo=1 wifi_station=1`）開關點不動，斷點在 `step 8`：`SYS_ERR: MHI status 0xff05, execution environment 3; ERRDBG2/3=0xcafecace`、`channel 20: no answer`、`the IPCR channels did not start`；`wifid PPM Error:No matching driver found`、`SpringBoard failed to acquire WiFiDeviceClientRef`。BHIe 修復已生效（`step 7: done after 574 ms`，BHIe offset `0x80000` / 13 entries），PCIe 供電與鏈路正常。
+- **已排除**：`firmware-2.bin`（本機 `modem_a` `/image/peach` 無此檔，屬 Linux 相容層可選路徑）；原廠 MHI 欄位（`IPCR_BUFFER=0x8000`、`erindex=1`、burst off、`ee_mask=0x4` 等價、IPCR 64 深度輪次 B 無效）；PMIC 無 `UVLO`／`OCP`／`OVERTEMP`／`PMIC_WATCHDOG`；BDF／regdb 已核對 `bd_o2.elf`／`regdb_xiaomi.bin` 與本機一致。詳見 [ANDROID-DRIVERS-20261217.md](haotian-port/ANDROID-DRIVERS-20261217.md) 第 2 節第 7 項。
+- **開源對照結論**：小米 15（`superboyyy/hakios-arm64e-dada`）同 SoC、同 `dada-v-oss` 的 HackiOS 移植也「WiFi 能走到 WMI，但固件在大多數運行中會崩潰」；UniXNU `Ath12kWifi` 用完整 Linux `ath12k`＋`mac80211`＋`cfg80211` 棧在 sheng 跑通；同機型主線 `anfishes/XiaoMi15pro-Mainline` 的 `ath12k_wifi7` 在本機硬件上 2.4/5 GHz 可用 ⇒ 硬件／固件／供電無問題，問題是 K90 上游手寫 MHI＋臨時 ath12k 相容層的架構性缺陷。
+- **方案 A 第一階段失敗並回退**：移植 UniXNU `qmi.c`／`qmi.h` 的 MLO＋按需 DDR TLV 補丁（`53ca821`，CI `51503025263` 成功、主機測試通過）後，兩次上機（`9f0714f7`、`e197d7df`）均卡蘋果 logo／75%，`oem log`／`getvar result`／`oem stop` 全超時、連 `loader_return_after=60` 自動返回都未觸發，無內核日誌；回退到 `b24f07fc` 後恢復正常啟動與日誌（`step 8 SYS_ERR` 與輪次 A 一致），證實 QMI 補丁須配套完整棧、不可單獨移植。補丁、腳本與 kernel.yml 步驟已移除；保留 `build_payload.py --cmdline-extra` 與 MHI 欄位核對記錄。證據見 [unixnu-qmi-patch-failure.md](haotian-port/wifi-peach-20261215/evidence/20261224/unixnu-qmi-patch-failure.md)。
+- **下一步**：B4 保持「未通過、根因已定位」。若要根治需另立完整 UniXNU Ath12kWifi 棧替換方案（跨倉庫大改）；或先推進 B5 藍牙。
+
+---
+
 ## 2026-12-24 Phase 1.2（B2 系統服務）實機通過（實機日誌＋用戶確認）
 
 - **B2 完成標準達成**：音樂、相簿、電話、圖示拖曳、備忘錄繪圖、截圖全部由用戶確認可正常執行。以 `ramdisk-services-sb26.apfs`（`bccf8b32`，31 → 560 個按需服務，含 `ReportCrash`）+ `payload-b2-sb26.bin`（`3b9787f8`）跑 300 秒 monitor，日誌零 `Corpse`／`EXC_CORPSE_NOTIFY`／`Snapshot generation resulted in an error`／`THE KERNEL HUNG`，`sceneID:com.apple.Music-default`、`com.apple.mobileslideshow-default`、`com.apple.mobilephone-default` 均進入 `foreground`，`survived_seconds: 300`、`result: returned 1441823 0`、`android_restored: true`。證據見 [b2-summary.md](haotian-port/launchd-jobs/evidence/20261224/b2-summary.md) 與 [b2-verification.json](haotian-port/launchd-jobs/evidence/20261224/b2-verification.json)。
