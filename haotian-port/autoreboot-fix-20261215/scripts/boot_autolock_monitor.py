@@ -17,6 +17,10 @@ IMG = WORK / 'persist/Mu-haotian-dsu-persist-02.img'
 ap = argparse.ArgumentParser()
 ap.add_argument('--seconds', type=int, default=420)
 ap.add_argument('--step', type=float, default=1.0)
+ap.add_argument('--initial-delay', type=float, default=0.0,
+                help='seconds to wait after oem run before first USB poll so early UFS boot is uncontested')
+ap.add_argument('--max-timeouts', type=int, default=3,
+                help='consecutive USB poll failures while xnuloader is still present before declaring left_loader')
 ap.add_argument('--keep-every', type=int, default=10)
 ap.add_argument('--payload', type=pathlib.Path, default=WORK / 'autolock/run-payload-autolock.bin')
 ap.add_argument('--image', type=pathlib.Path, default=IMG)
@@ -197,44 +201,78 @@ try:
     last_result_ok = t0
     last_keep = -999
     last_print = -999
+    consec_timeouts = 0
     k = 0
+    if a.initial_delay > 0:
+        end_delay = t0 + a.initial_delay
+        while time.time() < end_delay:
+            time.sleep(min(end_delay - time.time(), 0.5))
     while time.time() - t0 < a.seconds:
-        target = t0 + k * a.step
+        target = (t0 + a.initial_delay) + k * a.step
         k += 1
-        if target > time.time():
-            time.sleep(min(target - time.time(), 0.2))
+        while target > time.time() and time.time() - t0 < a.seconds:
+            time.sleep(min(target - time.time(), 0.5))
         elapsed = int(time.time() - t0)
-        rc_log, out_log = fb('oem', 'log', timeout=6)
+        rc_log, out_log = fb('oem', 'log', timeout=15)
         if rc_log == 0 and 'OKAY' in out_log:
             rc_gs, out_gs = fb('get_staged', latest, timeout=20)
             if rc_gs == 0 and latest.exists():
                 text = latest.read_bytes().decode('utf-8', 'replace')
-                if elapsed >= last_keep + a.keep_every:
-                    last_keep = elapsed
-                    keep = OUT / f't{elapsed:04d}.log'
-                    shutil.copyfile(latest, keep)
-                rc_res, res = fb('getvar', 'result', timeout=5)
+                rc_res, res = fb('getvar', 'result', timeout=10)
                 res_line = res.strip().splitlines()[0] if res.strip() else ''
-                if not (rc_res == 0 and 'result:' in res and 'running' in res_line):
+                if rc_res == 0 and 'result:' in res and 'running' in res_line:
+                    consec_timeouts = 0
+                    last_result_ok = time.time()
+                    info = summarize(text)
+                    if elapsed - last_print >= 5:
+                        last_print = elapsed
+                        print(f'[{elapsed:4d}s] running ts={info["last_ts"]} bl0={info["bl0"]} locked={info["locked"]} '
+                              f'wd={info["watchdog_recovery"]} pv={info["provision_violated"]} mem={info["mem"]} '
+                              f'tail={info["tail"][-1][:60] if info["tail"] else ""}', flush=True)
+                    if elapsed >= last_keep + a.keep_every:
+                        last_keep = elapsed
+                        keep = OUT / f't{elapsed:04d}.log'
+                        shutil.copyfile(latest, keep)
+                        events.append({'at': time.time(), 'elapsed': elapsed, 'result': res_line, **info})
+                        (OUT / 'timeline.jsonl').write_text(
+                            '\n'.join(json.dumps(e, ensure_ascii=False) for e in events) + '\n', encoding='utf-8')
+                elif rc_res == 0 and 'result:' in res:
                     left_at = time.time()
                     info = summarize(text)
                     events.append({'at': time.time(), 'elapsed': elapsed, 'event': 'left_loader',
                                    'result': res_line, **info})
                     print(f'[{elapsed:4d}s] LEFT LOADER at {time.strftime("%H:%M:%S")}: {res_line[:100]}', flush=True)
                     break
-                last_result_ok = time.time()
-                info = summarize(text)
-                if elapsed - last_print >= 5:
-                    last_print = elapsed
-                    print(f'[{elapsed:4d}s] running ts={info["last_ts"]} bl0={info["bl0"]} locked={info["locked"]} '
-                          f'wd={info["watchdog_recovery"]} pv={info["provision_violated"]} mem={info["mem"]} '
-                          f'tail={info["tail"][-1][:60] if info["tail"] else ""}', flush=True)
-                if elapsed % a.keep_every == 0:
-                    events.append({'at': time.time(), 'elapsed': elapsed, 'result': res_line, **info})
-                    (OUT / 'timeline.jsonl').write_text(
-                        '\n'.join(json.dumps(e, ensure_ascii=False) for e in events) + '\n', encoding='utf-8')
+                else:
+                    devs = fb_devices()
+                    if 'xnuloader' not in devs:
+                        left_at = time.time()
+                        print(f'[{elapsed:4d}s] loader gone (fastboot={devs}) at {time.strftime("%H:%M:%S")}', flush=True)
+                        events.append({'at': time.time(), 'elapsed': elapsed, 'event': 'loader_gone', 'fastboot': devs})
+                        break
+                    consec_timeouts += 1
+                    print(f'[{elapsed:4d}s] getvar result issue ({consec_timeouts}/{a.max_timeouts}) rc={rc_res} {res_line[:80]}', flush=True)
+                    if consec_timeouts >= a.max_timeouts:
+                        left_at = time.time()
+                        info = summarize(text)
+                        events.append({'at': time.time(), 'elapsed': elapsed, 'event': 'left_loader',
+                                       'result': res_line, **info})
+                        print(f'[{elapsed:4d}s] LEFT LOADER after {consec_timeouts} timeouts: {res_line[:100]}', flush=True)
+                        break
             else:
-                print(f'[{elapsed:4d}s] get_staged failed rc={rc_gs} {out_gs[:80]}', flush=True)
+                devs = fb_devices()
+                if 'xnuloader' not in devs:
+                    left_at = time.time()
+                    print(f'[{elapsed:4d}s] loader gone (fastboot={devs}) at {time.strftime("%H:%M:%S")}', flush=True)
+                    events.append({'at': time.time(), 'elapsed': elapsed, 'event': 'loader_gone', 'fastboot': devs})
+                    break
+                consec_timeouts += 1
+                print(f'[{elapsed:4d}s] get_staged failed ({consec_timeouts}/{a.max_timeouts}) rc={rc_gs} {out_gs[:80]}', flush=True)
+                if consec_timeouts >= a.max_timeouts:
+                    left_at = time.time()
+                    events.append({'at': time.time(), 'elapsed': elapsed, 'event': 'left_loader',
+                                   'result': f'get_staged rc={rc_gs} {out_gs[:100]}'})
+                    break
         else:
             # a command failed or timed out: check whether the loader has gone away
             devs = fb_devices()
@@ -243,7 +281,13 @@ try:
                 print(f'[{elapsed:4d}s] loader gone (fastboot={devs}) at {time.strftime("%H:%M:%S")}', flush=True)
                 events.append({'at': time.time(), 'elapsed': elapsed, 'event': 'loader_gone', 'fastboot': devs})
                 break
-            print(f'[{elapsed:4d}s] command issue rc={rc_log} {out_log[:80]}', flush=True)
+            consec_timeouts += 1
+            print(f'[{elapsed:4d}s] command issue ({consec_timeouts}/{a.max_timeouts}) rc={rc_log} {out_log[:80]}', flush=True)
+            if consec_timeouts >= a.max_timeouts:
+                left_at = time.time()
+                events.append({'at': time.time(), 'elapsed': elapsed, 'event': 'left_loader',
+                               'result': f'oem log rc={rc_log} {out_log[:100]}'})
+                break
 
     meta['events'] = events
     meta['left_loader_at'] = left_at
