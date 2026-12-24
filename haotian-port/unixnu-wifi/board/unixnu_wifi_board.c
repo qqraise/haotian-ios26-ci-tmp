@@ -36,6 +36,9 @@ extern void mhi_pcie_ep_conf_write(unsigned where, uint32_t value);
 extern uint64_t kvtophys(vm_offset_t va);
 extern void _disable_preemption(void);
 extern void _enable_preemption(void);
+extern void nw_wifi_set_platform(const struct lx_platform *p);
+extern int nw_wifi_start(const struct lx_platform *p, const struct nw_board *b);
+extern int nw_wifi_step(void);
 
 #define UNWIFI_SAY(...) mhi_pcie_say(__VA_ARGS__)
 
@@ -78,7 +81,7 @@ u_busy_delay_us(unsigned int us)
 static void
 u_poll(void)
 {
-	/* Stage 2b hands nw_wifi_step to the module's work thread. */
+	(void)nw_wifi_step();
 }
 
 static void
@@ -346,5 +349,6 @@ unixnu_wifi_board_start(void)
 	}
 	UNWIFI_SAY("unixnu-wifi: board ready device=%#x bar=%#llx+%#llx msi=%#x msi_pa=%#llx",
 	    u_board.device_id, u_bar_pa, u_bar_size, u_msi_cap, u_msi_pa);
-	return 0;
+	nw_wifi_set_platform(&u_platform);
+	return nw_wifi_start(&u_platform, &u_board);
 }

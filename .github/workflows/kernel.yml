@@ -197,6 +197,14 @@ jobs:
           python3 haotian-port/unixnu-wifi/test_apply_board.py
           python3 haotian-port/unixnu-wifi/apply_board.py work/kernel
 
+      - name: UniXNU Ath12kWifi link into kernel (stage 3a)
+        run: |
+          set -eux
+          python3 haotian-port/unixnu-wifi/test_apply_link.py
+          python3 haotian-port/unixnu-wifi/merge_component.py work/unixnu-out work/unixnu-link/unixnu-ath12k.o
+          python3 haotian-port/unixnu-wifi/apply_link.py work/kernel --object work/unixnu-link/unixnu-ath12k.o
+          shasum -a 256 work/unixnu-link/unixnu-ath12k.o
+
       - name: launchd job selection (host only; the RAM disk is built locally)
         run: python3 haotian-port/launchd-jobs/test_restore_jobs.py
 

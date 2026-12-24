@@ -14,6 +14,14 @@
 
 ---
 
+## 2026-12-24 完整 UniXNU 棧替換：階段 3a 組件連結完成（已編譯／主機測試；未上機）
+
+- **階段 3a**：128 個 `Ath12kWifi` 物件以 `ld -r` 合併為 `unixnu-ath12k.o`（1.6 MB，2108 定義符號），與現有內核 **0 符號衝突**、13 個未定義符號全部由內核提供；`merge_component.py`／`apply_link.py`／`test_apply_link.py` 錨點替換 `xnu26/build-macos.sh` 的 `LX` 與 `mhi_pcie.c` 的 step 10（`mhi_pcie_radio_boot()` → `unixnu_wifi_board_start()`），板級 `u_poll`／`unixnu_wifi_board_start` 啟用 `nw_wifi_step`／`nw_wifi_set_platform`／`nw_wifi_start`。
+- **本地 CI 驗證**：`xnu26/build-macos.sh` 成功編出 `1d207922`（基線 `e011a186`、階段 2 `3f480f01`），`nm` 確認 `_nw_wifi_start`／`_nw_wifi_set_platform`／`_nw_wifi_step`／`_unixnu_wifi_board_start`／`_mhi_pcie_radio_boot` 均在內核，無未定義／重複符號；`kernel.yml` 新增階段 3a 步驟。證據見 [stage3a-component-link.md](haotian-port/unixnu-wifi/evidence/20261224/stage3a-component-link.md)。
+- **邊界**：未上機；iOS 26 OS 層（en0／Apple80211／`configd`）與 `wpa_supplicant 2.12` 留階段 3b。B4 仍標「未通過」。
+
+---
+
 ## 2026-12-24 完整 UniXNU 棧替換：階段 2 板級輸入完成（已編譯／主機測試；未上機）
 
 - **階段 2（2a）**：依 `ANDROID-DRIVERS-20261217.md` 第 8 節檢查表與本機 `live.dts`／`dada-v-oss`／已實機 step 2–7，寫出 haotian（PEACH `17cb:110e`）的 `lx_platform` 18 回調與 `nw_board`（`board/unixnu_wifi_board.c`＋UniXNU 開源 `board/nw_abi.h`）；`apply_board.py` 對固定內核提交做錨點注入（註冊 `bsd/dev/unixnu/unixnu_wifi_board.c`、導出 `mhi_pcie_ep_conf_read/write`），`test_apply_board.py` 通過，`kernel.yml` 新增對應步驟。
