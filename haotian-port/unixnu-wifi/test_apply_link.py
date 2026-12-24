@@ -15,6 +15,9 @@ def main():
     assert apply_link.BUILD_NEW.endswith("unixnu-ath12k.o")
     assert "mk-ath12k.sh" in apply_link.MK_ANCHOR
     assert "unixnu_wifi_board_start()" in apply_link.BOOT_NEW
+    assert "unixnu_wifi_sta_attach()" in apply_link.BOOT_NEW
+    assert apply_link.STA.is_file()
+    assert "bsd/dev/unixnu/unixnu_wifi_sta.c" in apply_link.STA_ENTRY
     for anchor in (apply_link.BUILD_ANCHOR, apply_link.MK_ANCHOR, apply_link.BOOT_ANCHOR):
         try:
             apply_link.replace_once("nothing here\n", anchor, "x")

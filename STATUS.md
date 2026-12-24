@@ -14,6 +14,14 @@
 
 ---
 
+## 2026-12-24 完整 UniXNU 棧替換：階段 3b Apple80211 控制面完成（已編譯／主機測試；未上機）
+
+- **階段 3b**：新增 `board/unixnu_wifi_sta.c` 复用內核已有的 `annibale_apple80211.c`／`annibale_sta.c`，補回 3a 停用 `mk-ath12k.sh` 後失去的 `annibale_sta_attach()` 呼叫者，把 `annibale_sta_ops`（開關／掃描／heard／join／leave／state／channels／powersave）對接到 UniXNU `nw_wifi_*`，並註冊 `nw_wifi_set_events` 轉發 `scan_done`／`connect_done`／`link_lost`。`apply_link.py` 同步註冊 `bsd/dev/unixnu/unixnu_wifi_sta.c` 並支援 3a→3b 升級；`test_apply_link.py` PASS。
+- **本地 CI 驗證**：`xnu26/build-macos.sh` 成功編出 `6a0ac67f`（3a 為 `1d207922`），`nm` 確認 `_unixnu_wifi_sta_attach`／`_annibale_sta_attach`／`_nw_wifi_start` 均在內核，無未定義／重複符號。證據見 [stage3b-apple80211-control.md](haotian-port/unixnu-wifi/evidence/20261224/stage3b-apple80211-control.md)。
+- **邊界**：`nw_wifi_events` 的 rx／tx 數據路徑仍是空桩（階段 3c），**不足以開網頁**；B4 仍「未通過、未上機」。
+
+---
+
 ## 2026-12-24 完整 UniXNU 棧替換：階段 3a 組件連結完成（已編譯／主機測試；未上機）
 
 - **階段 3a**：128 個 `Ath12kWifi` 物件以 `ld -r` 合併為 `unixnu-ath12k.o`（1.6 MB，2108 定義符號），與現有內核 **0 符號衝突**、13 個未定義符號全部由內核提供；`merge_component.py`／`apply_link.py`／`test_apply_link.py` 錨點替換 `xnu26/build-macos.sh` 的 `LX` 與 `mhi_pcie.c` 的 step 10（`mhi_pcie_radio_boot()` → `unixnu_wifi_board_start()`），板級 `u_poll`／`unixnu_wifi_board_start` 啟用 `nw_wifi_step`／`nw_wifi_set_platform`／`nw_wifi_start`。
