@@ -1,3 +1,11 @@
+## 2026-12-24 對齊 Mainline 與 iola1999/hackios-xnu-kernel 的 Wi-Fi 路線探索（只讀，不改內核／未上機）
+
+- **B4 維持未通過**（基線 `b24f07fc`／內核 `f1ede8bd`）。對照 `anfishes/XiaoMi15pro-Mainline@8e983ef`、`yzddmr6/linux-sm8750-piano@piano/dev@7f8d6be`（Linux 7.2.15）與 `iola1999/hackios-xnu-kernel@ce620f8`（比本機 base 只多 1 個 graphics 提交，Wi-Fi 無更新）後，確認 Mainline 在 WCN7860 的關鍵是完整 Linux MHI host＋QRTR/QMI＋mac80211/cfg80211/wpa_supplicant；其 `wifi7/pci.c`／`hw.c`／`hal.c` 已有 `0x110e` WCN7860 條目（我們 `0004` 已回移大部分），但 Mainline `qmi.c` **沒有** TME-Lite `0x5B` 且用 `qdss.cfg`，對齊時必須保留 `0004` 的 TME-Lite／Android 韌體映射，不能整包照抄。
+- 失敗點再確認：`b4-wifi-run1/t0180.log` 的 step 7 正常（`done after 574 ms`、EE=2），step 8 送 `START_CHAN` 後 `37337 ms` 出現 `MHI status 0xff05`／EE=3 RDDM／`ERRDBG2/3=0xcafecace`／`channel 20: no answer`。手寫 step 8 與 Linux MHI 的差異在於 Linux 走 mission-mode device probe→`mhi_prepare_for_transfer()`（含 device wake／wake DB 127、開機前預填 channel context、完整 PM/event 狀態機），而我們直接呼叫 `mhi_pcie_ipcr()` 且 wake 放在其成功後。
+- **建議最小路線（待確認）**：保留 iola1999 `wifi/lx`、`annibale_lx`／Apple80211／`en0` 與現有 `lx_80211`／`lx_wpa` 站點，先把 MHI／IPCR 換成 Mainline／Linux 7.0.14 的標準 `drivers/bus/mhi/host`＋`ath12k/mhi.c`／`wifi7/mhi.c`（不改 RAM 盤、不升 ath12k 版本、不同時改站點），主機測試後單一變因上機 180 s；M1 仍卡才在下一輪升 Mainline 7.2.15 ath12k。完整分析、對照表、風險與待決策見 [EXPLORATION-20261224.md](haotian-port/wifi-mainline/EXPLORATION-20261224.md)；本輪未改任何內核、腳本、手機或 CI。
+
+---
+
 ## 2026-12-24 B3 診斷強化與 B5 WCN7861 PERI 路徑：程式與主機測試（未上機）
 
 - **B3**：`haotian_audio_diag=1` 新增 T/B `AUDIO_IN_MAX` 100 ms 快速輪詢（最多 12 次，印 `haudio: input poll #N t_ms=...`），全量 snapshot 加 `#count`/`t_ms`；`test_play.py` 14 模式（含 `diagnostic-window`/`diagnostic-off`）通過。B3 仍缺實機「T/B 分開聽」與 `input poll` 日誌，**不宣稱完成**。證據：[input-poll.md](haotian-port/audio/evidence/20261224/input-poll.md)。
