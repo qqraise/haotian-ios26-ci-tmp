@@ -75,6 +75,9 @@ jobs:
           bash xnu26/apply.sh
           git -C xnu-src/$XNU_TAG log --oneline -1 || true
 
+      - name: haotian minicrypto SHA-512 scalar fallback
+        run: python3 haotian-port/unixnu-wifi/apply_minicrypto.py work/kernel
+
       - name: 应用 haotian Synaptics 触控
         run: python3 haotian-port/synaptics/apply_kernel.py work/kernel
 

@@ -46,6 +46,8 @@ mhi_pcie_radio_boot(void)
 	return err;
 }
 """
+STEP10_ANCHOR = 'printf("pcie: step 10: the driver starts (annibale_lx.c): %d\\n", annibale_lx_start());'
+STEP10_NEW = 'printf("pcie: step 10: the driver starts (UniXNU Ath12kWifi): %d\\n", mhi_pcie_radio_boot());'
 
 
 def apply_tree(root, obj):
@@ -88,6 +90,9 @@ mhi_pcie_radio_boot(void)
         if "unixnu_wifi_sta_attach" not in text:
             anchor = old_boot if old_boot in text else BOOT_ANCHOR
             text = replace_once(text, anchor, BOOT_NEW)
+            mhi.write_text(text)
+        if STEP10_ANCHOR in text:
+            text = replace_once(text, STEP10_ANCHOR, STEP10_NEW)
             mhi.write_text(text)
     dest = root / "xnu-deps/build/unixnu-wifi/out/unixnu-ath12k.o"
     dest.parent.mkdir(parents=True, exist_ok=True)

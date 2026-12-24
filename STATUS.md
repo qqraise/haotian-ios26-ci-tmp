@@ -14,6 +14,14 @@
 
 ---
 
+## 2026-12-24 完整 UniXNU 棧：實機除錯（minicrypto 與 step 10 已修，loader firmware-fault 待判）
+
+- **已修 1（minicrypto）**：本地 Apple Silicon clang 編出的 `mc_ce_sha512_compress()` CE 路徑在 SM8750 上 `sha384 self-test failed @mc_provider.c:505`；`apply_minicrypto.py` 錨點強制純 C 標量路徑，上機確認 `minicrypto: registered`（`test_apply_minicrypto.py` PASS）。
+- **已修 2（step 10）**：`annibale_lx.c` 因 `mk-ath12k.sh` 停用回傳 `THE DRIVER IS NOT BUILT IN ...: 6`，未進入 `mhi_pcie_radio_boot()`；`apply_link.py` 將 `mhi_pcie.c:1150` 的 `annibale_lx_start()` 改為 `mhi_pcie_radio_boot()`（→ `unixnu_wifi_board_start()` + `unixnu_wifi_sta_attach()`），本地內核 `585fd19d`／載荷 `68710f90`。
+- **未解（loader firmware-fault）**：`68710f90` 上機 10 秒內 `UEFI EXCEPTION type=0 elr=cea39f50 esr=96000010 far=ccc00000 lr=cea39eb4`，`result: firmware-fault 0 cea39f50`，無內核日誌。兩個候選原因：(1) 板級 `nw_board` 配置空間／MSI 位址越界；(2) loader 與內核並發存取 PCIe0 視窗。手機停在 loader fault 狀態，需強制斷電重啟。證據見 [device-run-minicrypto-step10.md](haotian-port/unixnu-wifi/evidence/20261224/device-run-minicrypto-step10.md)。B4 仍「未通過」。
+
+---
+
 ## 2026-12-24 完整 UniXNU 棧替換：階段 3c en0 數據路徑完成（已編譯／主機測試；未上機）
 
 - **階段 3c**：`board/unixnu_wifi_sta.c` 補上 en0 乙太網收發：rx／rx_packet／rx_packet_ex → `annibale_net_input`，`link_update` → `annibale_net_link_state`（觸發 configd DHCP）；tx 由 `annibale_net_link.transmit` 複製 mbuf 到 `kalloc_data` 緩衝後交 `nw_wifi_tx_packet_ex`，`u_buf_release` 在模組 worker 上釋放；MAC 取 `nw_wifi_status_get().mac`。`unixnu_wifi_sta_attach()` 先 `annibale_net_attach` 再 `annibale_sta_attach`，早於 iOS `wifid` 查找 en0。
