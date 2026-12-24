@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 15
     env:
       BUILD_ID: ${{ github.sha }}
-      LOADER_VERSION: dsu-batt-ab-02
+      LOADER_VERSION: dsu-batt-ab-03
       EXTRA_CFLAGS: -DDIRECT_PHONE_PLAT -DPHONE_PLAT_HAOTIAN
       IOS_SYSTEM_IMAGE: ""
     steps:
@@ -43,6 +43,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: loader-dsu-batt-ab-02-${{ github.sha }}
+          name: loader-dsu-batt-ab-03-${{ github.sha }}
           path: loader-artifact/
           if-no-files-found: error

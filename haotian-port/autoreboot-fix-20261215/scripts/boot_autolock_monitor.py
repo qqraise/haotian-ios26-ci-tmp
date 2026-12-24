@@ -35,7 +35,7 @@ ap.add_argument('--android-slot', default='auto', choices=('auto', '_a', '_b'),
 a = ap.parse_args()
 if not re.fullmatch(r'[0-9a-fA-F]{16}', a.fingerprint):
     sys.exit('--fingerprint must be 16 hex characters')
-LOADERS = a.loader_version or ['dsu-persist-02', 'dsu-diag-03', 'dsu-batt-ab-01', 'dsu-batt-ab-02']
+LOADERS = a.loader_version or ['dsu-persist-02', 'dsu-diag-03', 'dsu-batt-ab-01', 'dsu-batt-ab-02', 'dsu-batt-ab-03']
 SERIAL = os.environ.get('HAOTIAN_SERIAL') or sys.exit('set HAOTIAN_SERIAL to the phone serial shown by `adb devices`')
 expected_slot = None if a.android_slot == 'auto' else a.android_slot
 

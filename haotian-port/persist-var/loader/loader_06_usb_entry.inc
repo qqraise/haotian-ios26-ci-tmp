@@ -1331,10 +1331,11 @@ fb_command(char *cmd)
 				(void)nvram_fastboot_set();
 			}
 			fb_reply("OKAY", "");
-			if (PLAT == &platform_annibale || kernel_resources_held || firmware_fault) {
-				/* annibale matches ArmPsciResetSystemLib; on any platform a held or faulted
-				 * state takes the same direct door before the stall and the callbacks. A
-				 * return means no reset: the loop below stays usable and owns the cable. */
+			if (platform_is_sm8750() || kernel_resources_held || firmware_fault) {
+				/* SM8750 phones (annibale and haotian) match ArmPsciResetSystemLib and avoid
+				 * UEFI ResetSystem callbacks that hang on haotian OS4; on any platform a held
+				 * or faulted state takes the same direct door before the stall and callbacks.
+				 * A return means no reset: the loop below stays usable and owns the cable. */
 				int64_t status = psci_reset_attempt();
 				print("PSCI SYSTEM_RESET returned %d; USB command loop retained\n", (uint64_t)status);
 				set_result("reset-failed", (uint64_t)status, 0);

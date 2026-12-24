@@ -34,7 +34,7 @@ psci_reset_attempt(void)
 static void
 reboot(void)
 {
-	if (PLAT == &platform_annibale || kernel_resources_held || firmware_fault) {
+	if (platform_is_sm8750() || kernel_resources_held || firmware_fault) {
 		/* the direct door first: takeback, log flush and the UEFI reset callbacks could all
 		 * reach storage while the kernel may still own it */
 		int64_t status = psci_reset_attempt();
